@@ -20,7 +20,7 @@ const _tUnitBox=new THREE.BoxGeometry(1,1,1);
 const _tUnitSph=new THREE.SphereGeometry(.5,10,8);
 const _tUnitCyl={};
 const _tUnitC=(s=8)=>_tUnitCyl[s]||(_tUnitCyl[s]=new THREE.CylinderGeometry(.5,.5,1,s));
-const TITAN_TAG=['VGD','EMB','LGB','DLS','BST'];
+const TITAN_TAG=['VGD','EMB','LGB','DLS','BST','STR'];
 
 function _tWrapAng(a){while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a}
 function _tLerpAng(a,b,k){return a+_tWrapAng(b-a)*Math.min(1,k)}
@@ -269,10 +269,10 @@ function buildTitanRigGeos(cls,st,teamHex){
   const B=_tMaker(comic);
   const arm=K.col,arm2=_tShade(K.col,.76),armH=_tShade(K.col,1.16);
   const dk=0x1e2428,dk2=0x2f373c,chr=0xbcc6ce,haz=0xe8a820,team=teamHex,trim=K.trim;
-  const visCol=cls===1?0xffb830:cls===2?0x9fe8ff:cls===3?0x9ff3ff:cls===4?0xffe066:0x8cf4ff;
-  const hipX=[.72,.78,.64,.64,.90][cls]||.72;
-  const armW=[1,1.08,.82,.82,1.18][cls]||1;
-  const shX=[1.48,1.58,1.26,1.28,1.64][cls]||1.48;
+  const visCol=cls===1?0xffb830:cls===2?0x9fe8ff:cls===3?0x9ff3ff:cls===4?0xffe066:cls===5?0x42f5c5:0x8cf4ff;
+  const hipX=[.72,.78,.64,.64,.90,.56][cls]||.72;
+  const armW=[1,1.08,.82,.82,1.18,.74][cls]||1;
+  const shX=[1.48,1.58,1.26,1.28,1.64,1.12][cls]||1.48;
 
   // 1. PELVIS (root space, waist turret at y=2.80, hip sockets at y=2.55)
   const pelA=[];
@@ -292,7 +292,7 @@ function buildTitanRigGeos(cls,st,teamHex){
   // 2-7. LEGS: THIGH (pivot at y=2.55) -> SHIN (pivot at local y=-1.20) -> FOOT (pivot at local y=-1.08, sole at -0.27)
   const mkThigh=s=>{
     const a=[];
-    const tw=cls===4?.78:cls===1?.72:cls===2||cls===3?.54:.64;
+    const tw=cls===4?.78:cls===1?.72:cls===5?.48:cls===2||cls===3?.54:.64;
     B.chamf(a,tw*.75,1.12,tw*.82,0,-.58,0,dk,0,0,0,'solid',.06); // inner dark femur
     B.chamf(a,tw,1.02,tw*.95,s*.04,-.56,-.04,arm,0,0,s*-.06,'panel',.09); // outer thigh armor with gap
     B.chamf(a,tw*.66,.46,.22,0,-.28,-tw*.48,arm2,0,0,0,'panel',.04); // upper thigh shield
@@ -309,7 +309,7 @@ function buildTitanRigGeos(cls,st,teamHex){
   };
   const mkShin=s=>{
     const a=[];
-    const sw=cls===4?.72:cls===1?.64:cls===2||cls===3?.46:.56;
+    const sw=cls===4?.72:cls===1?.64:cls===5?.42:cls===2||cls===3?.46:.56;
     B.chamf(a,sw*.68,1.04,sw*.72,0,-.54,.04,dk,0,0,0,'solid',.05); // dark lower strut
     B.chamf(a,sw,.86,sw*.78,0,-.52,-.08,arm,cls===2?.12:0,0,0,'panel',.08); // front greave armor
     if(cls===4)B.chamf(a,.82,.76,.52,0,-.54,-.16,arm2,0,0,0,'panel',.07); // Bastion heavy shin shield
@@ -323,7 +323,7 @@ function buildTitanRigGeos(cls,st,teamHex){
   };
   const mkFoot=()=>{
     const a=[];
-    const fw=cls===4?1.02:cls===1?.90:cls===2||cls===3?.72:.82;
+    const fw=cls===4?1.02:cls===1?.90:cls===5?.66:cls===2||cls===3?.72:.82;
     B.chamf(a,fw*.78,.22,.62,0,-.14,-.04,dk2,0,0,0,'solid',.04); // ankle bridge
     B.chamf(a,fw,.10,1.26,0,-.22,-.12,dk,0,0,0,'solid',.02); // heavy treaded sole (bottom at y=-0.27!)
     // Twin splayed front armored toes + rear heel stabilizer spur
@@ -339,8 +339,8 @@ function buildTitanRigGeos(cls,st,teamHex){
   const torA=[],armA=[],glowA=[];
 
   // Inner dark endoskeleton core (always visible even when outer armor plates blow off below 35%!)
-  const tw=cls===4?2.55:cls===1?2.38:cls===2?1.86:cls===3?1.92:2.22;
-  const td=cls===4?1.88:cls===1?1.84:cls===2?1.52:cls===3?1.56:1.72;
+  const tw=cls===4?2.55:cls===1?2.38:cls===5?1.66:cls===2?1.86:cls===3?1.92:2.22;
+  const td=cls===4?1.88:cls===1?1.84:cls===5?1.28:cls===2?1.52:cls===3?1.56:1.72;
   B.chamf(torA,tw*.82,1.88,td*.84,0,1.18,.04,dk,0,0,0,'solid',.12); // inner chassis ribcage
   for(let k=0;k<3;k++)B.box(torA,tw*.88,.12,td*.88,0,.46+k*.52,.04,dk2); // structural armor-gap ribs
   B.chamf(torA,tw*.64,1.35,.54,0,1.14,-.46,0x14181c,0,0,0,'solid',.08); // recessed dark cockpit bay behind hatch
@@ -456,7 +456,7 @@ function buildTitanRigGeos(cls,st,teamHex){
     }
     // Diagonal scabbard clamp on back
     B.chamf(torA,.24,1.24,.18,0,1.22,.88,dk2,0,0,.56,'solid',.03);
-  }else{
+  }else if(cls===4){
     // BASTION: Walking bunker, thick fortress plates, pillbox visor at (0,1.40,-1.10), chest shield projectors
     B.chamf(torA,1.82,.64,.52,0,1.42,-.88,arm2,0,0,0,'panel',.06); // recessed pillbox visor bunker
     B.chamf(glowA,1.12,.22,.10,0,1.40,-1.10,visCol,0,0,0,'solid',.02); // wide bunker slit at (0,1.40,-1.10)
@@ -469,6 +469,21 @@ function buildTitanRigGeos(cls,st,teamHex){
       // Chest/shoulder shield projector emitter prongs
       B.cyl(torA,.18,.22,.34,s*1.04,1.62,-.92,dk2,'z',6);
       B.ring(glowA,.18,.04,s*1.04,1.62,-1.10,0x7fe8ff,'z',6);
+    }
+  }else{
+    // STRIDER: Sleek humanoid power armor exo-suit, sculpted armored helmet, wraparound visor & twin dorsal jump-jets
+    B.chamf(torA,.86,.82,.92,0,1.46,-.74,arm,0,0,0,'panel',.14); // sculpted armored exo-helmet
+    B.chamf(torA,.72,.28,.42,0,1.08,-.94,arm2,0,0,0,'panel',.05); // armored jaw/chin guard
+    B.chamf(glowA,.78,.24,.14,0,1.40,-1.10,visCol,0,0,0,'solid',.04); // wraparound tactical visor at (0,1.40,-1.10)
+    B.cyl(torA,.04,.05,.62,.46,1.92,-.44,chr,'y',6,-.22); // helmet comms antenna
+    // Compact exo-frame chest harness & twin angled dorsal jump-pack thrusters
+    B.trap(armA,1.12,1.48,.94,.32,0,1.04,-.64,arm,-.08,0,0,'panel');
+    B.chamf(armA,1.18,.26,.68,0,1.98,-.06,armH,0,0,0,'panel',.06); // padded exo collar
+    for(const s of [-1,1]){
+      B.chamf(armA,.44,.42,.88,s*.94,1.76,-.02,arm,0,0,s*-.28,'panel',.08); // compact sloped exo pauldrons
+      B.chamf(torA,.34,.92,.44,s*.46,1.24,.78,dk2,-.16,0,s*.1,'solid',.06); // twin dorsal jump-jet pods
+      B.cyl(torA,.16,.22,.36,s*.48,.70,.92,dk,'y',8,.32); // thruster bell
+      B.cyl(glowA,.14,.14,.08,s*.48,.52,.98,visCol,'y',8,.32); // glowing jump-jet exhaust
     }
   }
 
@@ -501,6 +516,11 @@ function buildTitanRigGeos(cls,st,teamHex){
     // Ember heavy thermal gauntlet spikes
     B.chamf(armLA,.56,.54,.58,-.10,-1.02,-1.24,arm,0,0,0,'panel',.06);
     for(const k of [-1,0,1])B.box(armLA,.10,.14,.22,-.10+k*.16,-1.02,-1.56,trim);
+  }else if(cls===5){
+    // Strider kinetic power-fist gauntlet with glowing knuckle emitter
+    B.chamf(armLA,.48,.48,.62,-.10,-1.02,-1.18,arm,0,0,0,'panel',.07);
+    B.box(armLA,.42,.18,.12,-.10,-1.02,-1.52,visCol);
+    B.piston(armLA,[-.26,-.82,-.34],[-.26,-1.02,-1.18],.05,dk,chr);
   }
 
   // 12. RIGHT GUN ARM (pivoted at (+shX, 1.48, 0) in torso space)
@@ -537,12 +557,17 @@ function buildTitanRigGeos(cls,st,teamHex){
     B.chamf(armRA,.72,.28,.96,.10,-.96,-1.36,dk,0,0,0,'solid',.05);
     for(const x of [-.18,.18])for(const y of [-.08,.08])B.cyl(armRA,.085,.085,.62,.10+x,-.96+y,-1.88,dk2,'z',6);
     B.box(armRA,.66,.08,.48,.10,-.76,-1.36,trim);
-  }else{
+  }else if(cls===4){
     // Bastion heavy siege cannon breech & autoloader drum (barrel kicks back in `weapon` mesh!)
     B.chamf(armRA,.84,.82,1.76,.14,-.96,-.62,arm,0,0,0,'panel',.09);
     B.cyl(armRA,.38,.38,.56,.54,-1.04,-.24,dk2,'x',10); // artillery drum
     for(const s of [-1,1])B.piston(armRA,[.14+s*.32,-.56,-.06],[.14+s*.32,-.56,-1.42],.075,dk,chr);
     B.box(armRA,.78,.14,.14,.14,-.56,-1.36,0xffffff,0,0,0,'hazard');
+  }else{
+    // Strider compact forearm pulse carbine chassis & energy capacitor
+    B.chamf(armRA,.44,.42,1.18,.08,-.94,-.56,arm,0,0,0,'panel',.06);
+    B.chamf(armRA,.24,.18,.74,.08,-.68,-.66,dk2,0,0,0,'solid',.03); // top optic rail
+    B.box(armRA,.48,.09,.56,.08,-.94,-.72,visCol); // side pulse accelerator strip
   }
 
   // 13. CLASS-SPECIFIC MOVABLE WEAPON / STABILIZER / SWORD MESH
@@ -571,11 +596,17 @@ function buildTitanRigGeos(cls,st,teamHex){
     B.chamf(wepA,.08,2.65,.34,0,1.32,0,chr,0,0,0,'panel',.02); // broad blade fuller
     B.trap(wepA,.34,.04,.58,.08,0,2.92,0,chr,0,Math.PI/2,0,'solid'); // pointed tip
     B.box(wepA,.10,2.85,.07,0,1.42,-.18,visCol); // glowing energy edge!
-  }else{
+  }else if(cls===4){
     // Bastion heavy recoiling siege artillery barrel (mounted on armR at [.14, -.96, -1.48])
     B.cyl(wepA,.24,.28,1.88,0,0,-.94,dk2,'z',10);
     B.chamf(wepA,.62,.48,.52,0,0,-1.88,dk,0,0,0,'solid',.06); // slotted muzzle brake
     B.ring(wepA,.30,.05,0,0,-1.48,haz,'z',10);
+  }else{
+    // Strider twin-shroud pulse carbine barrel (mounted on armR at [.08, -.94, -1.18])
+    B.cyl(wepA,.11,.13,1.18,0,0,-.58,dk2,'z',8);
+    B.chamf(wepA,.32,.14,.86,0,.14,-.46,arm2,0,0,0,'panel',.03);
+    B.box(wepA,.08,.08,.96,0,0,-.62,visCol);
+    B.ring(wepA,.14,.03,0,0,-1.12,visCol,'z',8);
   }
 
   const rig={
@@ -652,7 +683,9 @@ function makeTitan(i,col){
   else if(cls===1){weapon.position.set(.10,-.96,-1.46);armR.add(weapon)}
   else if(cls===2){weapon.position.set(0,1.88,.82);torso.add(weapon)}
   else if(cls===3){weapon.position.set(0,1.25,1.02);weapon.rotation.set(.08,0,.56);torso.add(weapon)}
-  else{weapon.position.set(.14,-.96,-1.48);armR.add(weapon)}
+  else if(cls===4){weapon.position.set(.14,-.96,-1.48);armR.add(weapon)}
+  else{weapon.position.set(.08,-.94,-1.18);armR.add(weapon)}
+  if(K.sc)g.scale.setScalar(K.sc);
 
   // Ember furnace heat shimmer effect (marked fx=1)
   let shimmer=null;
@@ -792,7 +825,7 @@ function animateTitan(mesh,st,dt){
     // Heavy mech stride with distinct weighted landing pause & foot dust!
     const runK=clamp(spd/7,0,1),fwdSign=(st.fwd||0)<-.5?-1:1;
     const prevW=A.walk;
-    A.walk+=spd*dt*.48;
+    A.walk+=spd*dt*(cls===5?.64:.48);
     // Shaped wave: dwells briefly near ±1 so each footstep feels heavy & planted
     const shape=p=>{const s=Math.sin(p);return Math.sign(s)*Math.pow(Math.abs(s),.72)};
     const sL=shape(A.walk),sR=shape(A.walk+Math.PI);
@@ -892,12 +925,15 @@ function animateTitan(mesh,st,dt){
   }else if(cls===4){
     // Bastion heavy siege barrel kicks backward along +Z on shot
     wep.position.z=-1.48+rec*.45;
+  }else if(cls===5){
+    // Strider pulse carbine crisp barrel recoil
+    wep.position.z=-1.18+rec*.18;
   }
 
-  // Dash & Flight Core rear thruster bursts
-  if((dashK>.2||st.core===2)&&st.pos&&!far&&dt>0&&Math.random()<dt*26){
-    const sy=Math.sin(mesh.rotation.y),cy=Math.cos(mesh.rotation.y);
-    burst([st.pos[0]+sy*1.3,st.pos[1]+3.1,st.pos[2]+cy*1.3],cls===1?0xff7a22:0x7fe8ff,2,4.5,.28);
+  // Dash, Flight Core & Overdrive Core rear thruster bursts
+  if((dashK>.2||st.core===2||st.core===5)&&st.pos&&!far&&dt>0&&Math.random()<dt*26){
+    const sy=Math.sin(mesh.rotation.y),cy=Math.cos(mesh.rotation.y),tsc=TCLASS[cls].sc||1;
+    burst([st.pos[0]+sy*1.3*tsc,st.pos[1]+3.1*tsc,st.pos[2]+cy*1.3*tsc],cls===1?0xff7a22:cls===5?0x42f5c5:0x7fe8ff,2,4.5,.28);
   }
   // Rodeo active sparks on top battery bay
   if((st.rodeo||0)>0&&st.pos&&!far&&dt>0&&Math.random()<dt*16){
@@ -917,7 +953,7 @@ function _buildTitanVM(cls){
   if(_tArmCache[key])return _tArmCache[key];
   const K=TCLASS[cls]||TCLASS[0],B=_tMaker(st===1);
   const arm=K.col,arm2=_tShade(K.col,.74),dk=0x1d2327,dk2=0x30383e,chr=0xc2ccd4,trim=K.trim;
-  const vis=cls===1?0xffa82a:cls===2?0x9fe8ff:cls===3?0x9ff3ff:cls===4?0xffe066:0x8cf4ff;
+  const vis=cls===1?0xffa82a:cls===2?0x9fe8ff:cls===3?0x9ff3ff:cls===4?0xffe066:cls===5?0x42f5c5:0x8cf4ff;
   const bodyA=[],spinA=[],recA=[],glowA=[],leftA=[],leftG=[];
 
   if(cls===0){
@@ -955,7 +991,7 @@ function _buildTitanVM(cls){
     for(const x of [-.14,.14])for(const y of [-.06,.06])B.cyl(recA,.062,.062,.52,x,y,-1.18,chr,'z',6);
     B.box(glowA,.48,.05,.46,0,.15,-.64,vis);
     B.ring(spinA,.06,.016,-.28,0,0,trim,'x',8);
-  }else{
+  }else if(cls===4){
     // Bastion heavy siege artillery breech, hydraulic pistons & recoiling cannon barrel
     B.chamf(bodyA,.62,.58,1.32,.08,-.06,.24,arm,0,0,0,'panel',.08);
     B.cyl(bodyA,.24,.24,.36,.36,-.12,.06,dk2,'x',10);
@@ -965,15 +1001,30 @@ function _buildTitanVM(cls){
     B.chamf(recA,.42,.34,.36,0,0,-1.56,dk,0,0,0,'solid',.05); // slotted muzzle brake
     B.box(glowA,.06,.12,.22,-.26,.04,-.38,0xffe066);
     B.ring(spinA,.07,.018,-.32,-.04,0,0xffe066,'x',8);
+  }else{
+    // Strider compact exo-suit Pulse Carbine with twin glowing teal rails & spinning capacitor ring
+    B.chamf(bodyA,.34,.34,1.04,.04,-.04,.16,arm,0,0,0,'panel',.05);
+    B.chamf(bodyA,.16,.12,.58,0,.18,-.22,dk2,0,0,0,'solid',.025); // holographic rail
+    B.cyl(recA,.085,.095,.96,0,0,-.78,dk2,'z',8); // recoiling pulse barrel
+    B.chamf(recA,.26,.11,.68,0,.12,-.68,arm2,0,0,0,'panel',.025);
+    for(const s of [-1,1])B.box(glowA,.035,.045,1.02,s*.13,0,-.64,vis); // twin glowing pulse strips
+    B.ring(glowA,.10,.022,0,0,-1.28,vis,'z',8); // glowing muzzle ring
+    B.ring(spinA,.07,.018,-.22,0,0,vis,'x',8); // side pulse inductor ring
   }
 
-  // Left melee weapon: Duelist gets the giant glowing Titan Sword; others get a massive armored Titan Fist!
+  // Left melee weapon: Duelist gets the giant glowing Titan Sword; Strider gets a kinetic Power Fist; others get a massive armored Titan Fist!
   if(cls===3){
     B.chamf(leftA,.11,.42,.12,0,-.34,0,dk,0,0,0,'solid',.02);
     B.chamf(leftA,.34,.09,.16,0,-.08,0,arm2,0,0,0,'panel',.02);
     B.chamf(leftA,.06,1.65,.22,0,.78,0,chr,0,0,0,'panel',.015);
     B.trap(leftA,.22,.03,.38,.06,0,1.78,0,chr,0,Math.PI/2,0,'solid');
     B.box(leftG,.075,1.82,.05,0,.86,-.12,0x8cf4ff);
+  }else if(cls===5){
+    B.chamf(leftA,.34,.32,.76,0,0,.28,arm,0,0,0,'panel',.05);
+    B.chamf(leftA,.40,.36,.40,0,0,-.24,dk2,0,0,0,'solid',.05);
+    B.box(leftA,.38,.12,.12,0,.02,-.44,chr);
+    B.box(leftG,.36,.12,.08,0,.02,-.48,vis); // glowing kinetic knuckle emitter
+    B.box(leftG,.08,.08,.54,-.18,.14,-.04,vis);
   }else{
     B.chamf(leftA,.42,.40,.84,0,0,.32,arm,0,0,0,'panel',.06);
     B.chamf(leftA,.46,.42,.44,0,0,-.26,dk2,0,0,0,'solid',.05);
@@ -984,8 +1035,8 @@ function _buildTitanVM(cls){
   const out={
     body:B.finish(bodyA,.016),spin:B.finish(spinA,.012),recoil:B.finish(recA,.014),
     glow:B.finish(glowA,0),left:B.finish(leftA,.014),leftG:B.finish(leftG,0),
-    mzZ:[ -1.85, -1.45, -2.05, -1.55, -1.82 ][cls],
-    spinPos:[ [0,0,-1.18], [0,0,-1.28], [0,0,-.34], [0,0,-.38], [0,0,-.36] ][cls]
+    mzZ:[ -1.85, -1.45, -2.05, -1.55, -1.82, -1.58 ][cls],
+    spinPos:[ [0,0,-1.18], [0,0,-1.28], [0,0,-.34], [0,0,-.38], [0,0,-.36], [0,0,-.32] ][cls]
   };
   B.disposeTemps();
   return _tArmCache[key]=out;
@@ -1051,8 +1102,8 @@ function updateTitanVM(dt,sx,sy,by,bobVal){
   if(u.recG)u.recG.position.z=u.rec*(cls===4?.34:cls===2?.14:.08);
   u.flash.visible=flashT>0;u.flash.rotation.z=Math.random()*3;
 
-  // 3D pilot hands gripping left throttle & right firing stick (peripheral bottom corners, never near crosshair!)
-  titanControls.visible=true;
+  // 3D pilot hands gripping left throttle & right firing stick (hidden for Strider power armor, which is worn rather than piloted)
+  titanControls.visible=cls!==5;
   const cu=titanControls.userData;
   if(cu&&cu.left&&cu.right){
     const fw=(keys.KeyW?1:0)-(keys.KeyS?1:0),rt=(keys.KeyD?1:0)-(keys.KeyA?1:0);
@@ -1062,10 +1113,10 @@ function updateTitanVM(dt,sx,sy,by,bobVal){
     cu.right.position.set(.40-sx*.25,-.45+sy*.25-stepDip*.5-bs*.22,-.52+u.rec*.03);
   }
 
-  // Left Titan melee fist / Duelist Titan Sword (visible during melee swing OR Duelist Sword Core!)
-  const swordCore=(cls===3&&P.coreT>0);
+  // Left Titan melee fist / Duelist Titan Sword / Strider Power Fist (visible during melee swing, Duelist Sword Core, or Strider Overdrive Core!)
+  const swordCore=(cls===3&&P.coreT>0),overCore=(cls===5&&P.coreT>0);
   const melOn=P.melT>0;
-  titanLeftArm.visible=melOn||swordCore;
+  titanLeftArm.visible=melOn||swordCore||overCore;
   if(melOn){
     const k=clamp(1-P.melT/P.melS,0,1),s=k*k*(3-2*k),up=Math.sin(k*Math.PI);
     if(cls===3){
@@ -1081,6 +1132,10 @@ function updateTitanVM(dt,sx,sy,by,bobVal){
     // Duelist holds glowing Titan Sword ready along left edge during Sword Core
     titanLeftArm.position.set(-.68-sx*.4,-.42+sy*.4+by*1.4,-.72);
     titanLeftArm.rotation.set(-.32,.28,-.38+Math.sin(performance.now()*.008)*.04);
+  }else if(overCore){
+    // Strider holds glowing Power Fist raised along left edge during Overdrive Core
+    titanLeftArm.position.set(-.62-sx*.35,-.44+sy*.35+by*1.2,-.64);
+    titanLeftArm.rotation.set(.12,.22,-.14+Math.sin(performance.now()*.012)*.05);
   }
 }
 

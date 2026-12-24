@@ -1,7 +1,7 @@
 /* ---------- key bindings ---------- */
 // Game code always checks the default key code. S.keys maps a default code to the key the player chose,
 // and canon() turns a pressed key back into the default code it stands for.
-const ACTIONS=[['KeyW','Forward'],['KeyS','Back'],['KeyA','Left'],['KeyD','Right'],['Space','Jump, double jump'],['KeyC','Slide or crouch'],['KeyQ','Grapple hook, Titan core'],['KeyE','Time bend'],['KeyF','Throw grenade'],['KeyN','Switch grenade'],['KeyB','Arc mine'],['KeyY','Harpoon'],['ShiftLeft','Stim or Titan dash'],['KeyG','Pulse blade scan'],['KeyX','Phase shift'],['KeyH','Holo decoy'],['KeyV','Titan: call, board, hijack'],['KeyR','Reload'],['KeyZ','Melee, rip Titan battery'],['KeyT','Pick up, plant, defuse'],['KeyM','Map (hold)']];
+const ACTIONS=[['KeyW','Forward'],['KeyS','Back'],['KeyA','Left'],['KeyD','Right'],['Space','Jump, double jump'],['KeyC','Slide or crouch'],['KeyQ','Grapple hook, Titan core'],['KeyE','Time bend'],['KeyF','Throw grenade'],['KeyN','Switch grenade'],['KeyB','Arc mine'],['KeyY','Harpoon'],['ShiftLeft','Stim or Titan dash'],['KeyG','Pulse blade scan'],['KeyX','Phase shift'],['KeyH','Holo decoy'],['KeyP','Portal'],['KeyV','Titan: call, board, hijack'],['KeyU','Enter or exit vehicle'],['KeyR','Reload'],['KeyZ','Melee, rip Titan battery'],['KeyT','Pick up, plant, defuse'],['KeyM','Map (hold)']];
 const FIXEDKEYS=[['LMB','Fire'],['RMB','Aim, Titan ability'],['MMB','Melee'],['1-4','Weapons'],['Tab','Scores'],['Esc','Pause']];
 const KEYALIAS={ShiftRight:'ShiftLeft',ControlLeft:'KeyC'};
 const boundTo=d=>S.keys[d]||d;

@@ -118,6 +118,9 @@ function _buildMuzzleTex(kind){
     }else if(kind==='titan_flame'){
       core(60,'rgba(255,248,180,1)','rgba(255,100,15,.78)');
       for(let i=0;i<7;i++)ray(i*Math.PI*2/7,56,16,'rgba(255,130,25,.8)');
+    }else if(kind==='titan_pulse'){
+      core(44,'rgba(230,255,250,1)','rgba(66,245,197,.78)');
+      for(let i=0;i<6;i++)ray(i*Math.PI/3,52,9,'rgba(80,245,215,.88)');
     }else{
       // rifle / lmg / burst / dmr / titan_chain
       core(40,'rgba(255,255,235,1)','rgba(255,180,55,.7)');
@@ -137,10 +140,12 @@ function muzzleKindOf(w){
   if(!w)return 'rifle';
   if(w.quiet)return 'supp';
   const id=ARCH[w.arch]?ARCH[w.arch].id:'ar';
-  if(id==='shotgun'||id==='autosg')return 'shotgun';
-  if(id==='sniper'||id==='dmr')return 'sniper';
-  if(id==='smg'||id==='pistol')return 'smg';
-  if(id==='at'||id==='chain')return 'launcher';
+  if(id==='shotgun'||id==='autosg'||id==='sawnoff')return 'shotgun';
+  if(id==='sniper'||id==='sniperL'||id==='dmr')return 'sniper';
+  if(id==='smg'||id==='compact'||id==='pistol')return 'smg';
+  if(id==='at'||id==='chain'||id==='launcher'||id==='minegun')return 'launcher';
+  if(id==='flame')return 'titan_flame';
+  if(id==='lightning'||id==='ice')return 'titan_rail';
   return 'rifle';
 }
 function applyWeaponFlash(gunMesh,w){
@@ -152,10 +157,10 @@ function applyWeaponFlash(gunMesh,w){
 }
 function applyTitanFlash(cls){
   if(typeof titanArm==='undefined'||!titanArm||!titanArm.userData.flash)return;
-  const map=['titan_chain','titan_flame','titan_rail','titan_scatter','titan_siege'];
+  const map=['titan_chain','titan_flame','titan_rail','titan_scatter','titan_siege','titan_pulse'];
   const k=map[cls|0]||'titan_chain',f=titanArm.userData.flash;
   f.material=muzzleFlashMat(k);
-  f.scale.setScalar(cls===4?1.6:cls===3||cls===1?1.45:cls===2?1.5:1.15);
+  f.scale.setScalar(cls===4?1.6:cls===3||cls===1?1.45:cls===2?1.5:cls===5?.95:1.15);
 }
 
 // Decal & world canvas textures (cached once)
@@ -210,6 +215,18 @@ function _buildDecalTextures(){
   }));
   znT.wrapS=znT.wrapT=THREE.RepeatWrapping;znT.repeat.set(8,1);
   FX_TEX.zone=znT;
+  // Swirling rift portal energy disc
+  FX_TEX.portal=new THREE.CanvasTexture(_mkCanvas(128,128,g=>{
+    const gr=g.createRadialGradient(64,64,4,64,64,60);
+    gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.32,'rgba(235,248,255,.72)');gr.addColorStop(.72,'rgba(180,225,255,.38)');gr.addColorStop(.92,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(64,64,60,0,7);g.fill();
+    g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=3.5;
+    for(let k=0;k<3;k++){
+      g.beginPath();
+      for(let i=0;i<=28;i++){const t=i/28,a=k*2.094+t*4.2,r=6+t*48;const x=64+Math.cos(a)*r,y=64+Math.sin(a)*r;if(i===0)g.moveTo(x,y);else g.lineTo(x,y)}
+      g.stroke();
+    }
+  }));
 }
 _buildFxAtlas();
 _buildDecalTextures();
@@ -432,7 +449,7 @@ const _fxM4=new THREE.Matrix4(),_fxQ=new THREE.Quaternion(),_fxE=new THREE.Euler
 function ejectCasing(w){
   if(reducedMotion()||!w||w.proj)return;
   const id=ARCH[w.arch]?ARCH[w.arch].id:'ar';
-  if(id==='revolver'||id==='bow'||id==='spear'||id==='at'||id==='chain')return;
+  if(id==='revolver'||id==='bow'||id==='spear'||id==='at'||id==='chain'||id==='sawnoff'||id==='flame'||id==='lightning'||id==='ice'||id==='crossbow'||id==='launcher'||id==='minegun')return;
   const idx=_shN<FX_MAX_SHELL?_shN++:0;
   const q=_shPool[idx];
   const orig=camera.localToWorld(new V3(.24,-.16,-.44));
@@ -535,11 +552,23 @@ function spawnShockRing(p,col,r,life){
 function spawnPulseWave(p,col,maxR){
   let q=_pulseDomes.find(x=>!x.on)||_pulseDomes[0];
   q.on=true;q.t=0;q.l=.85;q.r=maxR||32;
-  q.dMat.color.setHex(col||0x19c2b0);q.rMat.color.setHex(col===0x4ad6ff?0x9ff3ff:0x7fffe8);
+  q.dMat.color.setHex(col||0x19c2b0);q.rMat.color.setHex(col===0x4ad6ff?0x9ff3ff:col===0xa86bff?0xd8b4ff:0x7fffe8);
   q.g.position.set(p[0],p[1],p[2]);
   const gy=groundAt(p[0],p[2],p[1]+2,.2);
   q.gr.position.y=gy-p[1]+.1;
   q.g.scale.setScalar(.8);q.g.visible=true;
+}
+function spawnGravPulse(p,r){
+  const rad=r||6.5;
+  spawnPulseWave(p,0xa86bff,rad);
+  spawnShockRing(p,0xc89aff,rad,.48);
+  const cnt=reducedMotion()?10:26;
+  for(let i=0;i<cnt;i++){
+    const a=Math.random()*Math.PI*2,d=rad*rnd(.25,.95),y=rnd(-.4,2.2);
+    const sx=p[0]+Math.cos(a)*d,sy=p[1]+y,sz=p[2]+Math.sin(a)*d;
+    spawnPart({x:sx,y:sy,z:sz,vx:-Math.cos(a)*d*1.6,vy:-y*.8+rnd(-.6,.6),vz:-Math.sin(a)*d*1.6,g:0,dr:2.4,
+      s0:.42,s1:.06,col:i%2?0xd8b4ff:0x8c52ff,life:rnd(.32,.55),a:.9,tile:2,add:true});
+  }
 }
 
 /* ---------- core effect emitters: burst, blast, impact, flame, powers ---------- */
@@ -745,6 +774,12 @@ function _buildProjData(type){
     cy(glow,.165,.165,.045,12,0,0,0,0x4ad6ff);
     for(let i=0;i<4;i++){const a=i*Math.PI/2;bx(solid,.05,.05,.08,Math.cos(a)*.14,0,Math.sin(a)*.14,0x8ea4b8,0,a,0)}
     sp(glow,.055,0,.15,0,0x9ff3ff);
+  }else if(type==='grav'){
+    // Gravity singularity orb with crossed violet rings and glowing core
+    sp(solid,.13,0,0,0,0x241e36);
+    cy(glow,.175,.175,.032,12,0,0,0,0xa86bff);
+    cy(glow,.175,.175,.032,12,0,0,0,0xd8b4ff,Math.PI/2,0,0);
+    sp(glow,.06,0,.14,0,0xd8b4ff);
   }else if(type==='mine'){
     // Octagonal arc mine disc + 3 stabilizing prongs + glowing cyan proximity dome
     cy(solid,.28,.32,.11,8,0,.05,0,0x2d353c);
@@ -793,6 +828,33 @@ function _buildProjData(type){
     sp(solid,.14,0,0,0,0x3a4d5c);
     cy(glow,.16,.16,.04,8,0,0,0,0x9fe0ff);
     bx(solid,.24,.02,.12,0,.12,0,0x26323c);bx(solid,.12,.02,.24,0,.12,0,0x26323c);
+  }else if(type==='firebolt'){
+    // Glowing ember fireball core + swept magma fins (+Z forward for lookAt)
+    sp(solid,.09,0,0,.04,0x3a1408);
+    sp(glow,.14,0,0,.05,0xff6a1a);
+    cy(glow,.02,.12,.36,6,0,0,-.14,0xffa838,Math.PI/2,0,0);
+    for(let i=0;i<3;i++){const a=i*Math.PI*2/3;bx(glow,.025,.12,.22,Math.cos(a)*.06,Math.sin(a)*.06,-.08,0xffd066,0,0,a)}
+  }else if(type==='frostbolt'){
+    // Faceted crystalline ice lance + cyan halo shards (+Z forward for lookAt)
+    cy(solid,.006,.09,.44,6,0,0,.10,0xa8e8ff,Math.PI/2,0,0);
+    cy(glow,.01,.12,.50,6,0,0,.06,0x5ee8ff,Math.PI/2,0,0);
+    for(let i=0;i<4;i++){const a=i*Math.PI/2;bx(glow,.02,.11,.20,Math.cos(a)*.07,Math.sin(a)*.07,-.10,0xd8fbff,0,0,a)}
+  }else if(type==='grenade'){
+    // Stubby 40mm olive/gold grenade launcher shell (+Z forward for lookAt)
+    cy(solid,.095,.095,.22,10,0,0,-.02,0x485c2a,Math.PI/2,0,0);
+    cy(solid,.02,.095,.14,10,0,0,.16,0xd8a83c,Math.PI/2,0,0);
+    cy(glow,.098,.098,.03,10,0,0,.06,0xffa838,Math.PI/2,0,0);
+  }else if(type==='bolt'){
+    // Compact dark steel crossbow bolt with broadhead & orange fletching
+    cy(solid,.015,.015,.64,6,0,0,0,0x2a3238,Math.PI/2,0,0);
+    cy(solid,.002,.048,.14,4,0,0,.38,0xdce4ea,Math.PI/2,0,0);
+    for(let i=0;i<3;i++){const a=i*Math.PI*2/3;bx(glow,.007,.055,.14,Math.cos(a)*.024,Math.sin(a)*.024,-.24,0xff7a2e,0,0,a)}
+  }else if(type==='pmine'){
+    // Compact sticky proximity mine puck with amber sensor ring & core
+    cy(solid,.18,.21,.08,6,0,.04,0,0x2a3238);
+    cy(glow,.14,.14,.03,6,0,.09,0,0xff942e);
+    sp(glow,.065,0,.10,0,0xffd066);
+    for(let i=0;i<3;i++){const a=i*Math.PI*2/3;bx(solid,.045,.045,.11,Math.cos(a)*.19,.03,Math.sin(a)*.19,0x1d2328,0,-a,0)}
   }else{
     // rocket / bazooka / cluster / shell
     const big=type==='cluster'||type==='shell',scR=type==='bazooka'?.82:big?1.18:1;
@@ -1015,7 +1077,7 @@ function updateEffects(dt,ts){
   if(typeof P!=='undefined'){
     if(typeof rope!=='undefined')rope.visible=false;
     if(P.grap&&typeof state!=='undefined'&&state==='play'){
-      const s=camera.localToWorld(new V3(.24,-.26,-.56));
+      const s=camera.localToWorld(new V3(.24*(P.grap.side||1),-.26,-.56));
       _gpA.copy(s);_gpB.set(P.grap.pt[0],P.grap.pt[1],P.grap.pt[2]);
       _gpD.subVectors(_gpB,_gpA);const L=_gpD.length()||.01;
       _grapCable.position.lerpVectors(_gpA,_gpB,.5);
@@ -1023,7 +1085,8 @@ function updateEffects(dt,ts){
       _grapCable.quaternion.setFromUnitVectors(_upY,_gpD.clone().divideScalar(L));
       _grapHook.position.copy(_gpB);_grapHook.lookAt(_gpA.x,_gpA.y,_gpA.z);
       _grapGrp.visible=true;
-      if(!_wasGrap){_wasGrap=true;spawnImpact(P.grap.pt,null,null,true)}
+      const gid=P.grap.id||1;
+      if(_wasGrap!==gid){_wasGrap=gid;spawnImpact(P.grap.pt,null,null,true)}
     }else{_grapGrp.visible=false;_wasGrap=false}
 
     // Stim streaks overlay
@@ -1042,6 +1105,7 @@ function updateEffects(dt,ts){
       for(const b of bots){
         if(!b.alive)continue;
         if(b.silT>0)spawnArc([b.p[0]+rnd(-.5,.5),b.p[1]+.6,b.p[2]+rnd(-.5,.5)],[b.p[0]+rnd(-.5,.5),b.p[1]+(b.tit?4.2:1.9),b.p[2]+rnd(-.5,.5)],0x7fe8ff,.24,.28);
+        if(b.slowT>0&&!rm)spawnPart({x:b.p[0]+rnd(-.45,.45),y:b.p[1]+rnd(.4,b.tit?3.8:1.6),z:b.p[2]+rnd(-.45,.45),vy:-.55,g:0,s0:.3,s1:.06,col:0x88eeff,life:.55,a:.78,tile:6,add:true});
         if(b.stimT>0&&!rm)spawnPart({x:b.p[0],y:b.p[1]+1.1,z:b.p[2],vx:-b.v[0]*.15,vy:.4,vz:-b.v[2]*.15,g:0,s0:.4,s1:.1,col:0x22f0d4,life:.32,a:.65,tile:3,sx:2,add:true});
       }
     }
@@ -1080,4 +1144,42 @@ function clearEffects(){
   for(const q of _pulseDomes){q.on=false;q.g.visible=false}
   _grapGrp.visible=false;_wasGrap=false;
   const stEl=$('stim');if(stEl)stEl.classList.remove('on');
+}
+
+/* ---------- portal visuals ---------- */
+const _portRingGeo=new THREE.TorusGeometry(.95,.11,8,20);_portRingGeo.userData.shared=true;
+const _portOuterGeo=new THREE.TorusGeometry(1.12,.06,6,20);_portOuterGeo.userData.shared=true;
+const _portDiscGeo=new THREE.CircleGeometry(.94,20);_portDiscGeo.userData.shared=true;
+const _portFrameMat=new THREE.MeshLambertMaterial({color:0x222832});
+function makePortalMesh(col,floor){
+  const g=new THREE.Group();
+  const sy=floor?1:1.28;
+  const frame=new THREE.Mesh(_portOuterGeo,_portFrameMat);frame.scale.set(1,sy,1);g.add(frame);
+  const rimMat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.92,blending:THREE.AdditiveBlending,depthWrite:false});
+  const rim=new THREE.Mesh(_portRingGeo,rimMat);rim.scale.set(1,sy,1);g.add(rim);
+  const discMat=new THREE.MeshBasicMaterial({map:FX_TEX.portal,color:col,transparent:true,opacity:.68,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+  const disc=new THREE.Mesh(_portDiscGeo,discMat);disc.scale.set(1,sy,1);disc.position.z=.02;g.add(disc);
+  g.userData={rim,disc,rimMat,discMat,sy};
+  return g;
+}
+function disposePortalMesh(m){
+  if(!m)return;
+  if(m.userData.rimMat)m.userData.rimMat.dispose();
+  if(m.userData.discMat)m.userData.discMat.dispose();
+  freeGeo(m);
+}
+function spawnPortalBurst(p,col){
+  const n=reducedMotion()?6:14;
+  for(let i=0;i<n;i++){
+    const a=Math.random()*6.283,e=rnd(-.6,.6),sp=rnd(2.5,6.5);
+    spawnPart({x:p[0],y:p[1],z:p[2],vx:Math.cos(a)*sp,vy:e*sp+1.2,vz:Math.sin(a)*sp,g:0,dr:3.5,s0:.36,s1:.04,col,life:rnd(.24,.48),a:.9,tile:2,add:true});
+  }
+}
+function spawnPortalThread(a,b,colA,colB){
+  if(reducedMotion())return;
+  const t=Math.random(),dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=hyp(dx,dy,dz)||1;
+  const arch=Math.min(6,L*.12)*Math.sin(t*Math.PI);
+  const px=a[0]+dx*t+rnd(-.18,.18),py=a[1]+dy*t+arch+rnd(-.18,.18),pz=a[2]+dz*t+rnd(-.18,.18);
+  const spd=Math.min(18,Math.max(4,L*.35));
+  spawnPart({x:px,y:py,z:pz,vx:dx/L*spd,vy:dy/L*spd+.4,vz:dz/L*spd,g:0,dr:1.2,s0:.26,s1:.04,col:t<.5?colA:colB,life:.55,a:.72,tile:1,add:true,fi:.2});
 }

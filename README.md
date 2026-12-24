@@ -13,7 +13,7 @@ A free browser arena FPS against bots. Wallrun, slide, grapple, bend time, throw
 
 ## Play
 
-Open `index.html` in a desktop browser. You need a keyboard, a mouse and an internet connection, because three.js r128 and the font load from a CDN. There is nothing to install or build.
+Open `index.html` in a desktop browser. You need a keyboard and a mouse, and no internet connection: three.js r128 and the font are bundled locally. There is nothing to install or build.
 
 Controls are listed in the menu under Match. Progress is saved in the browser's local storage.
 

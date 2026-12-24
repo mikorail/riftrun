@@ -6,14 +6,33 @@ const hyp=Math.hypot;
 let seed=11;const srand=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 
 /* ---------- settings ---------- */
-const S={bots:8,diff:1,sens:1,map:0,randMap:false,mode:0,load:['c0','c11','c22','c33'],wskin:{},inv:[],customs:[],shooter:0,uid:1,style:0,stash:0,vol:.6,fov:88,invY:0,stats:{},badges:{},melee:0,small:0,keys:{},tcls:0,pcls:0,draft:0};
+const S={bots:8,diff:1,sens:1,map:0,randMap:false,mode:0,load:['c0','c11','c22','c33'],dual:[0,0,0,0],wskin:{},inv:[],customs:[],shooter:0,uid:1,style:0,stash:0,vol:.6,fov:88,invY:0,stats:{},badges:{},melee:0,small:0,keys:{},tcls:0,pcls:0,draft:0,daily:{date:'',best:0,streak:0,last:''}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('riftrun')||'{}'))}catch(e){}
 for(const k of ['load','inv','customs'])if(!Array.isArray(S[k]))S[k]=k==='load'?['c0','c11','c22','c33']:[];if(typeof S.wskin!=='object'||!S.wskin)S.wskin={};while(S.load.length<4)S.load.push('c0');
+if(!Array.isArray(S.dual))S.dual=[0,0,0,0];while(S.dual.length<4)S.dual.push(0);S.dual=S.dual.slice(0,4).map(v=>v?1:0);
+const isMeleeId=id=>typeof id==='string'&&id[0]==='m';
+const meleeIdx=id=>{const n=+id.slice(1);return Number.isInteger(n)&&MELEES[n]?n:0};
+const meleeId=i=>'m'+(MELEES[i]?i:0);
+// Append-only: gauntlet ids ('g0', ...) are stored in saves.
+const GAUNTLETS=[
+ {n:'Elemental gauntlets',d:'Left-click fire bolt, right-click frost bolt, middle-click thermal surge.',
+  fire:{n:'Fire bolt',cd:.48,dmg:42,tdmg:85,burn:2.0},
+  frost:{n:'Frost bolt',cd:1.35,dmg:24,tdmg:55,slow:2.8},
+  surge:{n:'Thermal surge',cd:7.5,r:8.5,dmg:38,tdmg:140,push:13}}
+];
+const isGauntletId=id=>typeof id==='string'&&id[0]==='g';
+const gauntletIdx=id=>{const n=+id.slice(1);return Number.isInteger(n)&&GAUNTLETS[n]?n:0};
+const gauntletId=i=>'g'+(GAUNTLETS[i]?i:0);
 S.stats=Object.assign({played:0,won:0,kills:0,deaths:0,heads:0,wave:0,haul:0},S.stats);
+S.daily=Object.assign({date:'',best:0,streak:0,last:''},typeof S.daily==='object'&&S.daily?S.daily:{});
 if(typeof S.keys!=='object'||!S.keys)S.keys={};
 if(typeof S.badges!=='object'||!S.badges)S.badges={};
 const saveS=()=>{try{localStorage.setItem('riftrun',JSON.stringify(S))}catch(e){}};
 const DIFF=[{acc:.34,dmg:6,react:.65,agg:.8,spd:.9},{acc:.5,dmg:8,react:.4,agg:1,spd:1},{acc:.66,dmg:10,react:.25,agg:1.25,spd:1.08}];
+let DAILY_RUN=null;
+const curDiff=()=>DAILY_RUN?DAILY_RUN.diff:(S.diff|0);
+const dailyTwist=()=>DAILY_RUN?DAILY_RUN.twist.id:'';
+const titanChargeMul=()=>dailyTwist()==='titan2'?2:1;
 function seg(id,key){const el=$(id);const upd=()=>{for(const b of el.children)b.setAttribute('aria-pressed',String(+b.dataset.v===S[key]))};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=+b.dataset.v;saveS();upd()});upd()}
 seg('sbots','bots');seg('sdiff','diff');
 seg('sinv','invY');seg('sdraft','draft');

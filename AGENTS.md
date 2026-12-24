@@ -2,7 +2,7 @@
 
 This is the one guide for every AI tool. `CLAUDE.md`, `GEMINI.md` and `.github/copilot-instructions.md` only point here, so edit this file.
 
-Browser arena FPS with bots. Plain JS + three.js r128 from a CDN. No build step, no packages, no server: double-clicking `index.html` must keep working.
+Browser arena FPS with bots. Plain JS + bundled three.js r128 (`vendor/three.min.js`). No build step, no packages, no server: double-clicking `index.html` must keep working.
 
 ## Read first
 
@@ -21,7 +21,7 @@ Browser arena FPS with bots. Plain JS + three.js r128 from a CDN. No build step,
 - When a rule here turns out wrong or something new would trip up the next agent, update this file.
 - If the working tree has changes you didn't make, leave them alone.
 
-To run the game, open `index.html` in a desktop browser. It needs internet access for three.js and the font. Errors show in the browser console. `window.__rr` exposes `P`, `bots`, `TITAN` and `state` there for debugging.
+To run the game, open `index.html` in a desktop browser. It works offline with no internet access (three.js r128 and the Chakra Petch font are bundled in `vendor/` and `fonts/`). Errors show in the browser console. `window.__rr` exposes `P`, `bots`, `TITAN` and `state` there for debugging.
 
 ## Code style
 
@@ -33,7 +33,7 @@ To run the game, open `index.html` in a desktop browser. It needs internet acces
 
 ## Layout
 
-`index.html` holds the markup, `css/style.css` the styles, `js/` the game. Scripts load in this order:
+`index.html` holds the markup, `css/style.css` the styles, `vendor/` three.js r128, `fonts/` Chakra Petch (`woff2`), `js/` the game. Scripts load in this order:
 
 | File | Holds |
 |---|---|
@@ -46,7 +46,7 @@ To run the game, open `index.html` in a desktop browser. It needs internet acces
 | `surfaces.js` | Procedural seamless map surface textures (`surfTex`) and `SIGN_ATLAS` |
 | `props.js` | Map props (`prop`), wall details (`wallDetail`), skyline, drifting clouds (`updateAnim`) |
 | `world.js` | Themes, maps, layouts, collision queries |
-| `maps-big.js` | Rift Valley and Blacksite, building helpers |
+| `maps-big.js` | Large maps (Rift Valley, Blacksite, Neon Sprawl, Sunspire, Crossreach, Permafrost, Mirewood, Heartland), building helpers |
 | `maps-bomb.js` | T vs CT maps, carved from rectangles |
 | `nav.js` | Bot path grid, A*, goals |
 | `physics.js` | `moveEntity` |
@@ -61,12 +61,15 @@ To run the game, open `index.html` in a desktop browser. It needs internet acces
 | `bots.js` | Bot spawning and AI |
 | `combat.js` | Damage, death, respawn, firing |
 | `badges.js` | Kill icons, streaks, badges, kill feed |
-| `abilities.js` | Pilot abilities, holo decoys, smoke |
+| `abilities.js` | Pilot abilities, holo decoys, portals, smoke |
 | `projectiles.js` | `PROJ` table, blasts, flash, fire, who-can-hurt-whom helpers |
 | `ties.js` | Silence (EMP), harpoon, chains |
 | `titan.js` | Player and bot Titans, riding, hijacking |
 | `powers.js` | Bot abilities |
 | `bomb.js` | T vs CT rounds |
+| `payload.js` | Payload escort cart, tracks, and repairable turrets |
+| `vehicles.js` | Drivable vehicles (`VEH`, `VEHICLES`, `VEH_SPAWNS`) for large maps |
+| `hostiles.js` | Roaming non-humanoid hostiles (`HOSTILE_TYPES`, `HOSTILES`) for large maps |
 | `upgrades.js` | Titan cores, looter perks, T vs CT shop, number-key panel |
 | `draft.js` | Power draft, `allowed(own,power)` |
 | `keys.js` | Key bindings |
@@ -77,6 +80,7 @@ To run the game, open `index.html` in a desktop browser. It needs internet acces
 | `zone.js` | Team scores, king of the hill |
 | `preview.js`, `menu.js` | Menu 3D preview, menu tabs, crates |
 | `runs.js` | Loot, storm, waves, extraction |
+| `daily.js` | Daily challenge seed, twists, score and streak |
 | `boot.js` | Starts everything. Must stay last |
 
 ## Rules
@@ -84,20 +88,20 @@ To run the game, open `index.html` in a desktop browser. It needs internet acces
 - These are classic scripts sharing one global scope, because ES modules don't load from `file://`. Top-level names must be unique across all files.
 - Code that runs while a file loads may only use earlier files. Inside functions, anything goes.
 - For a new file, add a `<script>` tag before `boot.js` and a row to the table above.
-- **Never reorder or insert into these lists, only append:** `ARCH`, `PATS`, `SHOOTERS`, `MELEES`, `MODES`, `MAPS`, `STYLES`, `PCLASS`, `TCLASS`. Saves store their positions, so a shift changes what players own or picked.
+- **Never reorder or insert into these lists, only append:** `ARCH`, `PATS`, `SHOOTERS`, `MELEES`, `GAUNTLETS`, `MODES`, `MAPS`, `STYLES`, `PCLASS`, `TCLASS`. Saves store their positions, so a shift changes what players own or picked.
 - **Don't change the length of `MAKERS` or `PALS` at all.** Weapon ids and finish colors are calculated from them.
 
 ## Recipes
 
-**Weapon type:** append to `ARCH`, add its id to `alts` and `stk` in `weapons.js`, and to `GUNICON` in `badges.js`. `sfx` must exist in `SFX`. For a projectile, set `proj` and add it to `PROJ`. Each type creates 11 catalog weapons.
+**Weapon type:** append to `ARCH` (include `rvert`, `rhoriz` and `pattern` `[dx,dy]` steps or `[]`; for heat-based energy/fuel weapons set `energy:1`, `heat` and `cool` instead of `mag`/`rel`, plus optional `flame:1`/`lightning:1`; for barrel-heat magazine guns like the mini-gun set `heat`/`cool` alongside `mag`/`rel`, plus optional `spinUp`/`swapT`; optional `ice:1`, `maxR`, `fall0`/`fall1`/`fallMin`, `noZoom:1`, `quiet:1`), add its id to `alts` and `stk` in `weapons.js`, and to `GUNICON` in `badges.js` (with any new silhouette in `ICON`). `sfx` must exist in `SFX`. For a projectile, set `proj` and add it to `PROJ` (plus `_buildProjData` in `effects.js` and `ammoUnit` in `weapons.js`). Each type creates 11 catalog weapons. Any `pistol:1` (non-energy) archetype supports dual-wielding via `S.dual[slot]`.
 
-**Melee weapon:** append to `MELEES`, add its model to `buildBlade` and, if needed, its swing to `updateVM`.
+**Melee weapon:** append to `MELEES` (optional `tdmg` for Titan damage, `arc` for swing cone dot threshold), add its model to `buildBlade`, its icon `me<idx>` to `UI_ICON` (`badges.js`), and its idle/swing pose to `MEL_IDLE`/`poseBladeSwing` (`update.js`).
 
 **Power:** cooldown in `CD` (`player.js`), key in `abKey` (`input.js`) and `ACTIONS` (`keys.js`), button in `FOOTAB` (`hud.js`), effect in `useAbility` (`abilities.js`), entry in `POWERS` (`draft.js`). For bots, add a `use(...)` line in `botPowers`.
 
 **Grenade:** entry in `PROJ` with `bounce` and `fuse`, name in `NADES` and `NADEN`, cooldown in `CD`, its effect where `updateProjs` handles the fuse, its name in the grenade branch of `useAbility`, entry in `POWERS`.
 
-**Titan class:** append to `TCLASS`, add its look to `makeTitan`, and its core to `titanCore` and `botCore`. A new ability also goes in `titanAlt` and `botPowers`.
+**Titan class:** append to `TCLASS` (optional `sc`/`r`/`h`/`eye`/`dashCD` for non-standard scale or dash cooldown), add its look and `TITAN_TAG` entry in `titan-models.js`, its icon `tc<idx>` in `badges.js`, its muzzle flash in `effects.js` (`applyTitanFlash`), its cockpit style in `css/style.css`, and its core to `titanCore`, `botCore`, `triggerCoreStart` and `tickCoreFx`. A new ability also goes in `titanAlt`, `botPowers` and `UI_ICON` (`badges.js`).
 
 **Bot type:** entry in `BOTK`, then add it to `BOTMIX`. Say which powers it uses in `botPowers`.
 
@@ -113,6 +117,10 @@ To run the game, open `index.html` in a desktop browser. It needs internet acces
 
 **Badge:** entry in `BADGES`, then call `award(id)`.
 
+**Vehicle:** add an entry to `VEH` and a mesh branch to `buildVehicleMesh` in `js/vehicles.js`, then place spawn anchors in `VEH_SPAWNS` for large (`isBig()`) maps. Vehicles stay out of `solids` and `nav.js` so bot pathing is unaffected.
+
+**Roaming hostile:** add a creature entry to `HOSTILE_TYPES` and its merged non-humanoid mesh builder in `js/hostiles.js`, then place `[x, z, type]` patrol anchors in `HOSTILE_SPAWNS` (`js/world.js`) for large (`isBig()`) maps. Keep hostiles out of `BOTK`/`BOTMIX` and `foesOf()` so existing bot and team logic stays untouched.
+
 ## Gotchas
 
 - Use `modeOf()` for the mode being played. `S.mode` is the menu choice and may differ while paused.
@@ -122,6 +130,7 @@ To run the game, open `index.html` in a desktop browser. It needs internet acces
 - Item ids (`u`): positive = owned, negative = looted this run. `keepFinishes()` converts them on extraction.
 - `S` is one JSON blob under the local storage key `riftrun`. Give new fields a default in `core.js` so old saves load.
 - Map size comes from `HALF` (half-width in meters, fifth `MAPS` field). `mapKind()` says arena, big or bomb, and `mapFits()` which modes may use it. Never hardcode 72. `isBig()` means a large map.
+- `MAPS` starts in `world.js`, then `maps-big.js` and `maps-bomb.js` push onto it. Append any new map after `maps-bomb.js` (never inside `world.js`'s initial literal) so existing `MAPS` indices never shift.
 - `addBox` meshes are merged by `mergeWorld()` after the layout runs, so don't keep references to them. Collision uses `solids`.
 - Spawn at least 0.06 above a floor. An entity that starts inside a box gets pushed to the box's far edge.
 - Modes with `scarce:1` limit spare ammo (`P.res`) and use large maps. `P.res` is `Infinity` elsewhere.
@@ -132,6 +141,7 @@ To run the game, open `index.html` in a desktop browser. It needs internet acces
 - `damageBot(b,dmg,att,head,name,tag,tdmg)`: a bot in a Titan (`b.tit`) takes `tdmg`, or half of `dmg` without it. `damagePlayer(dmg,src,tdmg)`: the player's Titan also takes `tdmg`, but 2.4 times `dmg` without it.
 - Effects take an owner: `'p'` or a bot. Pick targets with `foesOf(own)` and `hitsPlayer(own)`, so team rules hold.
 - Add weapon archetypes at the end of `ARCH`. Catalog ids (`c121`) come from their order and are stored in saves.
+- `S.load` slot ids are `'c...'` (catalog gun), `'u...'` (custom gun), `'m...'` (melee index in `MELEES`, via `isMeleeId()`/`meleeIdx()`/`meleeId()`), or `'g...'` (gauntlet index in `GAUNTLETS`, via `isGauntletId()`/`gauntletIdx()`/`gauntletId()`). Melee loadout slots have `LO[i].melee` and `WEAP[i].melee === true`, and gauntlet slots have `LO[i].gauntlet` and `WEAP[i].gauntlet === true`, both with no `spec`/`arch`.
 - `b.mesh` is hidden while a bot pilots a Titan; the visible mesh is `b.tit.mesh`.
 - Keep reading `P.pc`, not `S.pcls`, during a match: class changes wait for the next one.
 - `panelPick(n)` gets number keys before weapon switching does, for perks and the shop.

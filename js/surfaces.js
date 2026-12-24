@@ -152,19 +152,19 @@ const SURF_DRAW={
   _speck(g,r,600,198,250,1);
  },
  sand(g,r){
-  g.fillStyle='#f2f0ea';g.fillRect(0,0,_ST,_ST);
-  // Wind ripples (period 256 both X and Y)
+  g.fillStyle='#ded8cc';g.fillRect(0,0,_ST,_ST);
+  // Wind ripples (period 256 both X and Y, mid-bright so sunlit desert floors don't clip to flat white)
   for(let y=0;y<_ST;y+=2){
    const wy=Math.sin(y/_ST*Math.PI*2*8);
-   const v=Math.round(238+wy*11);
-   g.fillStyle=`rgb(${v},${v},${v-2})`;g.fillRect(0,y,_ST,2);
+   const v=Math.round(218+wy*18);
+   g.fillStyle=`rgb(${v},${v-2},${v-7})`;g.fillRect(0,y,_ST,2);
   }
   for(let k=0;k<12;k++){
    const y0=r()*_ST,ph=r()*6.28;
-   g.strokeStyle=k%2?'rgba(175,168,154,.18)':'rgba(255,255,252,.22)';g.lineWidth=3+r()*3;
+   g.strokeStyle=k%2?'rgba(145,134,116,.28)':'rgba(255,250,242,.26)';g.lineWidth=3+r()*3;
    g.beginPath();for(let x=0;x<=_ST;x+=8){const y=y0+Math.sin(x/_ST*Math.PI*2*2+ph)*5;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
   }
-  _wash(g,r,12,44,.07,true);_speck(g,r,1600,210,255,2);
+  _wash(g,r,12,44,.11,true);_speck(g,r,1600,185,244,2);
  },
  grass(g,r){
   g.fillStyle='#e8ece4';g.fillRect(0,0,_ST,_ST);
@@ -177,14 +177,14 @@ const SURF_DRAW={
   _speck(g,r,1000,205,254,2);
  },
  snow(g,r){
-  g.fillStyle='#f7f9fb';g.fillRect(0,0,_ST,_ST);
-  _wash(g,r,18,52,.08,true);_wash(g,r,16,44,.15,false);
-  for(let k=0;k<8;k++){
+  g.fillStyle='#dce5ee';g.fillRect(0,0,_ST,_ST);
+  _wash(g,r,22,52,.16,true);_wash(g,r,18,44,.22,false);
+  for(let k=0;k<10;k++){
    const y0=r()*_ST,ph=r()*6.28;
-   g.strokeStyle='rgba(185,198,210,.15)';g.lineWidth=5+r()*6;
+   g.strokeStyle=k%2?'rgba(138,162,184,.32)':'rgba(255,255,255,.35)';g.lineWidth=5+r()*6;
    g.beginPath();for(let x=0;x<=_ST;x+=12){const y=y0+Math.sin(x/_ST*Math.PI*2+ph)*8;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
   }
-  _speck(g,r,900,232,255,2);
+  _speck(g,r,1000,196,248,2);
  },
  asphalt(g,r){
   g.fillStyle='#e2e4e6';g.fillRect(0,0,_ST,_ST);

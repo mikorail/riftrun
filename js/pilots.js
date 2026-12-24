@@ -327,6 +327,17 @@ function addPilotWeapon(B,arr,kind,cols,isBow){
     });
     emit();return;
   }
+  if(kind==='pistol'){
+    // Compact sidearm pistol held in right hand
+    put(a=>{
+      B.chamf(a,.044,.13,.058,0,-.05,.01,dk,-.24,0,0,0,.008);
+      B.chamf(a,.056,.07,.24,0,.04,-.06,arm,0,0,0,0,.01);
+      B.chamf(a,.05,.045,.2,0,.01,-.05,dk2,0,0,0,0,.008);
+      B.cyl(a,.016,.016,.07,0,.042,-.21,mt,'z',8);
+      B.box(a,.02,.014,.02,0,.082,-.14,acc);
+    });
+    emit();return;
+  }
   // Default: sleek sci-fi assault rifle
   put(a=>{
     B.chamf(a,.05,.145,.064,0,-.06,.02,dk,-.28,0,0,0,.008);
@@ -621,6 +632,17 @@ function addClassMark(B,arr,glow,pclsIdx,W,tw,td,cols){
       B.cyl(arr,.09,.09,.12,.32*W,.06,.04,dk,'x',10);
       B.ring(arr,.07,.018,.32*W,.06,.04,mt,'x',10);
       B.cyl(glow,.04,.04,.16,-.3*W,.06,.04,0x4ad6ff,'y',8);
+      break;
+    case 7: // Rigger: crossed climbing harness straps, twin hip grapple winches + rear tensioner pack
+      for(const s of [-1,1]){
+        B.chamf(arr,.065,.76,.045,0,.42,-td/2-.045,dk,0,0,s*.52,0,.007);
+        B.chamf(arr,.065,.76,.045,0,.42,td/2+.045,dk,0,0,s*.52,0,.007);
+        B.cyl(arr,.08,.08,.12,s*.34*W,.02,.02,dk,'x',10);
+        B.ring(arr,.068,.016,s*.34*W,.02,.02,mt,'x',10);
+        B.cyl(glow,.03,.03,.06,s*.36*W,.02,-.07,gl,'z',6);
+      }
+      B.chamf(arr,.28,.18,.14,0,.28,td/2+.22,p,0,0,0,0,.014);
+      B.ring(glow,.055,.012,0,.28,td/2+.3,gl,'z',10);
       break;
   }
 }
@@ -1031,6 +1053,7 @@ const WEAP_POSE={
   warden: [.34,-.15,1.23,-.08, .66,.44,.91,.3],
   archer: [1.18,-.36,1.28,-.22, 1.44,.12,.14,.06],
   lancer: [.92,-.14,.65,-.06,  .46,.16,.58,.12],
+  pistol: [.78,-.12,.79,-.06,  .82,.48,.75,.38],
 };
 
 function animateHuman(mesh,st,dt){

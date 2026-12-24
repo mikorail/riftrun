@@ -11,7 +11,7 @@ const THEMES={
  ocean:{sky:[0x1d74c7,0xbfe6ff,0x5fb2e0],fog:0xa8d8f0,fogN:70,fogF:230,ground:0x2a8fbf,pal:[0xf2f2ee,0xd8d4c8,0x2f5d7c,0xffd27a,0xff5a4a,0x9fd8e8,0x6a7a84],hemi:[0xffffff,0x3a8fbf,.85],sun:[0xffffff,.95],grav:1,surf:{floor:'concrete',wall:'metal',cover:'corrugated'}},
  volcanic:{sky:[0x1a0a08,0x8a2a12,0x2a0e08],fog:0x4a1a10,fogN:35,fogF:160,ground:0x2a2422,pal:[0x3a3230,0x524640,0x6a3a2a,0x1e1a18,0xff4a12,0xffb02a,0x8a8078],hemi:[0xffb090,0x2a1410,.6],sun:[0xffa070,.8],grav:1,glow:1,surf:{floor:'asphalt',wall:'basalt',cover:'metal'}},
 };
-const LAYN={classic:'Arena',city:'City blocks',towers:'Towers',maze:'Maze',pyramid:'Ziggurat',docks:'Container yard',islands:'Plateaus'};
+const LAYN={classic:'Arena',city:'City blocks',towers:'Towers',maze:'Maze',pyramid:'Ziggurat',docks:'Container yard',islands:'Plateaus',vault:'Rift Vault'};
 const MAPS=[['Dune Yard','desert','classic',1],['Frostbite','arctic','maze',2],['Neon Drift','neon','city',3],['Overgrowth','jungle','towers',4],['Foundry','industrial','docks',5],['Red Mesa','canyon','pyramid',6],['Tranquil Base','lunar','islands',7],['Spillway','toxic','maze',8],['Harbor Rigs','ocean','islands',9],['Caldera','volcanic','towers',10],['Sunken Blocks','ocean','city',11],['Glacier Port','arctic','docks',12],['Hex District','neon','maze',13],['Temple Steps','jungle','pyramid',14],['Scrapline','industrial','city',15],['Mesa Spires','canyon','towers',16],['Crater Rim','lunar','classic',17],['Biohazard','toxic','docks',18],['Ashfall','volcanic','city',19],['Sandstorm','desert','towers',20],['Whiteout','arctic','pyramid',21],['Grid Runner','neon','islands',22],['Quarry','canyon','docks',23],['Low G Maze','lunar','maze',24],['Ember Arena','volcanic','classic',25],['Canopy','jungle','islands',26]];
 let worldG=new THREE.Group();scene.add(worldG);
 let animG=new THREE.Group();scene.add(animG);let animItems=[];
@@ -19,8 +19,40 @@ let smallChunks=[],decorSpots={corners:[],walls:[],tops:[],gaps:[],ground:[]};
 let TH=THEMES.desert,PAL=TH.pal,GRAV=28,curMap=-1,curStyle=-1;
 const pc=i=>PAL[(Math.floor(i)%PAL.length+PAL.length)%PAL.length];
 const solids=[];
+// 16 m spatial hash grid over solids for fast collision queries. Big boxes live in _gBig and are always checked.
+const _GCS=16;
+let _gCells=[],_gBig=[],_gMin=0,_gMax=-1,_gSpan=0,_gN=0,_g0=null,_gL=null,_gHalf=0,_gStamp=0;
+function _gReset(){
+  const r=Math.ceil(((HALF||72)+8)/_GCS);
+  _gMin=-r;_gMax=r-1;_gSpan=_gMax-_gMin+1;
+  _gCells=new Array(_gSpan*_gSpan);_gBig=[];_gN=0;_g0=null;_gL=null;_gHalf=HALF;
+}
+function _gAdd(b,idx){
+  b._gi=idx;b._gs=0;
+  const x0=Math.floor(b.min[0]/_GCS),x1=Math.floor(b.max[0]/_GCS);
+  const z0=Math.floor(b.min[2]/_GCS),z1=Math.floor(b.max[2]/_GCS);
+  if(x0<_gMin||x1>_gMax||z0<_gMin||z1>_gMax||(x1-x0+1)*(z1-z0+1)>12){_gBig.push(b);return}
+  for(let cz=z0;cz<=z1;cz++){
+    const row=(cz-_gMin)*_gSpan;
+    for(let cx=x0;cx<=x1;cx++){
+      const k=row+(cx-_gMin);
+      if(!_gCells[k])_gCells[k]=[b];else _gCells[k].push(b);
+    }
+  }
+}
+function _gSync(){
+  const n=solids.length;
+  if(_gHalf!==HALF||n<_gN||(_gN>0&&(solids[0]!==_g0||solids[_gN-1]!==_gL))){
+    _gReset();
+    for(let i=0;i<n;i++)_gAdd(solids[i],i);
+  }else if(n>_gN){
+    for(let i=_gN;i<n;i++)_gAdd(solids[i],i);
+  }
+  _gN=n;_g0=n?solids[0]:null;_gL=n?solids[n-1]:null;
+}
+function _gEnsure(){const n=solids.length;if(_gHalf!==HALF||n!==_gN||(n&&(solids[0]!==_g0||solids[n-1]!==_gL)))_gSync()}
 // Per map: half-width in meters, good loot spots, named regions, fixed extraction points.
-let HALF=72,lootPts=[],POIS=[],EXTPTS=[];
+let HALF=72,lootPts=[],POIS=[],EXTPTS=[],VEHPTS=[],HOSTPTS=[];
 // T vs CT maps also set the two bomb sites and the spawn areas [CT, T].
 let SITES=[],ENDS=[];
 // 'arena', 'big' or 'bomb'
@@ -35,7 +67,27 @@ function wmatVC(st,s){const k=st+'|'+s;if(vcMatCache[k])return vcMatCache[k];con
   return vcMatCache[k]=st===1?new THREE.MeshToonMaterial({color:0xffffff,vertexColors:true,map:tex,gradientMap:TOONG}):st===2?new THREE.MeshLambertMaterial({color:0xffffff,vertexColors:true}):new THREE.MeshLambertMaterial({color:0xffffff,vertexColors:true,map:tex})}
 function scaleUV(g,w,h,d){const uv=g.attributes.uv;const dims=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let i=0;i<4;i++){const k=f*4+i;uv.setXY(k,uv.getX(k)*dims[f][0]/4,uv.getY(k)*dims[f][1]/4)}}
 function addBox(x,y,z,w,h,d,col,surf){if(surf===undefined&&TH.surf)surf=y<0||h<=.15?TH.surf.floor:h>=4||w>=HALF||d>=HALF?TH.surf.wall:TH.surf.cover;const g=new THREE.BoxGeometry(w,h,d);scaleUV(g,w,h,d);const m=new THREE.Mesh(g,wmat(col,surf));m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;worldG.add(m);if(w<170){if(S.style===1){const o=new THREE.Mesh(new THREE.BoxGeometry(w+.16,h+.16,d+.16),OLMAT);o.position.copy(m.position);worldG.add(o)}else if(S.style===2)m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),EDGEMAT))}const b={min:[x-w/2,y,z-d/2],max:[x+w/2,y+h,z+d/2],col,surf};solids.push(b);return b}
-function boxFree(x,y,z,w,h,d,m){for(const b of solids){if(b.max[1]<0.05)continue;if(x-w/2-m<b.max[0]&&x+w/2+m>b.min[0]&&y<b.max[1]&&y+h>b.min[1]&&z-d/2-m<b.max[2]&&z+d/2+m>b.min[2])return false}return true}
+function boxFree(x,y,z,w,h,d,m){
+  _gEnsure();
+  const minX=x-w/2-m,maxX=x+w/2+m,minY=y,maxY=y+h,minZ=z-d/2-m,maxZ=z+d/2+m;
+  for(let i=0;i<_gBig.length;i++){const b=_gBig[i];if(b.max[1]<0.05)continue;if(minX<b.max[0]&&maxX>b.min[0]&&minY<b.max[1]&&maxY>b.min[1]&&minZ<b.max[2]&&maxZ>b.min[2])return false}
+  let x0=Math.floor(minX/_GCS),x1=Math.floor(maxX/_GCS),z0=Math.floor(minZ/_GCS),z1=Math.floor(maxZ/_GCS);
+  if(x1<_gMin||x0>_gMax||z1<_gMin||z0>_gMax)return true;
+  if(x0<_gMin)x0=_gMin;if(x1>_gMax)x1=_gMax;if(z0<_gMin)z0=_gMin;if(z1>_gMax)z1=_gMax;
+  const st=++_gStamp;
+  for(let cz=z0;cz<=z1;cz++){
+    const row=(cz-_gMin)*_gSpan;
+    for(let cx=x0;cx<=x1;cx++){
+      const c=_gCells[row+(cx-_gMin)];if(!c)continue;
+      for(let i=0;i<c.length;i++){
+        const b=c[i];if(b._gs===st)continue;b._gs=st;
+        if(b.max[1]<0.05)continue;
+        if(minX<b.max[0]&&maxX>b.min[0]&&minY<b.max[1]&&maxY>b.min[1]&&minZ<b.max[2]&&maxZ>b.min[2])return false;
+      }
+    }
+  }
+  return true;
+}
 function stairs(x0,z0,dx,dz,n,width,col){for(let i=0;i<n;i++){const h=(i+1)*0.5;if(dx)addBox(x0+dx*(i+0.5),0,z0,1,h,width,col);else addBox(x0,0,z0+dz*(i+0.5),width,h,1,col)}}
 function scatter(n){let tries=0,placed=0;while(placed<n&&tries<600){tries++;const x=(srand()*2-1)*62,z=(srand()*2-1)*62;const t=srand();const [w,h,d]=t<.45?[2,2,2]:t<.8?[3.2,1.2,3.2]:[1.6,3.2,1.6];
   if(!boxFree(x,0,z,w,h,d,2.2))continue;addBox(x,0,z,w,h,d,t<.45?pc(4):t<.8?pc(2):pc(1));placed++;
@@ -110,6 +162,44 @@ const LAYOUTS={
   for(const a of isl)for(const b of isl){if(b.i!==a.i+1||b.j!==a.j)continue;const x0=a.x+a.s/2,x1=b.x-b.s/2,y=Math.min(a.h,b.h);if(x1>x0){addBox((x0+x1)/2,y-.5,(a.z+b.z)/2,x1-x0+.4,.5,3,pc(4));decorSpots.gaps.push([x0,y,(a.z+b.z)/2,x1,y,(a.z+b.z)/2,'bridge'])}}
   decorSpots.ground.push([-20,-20],[20,-20],[-20,20],[20,20]);
   scatter(20)},
+ vault(){
+  // Central split-level overlook with open ground underpass
+  addBox(0,7,0,14,.8,14,pc(5));
+  for(const [x,z] of [[-6,-6],[6,-6],[-6,6],[6,6]])addBox(x,0,z,1.4,7,1.4,pc(1));
+  addBox(0,7.8,-6.5,14,1,1,pc(3));addBox(0,7.8,6.5,14,1,1,pc(3));
+  decorSpots.tops.push([0,7.8,0,8,8]);
+  // Tall N/S divider walls separating West and East halves (prime portal surfaces)
+  for(const sz of [-1,1]){
+   addBox(0,0,sz*22,1.4,11,20,pc(3));
+   decorSpots.walls.push([.7,0,sz*22,Math.PI/2,18,11],[-.7,0,sz*22,-Math.PI/2,18,11]);
+  }
+  // Mid-air portal pads flanking the overlook
+  for(const sx of [-1,1])addBox(sx*16,7.2,0,4,.6,4,pc(4));
+  // West and East elevated galleries with flat opposing portal walls and dual stairs
+  for(const sx of [-1,1]){
+   addBox(sx*34,7,0,12,.8,34,pc(0));
+   for(const [px,pz] of [[sx*29,-15],[sx*29,15],[sx*39,-15],[sx*39,15]])addBox(px,0,pz,1.4,7,1.4,pc(1));
+   addBox(sx*40.5,0,0,1.4,13,24,pc(3));
+   stairs(sx*34,32,0,-1,15,3.6,pc(2));stairs(sx*34,-32,0,1,15,3.6,pc(2));
+   // Outer side vault bay behind each gallery
+   addBox(sx*56,0,0,8,4.5,10,pc(1));stairs(sx*56,14,0,-1,9,3,pc(2));
+   decorSpots.walls.push([sx*39.8,0,0,-sx*Math.PI/2,22,13],[sx*41.2,0,0,sx*Math.PI/2,22,13]);
+   decorSpots.tops.push([sx*34,7.8,-10,8,8],[sx*34,7.8,10,8,8],[sx*56,4.5,0,6,6]);
+   decorSpots.corners.push([sx*56,-46],[sx*56,46]);
+   decorSpots.ground.push([sx*18,-22],[sx*18,22]);
+  }
+  // North and South vault rooms with roof decks and side stairs
+  for(const sz of [-1,1]){
+   addBox(0,6,sz*50,24,.6,14,pc(6));
+   addBox(0,0,sz*57,24,6,1.2,pc(3));
+   addBox(-9,0,sz*43,8,6,1.2,pc(3));addBox(9,0,sz*43,8,6,1.2,pc(3));
+   addBox(12,0,sz*50,1.2,6,14,pc(3));
+   stairs(-24,sz*50,1,0,12,3.4,pc(2));
+   decorSpots.walls.push([0,0,sz*56.4,sz>0?Math.PI:0,20,6],[-9,0,sz*42.4,sz>0?Math.PI:0,6,6],[9,0,sz*42.4,sz>0?Math.PI:0,6,6]);
+   decorSpots.tops.push([0,6.6,sz*50,14,8]);
+  }
+  decorSpots.gaps.push([-34,11,0,34,11,0],[-18,10,-22,18,10,-22],[-18,10,22,18,10,22]);
+  scatter(16)},
 };
 let spawnPts=[];
 // Joins the map's static meshes into one mesh per surface (using vertex colors), shadow flag, small-prop flag and 80 m chunk.
@@ -132,10 +222,11 @@ function mergeWorld(){const sets=new Map(),inst=[],size=isBig()?80:1e4;smallChun
 function loadMap(i){
   i=clamp(i|0,0,MAPS.length-1);const M=MAPS[i];TH=THEMES[M[1]];PAL=TH.pal;GRAV=28*TH.grav;
   worldG.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose()});
+  if(typeof clearPortals==='function')clearPortals();
   scene.remove(worldG);freeGeo(worldG);worldG=new THREE.Group();scene.add(worldG);
   scene.remove(animG);freeGeo(animG);animG=new THREE.Group();scene.add(animG);animItems=[];smallChunks=[];
   decorSpots={corners:[],walls:[],tops:[],gaps:[],ground:[]};
-  solids.length=0;HALF=M[4]||72;lootPts=[];POIS=[];EXTPTS=[];SITES=[];ENDS=[];
+  solids.length=0;HALF=M[4]||72;lootPts=[];POIS=[];EXTPTS=[];VEHPTS=[];HOSTPTS=[];SITES=[];ENDS=[];
   seed=M[3]*7919+13;
   addBox(0,-1,0,HALF*2.5,1,HALF*2.5,TH.ground);
   {const L=HALF*2+4,h=mapKind(M)==='bomb'?9:isBig()?24:14;for(const s of [-1,1]){addBox(0,0,s*HALF,L,h,4,pc(1));addBox(s*HALF,0,0,4,h,L,pc(1))}}
@@ -149,15 +240,122 @@ function loadMap(i){
   spawnPts=[];for(let x=-lim;x<=lim;x+=step)for(let z=-lim;z<=lim;z+=step){if(!hitsAt(0.8,2.2,x,0.05,z))spawnPts.push([x,0.06,z])}
   if(!spawnPts.length)spawnPts.push([0,20,0]);
   curMap=i;
+  if(typeof spawnMapVehicles==='function')spawnMapVehicles();
+  if(typeof spawnMapHostiles==='function')spawnMapHostiles();
 }
 
-function hitsAt(r,h,x,y,z){for(const b of solids){if(x-r<b.max[0]&&x+r>b.min[0]&&y<b.max[1]&&y+h>b.min[1]&&z-r<b.max[2]&&z+r>b.min[2])return b}return null}
-function pointSolid(p){for(const b of solids){if(p[0]>b.min[0]&&p[0]<b.max[0]&&p[1]>b.min[1]&&p[1]<b.max[1]&&p[2]>b.min[2]&&p[2]<b.max[2])return b}return null}
+function hitsAt(r,h,x,y,z){
+  _gEnsure();
+  const minX=x-r,maxX=x+r,minY=y,maxY=y+h,minZ=z-r,maxZ=z+r;
+  let best=null,bi=1e9;
+  for(let i=0;i<_gBig.length;i++){
+    const b=_gBig[i];
+    if(minX<b.max[0]&&maxX>b.min[0]&&minY<b.max[1]&&maxY>b.min[1]&&minZ<b.max[2]&&maxZ>b.min[2]){best=b;bi=b._gi;break}
+  }
+  if(bi===0)return best;
+  let x0=Math.floor(minX/_GCS),x1=Math.floor(maxX/_GCS),z0=Math.floor(minZ/_GCS),z1=Math.floor(maxZ/_GCS);
+  if(x1<_gMin||x0>_gMax||z1<_gMin||z0>_gMax)return best;
+  if(x0<_gMin)x0=_gMin;if(x1>_gMax)x1=_gMax;if(z0<_gMin)z0=_gMin;if(z1>_gMax)z1=_gMax;
+  const st=++_gStamp;
+  for(let cz=z0;cz<=z1;cz++){
+    const row=(cz-_gMin)*_gSpan;
+    for(let cx=x0;cx<=x1;cx++){
+      const c=_gCells[row+(cx-_gMin)];if(!c)continue;
+      for(let i=0;i<c.length;i++){
+        const b=c[i];if(b._gi>=bi)break;if(b._gs===st)continue;b._gs=st;
+        if(minX<b.max[0]&&maxX>b.min[0]&&minY<b.max[1]&&maxY>b.min[1]&&minZ<b.max[2]&&maxZ>b.min[2]){best=b;bi=b._gi;break}
+      }
+    }
+  }
+  return best;
+}
+function pointSolid(p){
+  _gEnsure();
+  const px=p[0],py=p[1],pz=p[2];
+  let best=null,bi=1e9;
+  for(let i=0;i<_gBig.length;i++){
+    const b=_gBig[i];
+    if(px>b.min[0]&&px<b.max[0]&&py>b.min[1]&&py<b.max[1]&&pz>b.min[2]&&pz<b.max[2]){best=b;bi=b._gi;break}
+  }
+  if(bi===0)return best;
+  const cx=Math.floor(px/_GCS),cz=Math.floor(pz/_GCS);
+  if(cx>=_gMin&&cx<=_gMax&&cz>=_gMin&&cz<=_gMax){
+    const c=_gCells[(cz-_gMin)*_gSpan+(cx-_gMin)];
+    if(c)for(let i=0;i<c.length;i++){
+      const b=c[i];if(b._gi>=bi)break;
+      if(px>b.min[0]&&px<b.max[0]&&py>b.min[1]&&py<b.max[1]&&pz>b.min[2]&&pz<b.max[2]){best=b;break}
+    }
+  }
+  return best;
+}
 function rayBox(o,d,b,maxT){let tmin=0,tmax=maxT;for(let i=0;i<3;i++){if(Math.abs(d[i])<1e-9){if(o[i]<b.min[i]||o[i]>b.max[i])return -1;continue}const inv=1/d[i];let t1=(b.min[i]-o[i])*inv,t2=(b.max[i]-o[i])*inv;if(t1>t2){const t=t1;t1=t2;t2=t}if(t1>tmin)tmin=t1;if(t2<tmax)tmax=t2;if(tmax<tmin)return -1}return tmin}
-function rayWorld(o,d,maxT){let best=maxT,hb=null;for(const b of solids){const t=rayBox(o,d,b,best);if(t>=0&&t<best){best=t;hb=b}}return hb?{t:best,b:hb}:null}
+function rayWorld(o,d,maxT){
+  _gEnsure();
+  let best=maxT,hb=null;
+  for(let i=0;i<_gBig.length;i++){
+    const b=_gBig[i],t=rayBox(o,d,b,best);
+    if(t>=0&&(t<best||(hb&&t===best&&b._gi<hb._gi))){best=t;hb=b}
+  }
+  // Clip ray in XZ to grid bounds before walking cells with 2D DDA.
+  const gx0=_gMin*_GCS,gx1=(_gMax+1)*_GCS,dx=d[0],dz=d[2],ox=o[0],oz=o[2];
+  let t0=0,t1=best;
+  if(Math.abs(dx)<1e-9){if(ox<gx0||ox>gx1)return hb?{t:best,b:hb}:null}
+  else{const inv=1/dx;let a=(gx0-ox)*inv,c=(gx1-ox)*inv;if(a>c){const q=a;a=c;c=q}if(a>t0)t0=a;if(c<t1)t1=c;if(t1<t0)return hb?{t:best,b:hb}:null}
+  if(Math.abs(dz)<1e-9){if(oz<gx0||oz>gx1)return hb?{t:best,b:hb}:null}
+  else{const inv=1/dz;let a=(gx0-oz)*inv,c=(gx1-oz)*inv;if(a>c){const q=a;a=c;c=q}if(a>t0)t0=a;if(c<t1)t1=c;if(t1<t0)return hb?{t:best,b:hb}:null}
+  let cx=clamp(Math.floor((ox+dx*t0)/_GCS),_gMin,_gMax),cz=clamp(Math.floor((oz+dz*t0)/_GCS),_gMin,_gMax);
+  let stepX=0,tMaxX=1e30,tDeltaX=1e30,stepZ=0,tMaxZ=1e30,tDeltaZ=1e30;
+  if(Math.abs(dx)>=1e-9){if(dx>0){stepX=1;tMaxX=((cx+1)*_GCS-ox)/dx;tDeltaX=_GCS/dx}else{stepX=-1;tMaxX=(cx*_GCS-ox)/dx;tDeltaX=-_GCS/dx}}
+  if(Math.abs(dz)>=1e-9){if(dz>0){stepZ=1;tMaxZ=((cz+1)*_GCS-oz)/dz;tDeltaZ=_GCS/dz}else{stepZ=-1;tMaxZ=(cz*_GCS-oz)/dz;tDeltaZ=-_GCS/dz}}
+  const st=++_gStamp;
+  while(cx>=_gMin&&cx<=_gMax&&cz>=_gMin&&cz<=_gMax){
+    const c=_gCells[(cz-_gMin)*_gSpan+(cx-_gMin)];
+    if(c)for(let i=0;i<c.length;i++){
+      const b=c[i];if(b._gs===st)continue;b._gs=st;
+      const t=rayBox(o,d,b,best);
+      if(t>=0&&(t<best||(hb&&t===best&&b._gi<hb._gi))){best=t;hb=b}
+    }
+    let tNext;
+    if(tMaxX<tMaxZ){tNext=tMaxX;cx+=stepX;tMaxX+=tDeltaX}
+    else{tNext=tMaxZ;cz+=stepZ;tMaxZ+=tDeltaZ}
+    if(tNext>best+1e-7||tNext>t1+1e-7)break;
+  }
+  return hb?{t:best,b:hb}:null;
+}
 function segSphere(a,b,c,r){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];const L=d[0]*d[0]+d[1]*d[1]+d[2]*d[2]||1;let t=((c[0]-a[0])*d[0]+(c[1]-a[1])*d[1]+(c[2]-a[2])*d[2])/L;t=clamp(t,0,1);const x=a[0]+d[0]*t-c[0],y=a[1]+d[1]*t-c[1],z=a[2]+d[2]*t-c[2];return x*x+y*y+z*z<r*r}
 function los(a,b){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];const L=hyp(...d);if(L<0.01)return true;d[0]/=L;d[1]/=L;d[2]/=L;if(rayWorld(a,d,L-0.3))return false;for(const s of smokes)if(segSphere(a,b,s.c,s.r*0.85))return false;return true}
-function groundAt(x,z,maxY,r){let g=0;for(const b of solids){if(b.max[1]<=maxY+0.01&&x+r>b.min[0]&&x-r<b.max[0]&&z+r>b.min[2]&&z-r<b.max[2]&&b.max[1]>g)g=b.max[1]}return g}
+function groundAt(x,z,maxY,r){
+  _gEnsure();
+  const limY=maxY+0.01,minX=x-r,maxX=x+r,minZ=z-r,maxZ=z+r;
+  let g=0;
+  for(let i=0;i<_gBig.length;i++){const b=_gBig[i];if(b.max[1]<=limY&&maxX>b.min[0]&&minX<b.max[0]&&maxZ>b.min[2]&&minZ<b.max[2]&&b.max[1]>g)g=b.max[1]}
+  let x0=Math.floor(minX/_GCS),x1=Math.floor(maxX/_GCS),z0=Math.floor(minZ/_GCS),z1=Math.floor(maxZ/_GCS);
+  if(x1<_gMin||x0>_gMax||z1<_gMin||z0>_gMax)return g;
+  if(x0<_gMin)x0=_gMin;if(x1>_gMax)x1=_gMax;if(z0<_gMin)z0=_gMin;if(z1>_gMax)z1=_gMax;
+  const st=++_gStamp;
+  for(let cz=z0;cz<=z1;cz++){
+    const row=(cz-_gMin)*_gSpan;
+    for(let cx=x0;cx<=x1;cx++){
+      const c=_gCells[row+(cx-_gMin)];if(!c)continue;
+      for(let i=0;i<c.length;i++){
+        const b=c[i];if(b._gs===st)continue;b._gs=st;
+        if(b.max[1]<=limY&&maxX>b.min[0]&&minX<b.max[0]&&maxZ>b.min[2]&&minZ<b.max[2]&&b.max[1]>g)g=b.max[1];
+      }
+    }
+  }
+  return g;
+}
 
 /* spawn points */
+// Roaming non-humanoid hostile patrol anchors [x, z, type] for large (isBig) maps only.
+const HOSTILE_SPAWNS={
+  valley:[[-62,-62,'stalker'],[66,-64,'stalker'],[-68,66,'stalker'],[68,64,'stalker'],[0,-58,'stalker'],[10,64,'stalker']],
+  blacksite:[[-54,-52,'stalker'],[56,-54,'stalker'],[-56,56,'stalker'],[58,54,'stalker'],[0,56,'stalker']],
+  sprawl:[[-88,-84,'stalker'],[92,-86,'stalker'],[-90,90,'stalker'],[90,88,'stalker'],[0,-82,'stalker'],[0,86,'stalker']],
+  sunspire:[[-86,-86,'stalker'],[88,-84,'stalker'],[-88,88,'stalker'],[86,86,'stalker'],[84,0,'stalker'],[-84,0,'stalker']],
+  crossreach:[[-104,-88,'stalker'],[102,-96,'stalker'],[-98,94,'stalker'],[104,96,'stalker'],[164,16,'stalker'],[-154,18,'stalker']],
+  tundra:[[-86,-56,'stalker'],[84,-86,'stalker'],[-84,84,'stalker'],[88,78,'stalker'],[0,-78,'stalker'],[-18,74,'stalker']],
+  swamp:[[-84,-56,'stalker'],[82,-64,'stalker'],[-86,74,'stalker'],[84,68,'stalker'],[4,-66,'stalker'],[-12,68,'stalker']],
+  farmland:[[-86,-74,'stalker'],[88,-76,'stalker'],[-88,78,'stalker'],[86,76,'stalker'],[0,-88,'stalker'],[8,88,'stalker']],
+};
 

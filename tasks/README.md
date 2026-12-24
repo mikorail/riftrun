@@ -14,13 +14,32 @@ Claude writes the briefs and reviews the results. Implementing agents (Antigravi
 | [T14](T14-titan-art.md) | Titan art, damage and cockpits | T13 | L | done |
 | [T15](T15-effects-interface.md) | Effects, icons and interface | T14 | L | done |
 | [T02](T02-playtest.md) | Play every mode and fix bugs | T01, T11, T15 | L | done |
-| [T03](T03-offline.md) | Work without internet | T01 | S | ready |
-| [T04](T04-bots-buy.md) | Bots buy gear in T vs CT | T02 | M | ready |
-| [T05](T05-performance.md) | Faster on large maps | T02 | M | ready |
-| [T06](T06-bots-climb.md) | Bots use stairs and roofs | T05 | L | waiting |
-| [T07](T07-daily-challenge.md) | Daily challenge | T02 | S | ready |
-| [T08](T08-gamepad.md) | Gamepad support | T02 | M | ready |
-| [T09](T09-online-rooms.md) | Online step 1: rooms and presence | T05 | L | waiting |
+| [T03](T03-offline.md) | Work without internet | T01 | S | done |
+| [T04](T04-bots-buy.md) | Bots buy gear in T vs CT | T02 | M | done |
+| [T05](T05-performance.md) | Faster on large maps | T02 | M | done |
+| [T06](T06-bots-climb.md) | Bots use stairs and roofs | T05 | L | done |
+| [T07](T07-daily-challenge.md) | Daily challenge | T02 | S | done |
+| [T19](T19-more-guns.md) | More gun archetypes (incl. lightning/ice/mine guns), dual pistols | nothing | L | done |
+| [T20](T20-more-melee.md) | More melee weapons | nothing | M | done |
+| [T21](T21-rigger-class.md) | Aerial Rigger pilot class | nothing | M | done |
+| [T22](T22-elemental-gauntlet.md) | Elemental gauntlets (fire/ice weapon) | nothing | L | done |
+| [T23](T23-power-armor.md) | Power armor Titan class | nothing | L | done |
+| [T24](T24-more-big-maps.md) | Two more large maps, bigger/denser/vertical | nothing | L | done |
+| [T25](T25-more-bomb-maps.md) | Five more T vs CT maps | nothing | L | done |
+| [T26](T26-portal-power.md) | Portal power, and a portal arena | nothing | L | done |
+| [T27](T27-payload-mode.md) | Payload mode (escort cart + turrets) | nothing | L | done |
+| [T28](T28-gravity-grenade.md) | Gravity grenade (freezes movement in radius) | nothing | M | done |
+| [T29](T29-mega-map-biomes.md) | Mega map: multiple biomes, a bridge | nothing | L | done |
+| [T30](T30-vehicles.md) | Drivable vehicles (buggy, tank, bike, hover transport) | nothing | L | done |
+| [T31](T31-roaming-hostiles.md) | Roaming non-humanoid hostiles | nothing | M | done |
+| [T32](T32-tundra-map.md) | Tundra map (Permafrost) | nothing | L | done |
+| [T33](T33-swamp-jungle-map.md) | Tropical swamp/jungle map (Mirewood) | nothing | L | done |
+| [T34](T34-farmland-town-map.md) | Farmland, jungle and town map (Heartland) | nothing | L | done |
+| [T35](T35-terrain-elevation.md) | Terrain elevation pass on the 4 new big maps | T29, T32, T33, T34 | L | done |
+| [T36](T36-terrain-elevation-old-maps.md) | Terrain elevation pass on Rift Valley, Blacksite, Neon Sprawl, Sunspire | nothing | L | done |
+| [T16](T16-weapon-feel.md) | Recoil, spray patterns, energy weapon | nothing | L | done |
+| [T17](T17-melee-primary.md) | Melee as a primary weapon | T16 | M | done |
+| [T18](T18-fix-grip.md) | Fix the hand/grip anatomy on held weapons | nothing | S | done |
 
 The table is in working order, not number order.
 
@@ -36,6 +55,12 @@ T01, T10 to T15 and T02 run one after another. T01 and T02 can touch any file, a
 - T07 with T05
 
 Never run T04, T05 or T06 together. All three edit bot code. Two agents in one folder can overwrite each other, so use a separate copy or git worktree for each.
+
+Run T16 alone, not with anything else that touches `js/weapons.js` or `js/combat.js`. T17 needs T16 done first and touches the same files again, so it also runs alone.
+
+T19 (guns), T20 (melee) and T22 (gauntlets) all touch `js/weapons.js`/`js/combat.js`/`js/guns.js` and must run one at a time, not with each other or with T16/T17. T21 (pilot class) and T23 (Titan class) touch `js/classes.js` and don't overlap T19/T20/T22's files, so either can run alongside one of them. T24 and T25 (new maps) touch only map files and are safe alongside any weapon/class task, but not with each other (both touch `js/world.js`) or with anything else editing `js/world.js`. T26 also touches `js/world.js` (its new arena) and `js/abilities.js`/`js/draft.js` (its power), so treat it like T24/T25 for map-file conflicts and like a power/weapon task for the rest. T27 is mostly its own new file (`js/payload.js`) plus `js/modes.js`/`js/bots.js`/`js/hud.js`; avoid running it with T06 (also touches `js/bots.js`) or anything else mid-edit on bot AI. T28 (gravity grenade) touches `js/classes.js`/`js/draft.js`/`js/abilities.js`/`js/player.js`/`js/bots.js`/`js/titan.js`/`js/update.js`/`js/effects.js` — a wide spread that overlaps T26's power-file edits and T27's bot-file edits, so run it alone, not alongside either.
+
+T29 (mega map) touches `js/world.js`/`js/maps-big.js`/`js/props.js` like T24/T25/T26, so don't run it with any of those or anything else mid-edit on `js/world.js`. T30 (vehicles) is mostly its own new file (`js/vehicles.js`) plus `js/world.js` (spawn points), `js/update.js`, `js/input.js`/`js/keys.js`, `js/hud.js` — avoid running it with anything else touching `js/update.js` or `js/world.js` (T29) at the same time. T31 (roaming hostiles) is mostly its own new file (`js/hostiles.js`) plus `js/world.js`/`js/update.js` — same conflicts as T30, so run T29/T30/T31 one at a time, not together. T32, T33 and T34 (tundra, swamp/jungle, farmland+town maps) each touch `js/maps-big.js`/`js/world.js`/`js/props.js` exactly like T24/T29 did, and each must find the current safe `MAPS.push()` append point itself rather than assuming an older task's note still applies — so run T32/T33/T34 one at a time, not with each other or with T29, and not with T30/T31 either while they're still touching `js/world.js`. T35 and T36 (terrain elevation passes) both edit `js/maps-big.js` directly — T35 on the 4 newest maps, T36 on Rift Valley/Blacksite/Neon Sprawl/Sunspire — so run them one at a time, not together, and not alongside T29/T32/T33/T34/T30/T31.
 
 ## For the implementing agent
 

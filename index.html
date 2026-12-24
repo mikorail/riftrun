@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Riftrun arena</title>
-<meta name="claude:search" content="Riftrun is a free browser first-person arena shooter with low-poly blocky maps, played with keyboard and mouse against bots in free-for-all. Players wallrun, double jump, slide, bunny hop, grapple, bend time, throw smoke, phase shift, deploy holo decoys and call a giant mech titan from the sky. It plays like a fast io-style FPS crossed with a parkour mech shooter.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Riftrun is a free browser first-person arena shooter, played with keyboard and mouse against bots. Modes include free-for-all, team deathmatch, gun game, king of the hill, snipers only, a loot-and-level survival mode, battle royale, an extraction raid, and a Counter-Strike-style bomb mode with buying gear between rounds. Players wallrun, double jump, slide, grapple, bend time and throw grenades, and can call a giant mech Titan, hijack an enemy one, or fight on foot with 14 gun types and 6 melee weapons across 40 characters and themed maps. It plays like a fast arena shooter crossed with a parkour mech shooter and a round-based tactical shooter.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -16,8 +14,10 @@
   <div id="top"><div class="box"><small>Time</small><span id="timer">6:00</span></div><div class="box"><small id="myl">Your kills</small><span id="myk">0</span></div><div class="box"><small id="ldl">Leader</small><span id="lead">-</span></div></div>
   <canvas id="radar" width="300" height="300"></canvas>
   <div id="loc"></div>
+  <div id="dailyhud" class="box" hidden></div>
   <canvas id="map" width="900" height="900"></canvas>
   <div id="boss"><span id="bossn"></span><div class="bar"><b id="bossf"></b></div></div>
+  <div id="payload"><div class="paytop"><span id="payn"></span><small id="paytur"></small></div><div class="bar"><b id="payf"></b><i id="payt"></i></div></div>
   <div id="feed"></div>
   <div id="panelhud" class="box"></div>
   <div id="killpop"></div><div id="medals"></div>
@@ -44,11 +44,12 @@
 <div id="menu">
   <div id="panel">
     <h1>RIFT<span>RUN</span></h1>
-    <div id="res"><h2 id="resh">Match over</h2><div id="resb" class="badges"></div><ol id="resl"></ol></div>
+    <div id="res"><h2 id="resh">Match over</h2><div id="resd" hidden></div><div id="resb" class="badges"></div><ol id="resl"></ol></div>
     <button id="play" disabled>Loading…</button>
     <button id="quit" class="del" hidden>Leave match</button>
     <nav id="tabs" class="seg" role="tablist" aria-label="Menu sections"><button role="tab" data-t="play">Match</button><button role="tab" data-t="loadout">Loadout</button><button role="tab" data-t="workshop">Workshop</button><button role="tab" data-t="crates">Crates</button><button role="tab" data-t="char">Character</button></nav>
     <section id="t-play">
+      <div id="daily"></div>
       <h3>Mode</h3><div id="modes" class="modes"></div>
       <h3>Map</h3><div id="maps" class="maps"></div>
       <h3>Art style</h3><div id="styles" class="modes"></div>
@@ -84,7 +85,7 @@
 </div></div>
 <div id="load">Loading engine…</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vendor/three.min.js"></script>
 <!-- Load order matters: see AGENTS.md. boot.js must stay last. -->
 <script src="js/core.js"></script>
 <script src="js/skins.js"></script>
@@ -116,6 +117,9 @@
 <script src="js/titan.js"></script>
 <script src="js/powers.js"></script>
 <script src="js/bomb.js"></script>
+<script src="js/payload.js"></script>
+<script src="js/vehicles.js"></script>
+<script src="js/hostiles.js"></script>
 <script src="js/upgrades.js"></script>
 <script src="js/draft.js"></script>
 <script src="js/keys.js"></script>
@@ -127,6 +131,7 @@
 <script src="js/preview.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/runs.js"></script>
+<script src="js/daily.js"></script>
 <script src="js/boot.js"></script>
 </body>
 </html>

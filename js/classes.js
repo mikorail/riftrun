@@ -16,18 +16,23 @@ const TCLASS=[
  {n:'Bastion',d:'Heaviest. Siege cannon and a shield that stops everything.',hp:4200,spd:5.4,dash:1,col:0x5a5f52,trim:0xe8c547,w:1.25,
   gun:{n:'Siege cannon',proj:'shell',rate:.6,spread:.006,kick:.03,sfx:'boomlet'},alt:{k:'shield',n:'Shield',cd:13},arm:[2.4,2.4,.9],core:{n:'Bombard core',t:2.5},
   ai:{icon:'titan',dmg:1,proj:'shell',b:[1,1],gap:.4,wait:[1.1,1.7],near:12,far:34,spd:.62,hp:1,re:1.2,len:.3,hz:300,vol:.7}},
+ {n:'Strider',d:'Power armor. Compact exo-suit with pulse carbine, kinetic slam and overdrive.',hp:1900,spd:10.6,dash:3,dashCD:1.9,sc:.65,r:.85,h:3.6,eye:3.15,col:0x364452,trim:0x42f5c5,w:.72,
+  gun:{n:'Pulse carbine',dmg:22,t:26,rate:.055,spread:.014,kick:.0025,sfx:'energy'},alt:{k:'slam',n:'Kinetic slam',cd:6},fist:{n:'Power fist',dmg:240,t:520,range:7.5,rate:.55},arm:[.85,.85,.85],core:{n:'Overdrive core',t:9},
+  ai:{icon:'titan',dmg:.85,acc:1.15,b:[16,8],gap:.07,wait:[.6,1.1],near:6,far:20,spd:1.18,hp:1,re:.85,len:.06,hz:1400,vol:.42}},
 ];
 const tcls=()=>TCLASS[TITAN.cls]||TCLASS[0];
+const dashCD=()=>tcls().dashCD||CD.dash;
 // sig replaces weapon slot 1 in modes that use your loadout. cd values multiply cooldowns.
 const PCLASS=[
  {n:'Freelancer',d:'Your full loadout, no changes.'},
  {n:'Ranger',d:'Carries a bow. Runs faster, and arrows reveal whoever they hit.',sig:'c121',spd:1.08,mark:1},
  {n:'Lancer',d:'Carries throwing spears. Takes 20% less damage, melee hits 40% harder.',sig:'c132',arm:.8,mel:1.4},
- {n:'Demolisher',d:'Carries a bazooka. Grenades and mines recharge faster, 30% more damage to Titans.',sig:'c110',tit:1.3,cd:{frag:.6,smoke:.6,flash:.6,mine:.6}},
+ {n:'Demolisher',d:'Carries a bazooka. Grenades and mines recharge faster, 30% more damage to Titans.',sig:'c110',tit:1.3,cd:{frag:.6,smoke:.6,flash:.6,grav:.6,mine:.6}},
  {n:'Phantom',d:'Phase shift, holo, smoke and flash recharge much faster.',cd:{phase:.6,holo:.6,smoke:.6,flash:.6}},
  {n:'Medic',d:'Health starts to return after 2 seconds instead of 4. Stim recharges faster.',regen:2,cd:{stim:.6}},
  {n:'Warden',d:'Carries a chain gun that tethers targets to the spot. Harpoon and EMP recharge faster.',sig:'c143',cd:{harpoon:.55,emp:.6}},
+ {n:'Rigger',d:'Dual grapple hooks chain swings in midair with faster recharge and stronger air control.',dualGrap:1,grapAir:1.6,grapSpd:1.18,cd:{grapple:.25}},
 ];
 const pcls=()=>PCLASS[P.pc|0]||PCLASS[0];
 const cdOf=k=>CD[k]*((pcls().cd||{})[k]||1)*Math.pow(.88,perk('cd'));
-const NADES=['frag','smoke','flash','emp'],NADEN={frag:'Frag',smoke:'Smoke',flash:'Flashbang',emp:'EMP'};
+const NADES=['frag','smoke','flash','emp','grav'],NADEN={frag:'Frag',smoke:'Smoke',flash:'Flashbang',emp:'EMP',grav:'Gravity'};

@@ -4,8 +4,8 @@
 const POWERS=[
  {k:'grapple',n:'Grapple',d:'Swing, or pull an enemy in',w:9},{k:'phase',n:'Phase shift',d:'Untouchable for a moment',w:9},{k:'stim',n:'Stim',d:'Run faster',w:7},
  {k:'time',n:'Time bend',d:'Slow down everyone else',w:8,solo:1},{k:'pulse',n:'Pulse blade',d:'See enemies through walls',w:6},{k:'holo',n:'Holo decoy',d:'A running copy of you',w:4},
- {k:'frag',n:'Frag grenade',d:'Explodes after a bounce',w:7},{k:'smoke',n:'Smoke',d:'Blocks sight',w:5},{k:'flash',n:'Flashbang',d:'Blinds whoever looks',w:6},{k:'emp',n:'EMP',d:'Silences powers, hurts Titans',w:7},
- {k:'mine',n:'Arc mine',d:'Stuns and silences',w:5},{k:'harpoon',n:'Harpoon',d:'Drags a target to you',w:6},{k:'titan',n:'Titan call',d:'Call Titans from the sky',w:10},
+ {k:'frag',n:'Frag grenade',d:'Explodes after a bounce',w:7},{k:'smoke',n:'Smoke',d:'Blocks sight',w:5},{k:'flash',n:'Flashbang',d:'Blinds whoever looks',w:6},{k:'emp',n:'EMP',d:'Silences powers, hurts Titans',w:7},{k:'grav',n:'Gravity grenade',d:'Freezes movement in a radius',w:6},
+ {k:'mine',n:'Arc mine',d:'Stuns and silences',w:5},{k:'harpoon',n:'Harpoon',d:'Drags a target to you',w:6},{k:'portal',n:'Portal',d:'Link two spots to teleport through',w:6,solo:1},{k:'titan',n:'Titan call',d:'Call Titans from the sky',w:10},
 ];
 // me/them take turns; 'ban' removes a power, 'pick' claims it.
 const ORDER=[['me','ban'],['them','ban'],['me','ban'],['them','ban'],['me','pick'],['them','pick'],['them','pick'],['me','pick'],['me','pick'],['them','pick'],['them','pick'],['me','pick']];

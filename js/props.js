@@ -783,8 +783,8 @@ const prop={
  },
  glowPool(x,y,z,r,col){
   const R=r||2.4,c=col||0xb6ff3a;
-  _pcyl(x,y,z,0,R,R,.04,12,0,.02,0,c,'',0,0,0,true,false);
-  _pcyl(x,y,z,0,R*.62,R*.62,.04,10,R*.52,.022,R*.28,c,'',0,0,0,true,false);
+  _pcyl(x,y,z,0,R,R,.04,12,0,.03,0,c,'',0,0,0,true,false);
+  _pcyl(x,y,z,0,R*.62,R*.62,.04,10,R*.52,.048,R*.28,c,'',0,0,0,true,false);
  },
  warnSign(x,y,z,turn,idx,post){
   const id='w'+((idx|0)&3),mt=0x464e54;
@@ -836,9 +836,9 @@ const prop={
  },
  lavaCrack(x,y,z,turn,len){
   const L=len||4.5,gl=0xff5214,cr=0xffb42a;
-  _pbox(x,y,z,turn,L,.04,.46,0,.02,0,gl,'',0,0,0,true,false);
-  _pbox(x,y,z,turn,L*.75,.045,.18,0,.024,0,cr,'',0,0,0,true,false);
-  _pbox(x,y,z,turn,L*.45,.04,.32,L*.22,.02,.48,gl,'',0,.55,0,true,false);
+  _pbox(x,y,z,turn,L,.04,.46,0,.03,0,gl,'',0,0,0,true,false);
+  _pbox(x,y,z,turn,L*.75,.04,.18,0,.052,0,cr,'',0,0,0,true,false);
+  _pbox(x,y,z,turn,L*.45,.04,.32,L*.22,.038,.48,gl,'',0,.55,0,true,false);
  },
  container(x,y,z,turn,w,h,d,col){
   const W=w||3,H=h||2.6,D=d||8,c=col||0xd95830,dk=_dk(c),lt=_lt(c),st=0x343a40;
@@ -1032,9 +1032,9 @@ const prop={
  },
  rug(x,y,z,turn,w,d,col){
   const W=w||3.2,D=d||2.4,c=col||0x9c3e32;
-  _pbox(x,y,z,turn,W,.03,D,0,.018,0,c,'plaster',0,0,0,false,false);
-  _pbox(x,y,z,turn,W-.45,.034,D-.45,0,.02,0,0xdca642,'plaster',0,0,0,false,false);
-  _pbox(x,y,z,turn,W-.9,.038,D-.9,0,.022,0,_dk(c),'plaster',0,0,0,false,false);
+  _pbox(x,y,z,turn,W,.03,D,0,.032,0,c,'plaster',0,0,0,false,false);
+  _pbox(x,y,z,turn,W-.45,.03,D-.45,0,.048,0,0xdca642,'plaster',0,0,0,false,false);
+  _pbox(x,y,z,turn,W-.9,.03,D-.9,0,.064,0,_dk(c),'plaster',0,0,0,false,false);
  },
  /* ---- Blacksite military props ---- */
  bunk(x,y,z,turn){
@@ -1210,11 +1210,13 @@ const wallDetail={
 function buildSkyline(theme,half){
  const r=srng(half*13+theme.length*97+5);
  const rim=half+12,far=half+72;
- const b=(x,y,z,w,h,d,col,sf,ry,gl)=>{_pbox(x,y,z,ry||0,w,h,d,0,h/2,0,col,sf,0,0,0,!!gl,'none')};
- const dome=(x,y,z,rad,col)=>{_psph(x,y,z,0,rad,1,.85,1,10,0,0,0,col,'plaster',0,0,0,false,'none')};
- const mesa=(x,z,rad,h,col)=>{_pcyl(x,-2,z,r()*3,rad*.52,rad,h,7,0,h/2,0,col,'sand',0,0,0,false,'none')};
- const hill=(x,z,rad,h,col,sf)=>{_psph(x,-2,z,r()*3,rad,1.2,h/rad,1,8,0,0,0,col,sf||'sand',0,0,0,false,'none')};
- const peak=(x,z,rad,h,col,sf)=>{_pcon(x,-2,z,r()*3,rad,h,6,0,h/2,0,col,sf||'stone',0,0,0,false,'none')};
+ // Push large skyline shapes past half + 5 + radius so none clip through the perimeter wall.
+ const out=(x,z,fr)=>{const lim=half+5+fr;if(Math.abs(x)<lim&&Math.abs(z)<lim){if(Math.abs(x)>=Math.abs(z))x=(x<0?-1:1)*lim;else z=(z<0?-1:1)*lim}return [x,z]};
+ const b=(x,y,z,w,h,d,col,sf,ry,gl)=>{[x,z]=out(x,z,Math.max(w,d)*.65);_pbox(x,y,z,ry||0,w,h,d,0,h/2,0,col,sf,0,0,0,!!gl,'none')};
+ const dome=(x,y,z,rad,col)=>{[x,z]=out(x,z,rad);_psph(x,y,z,0,rad,1,.85,1,10,0,0,0,col,'plaster',0,0,0,false,'none')};
+ const mesa=(x,z,rad,h,col)=>{[x,z]=out(x,z,rad);_pcyl(x,-2,z,r()*3,rad*.52,rad,h,7,0,h/2,0,col,'sand',0,0,0,false,'none')};
+ const hill=(x,z,rad,h,col,sf)=>{[x,z]=out(x,z,rad*1.25);_psph(x,-2,z,r()*3,rad,1.2,h/rad,1,8,0,0,0,col,sf||'sand',0,0,0,false,'none')};
+ const peak=(x,z,rad,h,col,sf)=>{[x,z]=out(x,z,rad);_pcon(x,-2,z,r()*3,rad,h,6,0,h/2,0,col,sf||'stone',0,0,0,false,'none')};
  // Place silhouettes around all 4 sides outside the map walls
  const around=(n,d0,d1,fn)=>{for(let i=0;i<n;i++){
   const side=i%4,t=(r()*2-1)*(half+34),dist=d0+r()*(d1-d0);
@@ -1230,7 +1232,7 @@ function buildSkyline(theme,half){
    if(r()<.45)dome(x,h,z,Math.min(w,d)*.42,pc(3));
    else if(r()<.4){b(x,h,z,3.4,10+r()*10,3.4,pc(0),'sandstone');dome(x,h+10+r()*6,z,1.9,pc(4))}
   });
- }else if(theme==='desert'){
+ }else if(theme==='desert'||theme==='sunspire'){
   // Sweeping layered sand dunes on the horizon + distant outpost towers & oasis palms
   around(24,rim+26,far+54,(x,z)=>hill(x,z,34+r()*30,12+r()*16,r()<.5?TH.ground:0xd9bc8c,'sand'));
   around(12,rim+6,rim+28,(x,z)=>{
@@ -1238,6 +1240,15 @@ function buildSkyline(theme,half){
    if(r()<.5)dome(x,h,z,w*.4,pc(3));else prop.antenna(x,h,z,0,7);
   });
   around(10,rim+4,rim+18,(x,z)=>prop.palmTree(x,0,z,r()*6,8.5+r()*3));
+ }else if(theme==='tundra'){
+  // Sweeping subarctic glacial ranges, dark slate ridges & distant wind-swept weather masts
+  around(26,rim+34,far+64,(x,z)=>{
+   const ice=r()<.48;
+   peak(x,z,30+r()*34,30+r()*44,ice?0xc6dce8:0x788a96,ice?'ice':'stone');
+   if(r()<.6)peak(x+16,z-12,20+r()*18,22+r()*26,0xeaf4fa,'snow');
+  });
+  around(10,rim+10,rim+34,(x,z)=>prop.pine(x,0,z,r()*6,8.5+r()*3.5));
+  around(6,rim+14,rim+42,(x,z)=>prop.antenna(x,0,z,0,12+r()*8,true));
  }else if(theme==='arctic'||theme==='blacksite'){
   // Towering icy glaciers, snowy peaks & distant research radar masts
   around(22,rim+36,far+58,(x,z)=>{
@@ -1248,7 +1259,7 @@ function buildSkyline(theme,half){
    const w=9+r()*10,h=10+r()*12;b(x,0,z,w,h,w,pc(0),'metal');
    if(r()<.55)prop.antenna(x,h,z,0,9+r()*6,true);
   });
- }else if(theme==='neon'){
+ }else if(theme==='neon'||theme==='sprawl'){
   // Night city skyscrapers with glowing lit window bands & rooftop spires
   const wCols=[0xff2bd6,0x22e6ff,0xfff04a,0x9b6eff];
   around(34,rim+6,rim+58,(x,z,side)=>{
@@ -1267,6 +1278,24 @@ function buildSkyline(theme,half){
   around(24,rim+4,rim+26,(x,z)=>prop.jungleTree(x,0,z,r()*6,13+r()*8));
   around(6,rim+22,rim+46,(x,z)=>{
    for(let k=0;k<4;k++)b(x,k*4.5,z,24-k*4.5,4.5,24-k*4.5,0x6e7858,'moss');
+  });
+ }else if(theme==='swamp'){
+  // Humid misty jungle mountain ring, dense perimeter canopy wall & distant sunken temple silhouettes
+  around(22,rim+42,far+84,(x,z)=>hill(x,z,46+r()*36,26+r()*34,r()<.55?0x2b4e2c:0x365b32,'grass'));
+  around(28,rim+6,rim+34,(x,z)=>prop.jungleTree(x,0,z,r()*6,14+r()*10));
+  around(5,rim+34,rim+72,(x,z)=>{
+   for(let k=0;k<4;k++)b(x,k*5,z,26-k*5,5,26-k*5,0x5a6850,'moss');
+  });
+ }else if(theme==='farmland'){
+  // Sunlit rolling countryside hills & distant farm silos on W/N/S, lush jungle ridge & giant canopy wall on East (+X).
+  around(22,rim+42,far+82,(x,z,side)=>{
+   if(side===2)hill(x,z,44+r()*34,26+r()*30,r()<.55?0x2d542c:0x3a6434,'grass');
+   else hill(x,z,48+r()*40,18+r()*22,r()<.5?0x7b964c:0xa89c54,r()<.5?'grass':'sand');
+  });
+  around(16,rim+6,rim+30,(x,z,side)=>{
+   if(side===2)prop.jungleTree(x,0,z,r()*6,14+r()*9);
+   else if(r()<.45)prop.silo(x,0,z,3.2,16+r()*6,0xe4ded0);
+   else prop.leafyTree(x,0,z,r()*6,8+r()*3.5);
   });
  }else if(theme==='railyard'||theme==='industrial'){
   around(16,rim+44,far+36,(x,z)=>hill(x,z,32+r()*24,14+r()*16,pc(1),'stone'));
@@ -1368,6 +1397,20 @@ function buildSkyline(theme,half){
    _pbox(half+75,0,sz2,Math.PI/2,7.5,12,8,-10,9,0,0xf2f0ea,'metal',0,0,0,false,'none');
    _pbox(half+75,0,sz2,Math.PI/2,16,4.5,7.5,5,7,0,pc(4),'corrugated',0,0,0,false,'none');
   }
+ }else if(theme==='crossreach'){
+  // North snowy alpine peaks, West/South verdant hills, East coastal estuary bay & distant basalt crags.
+  around(22,rim+50,far+95,(x,z,side)=>{
+   if(side===1)peak(x,z,46+r()*36,52+r()*46,r()<.65?0xdce8f0:0x8c9ca6,r()<.65?'snow':'stone');
+   else if(side===2){if(z>40)peak(x,z,38+r()*28,34+r()*30,0x5a4c44,'basalt')}
+   else hill(x,z,48+r()*40,26+r()*34,z>20&&x>40?0xb88c5c:r()<.55?0x5c8444:0x6e9452,z>20&&x>40?'sand':'grass');
+  });
+  const wg=new THREE.PlaneGeometry(240,680);wg.rotateX(-Math.PI/2);
+  const wm=new THREE.Mesh(wg,_waterMat(0x267aa8));wm.position.set(half+122,-.5,0);animG.add(wm);
+  animItems.push({t:'water',m:wm,y0:-.5,ph:1.5});
+  for(const sz2 of [-80,65]){
+   _pbox(half+85,0,sz2,Math.PI/2,38,6.5,10,0,2.2,0,0x3a4854,'metal',0,0,0,false,'none');
+   _pbox(half+85,0,sz2,Math.PI/2,7.5,12,8,-10,9,0,0xf2f0ea,'metal',0,0,0,false,'none');
+  }
  }else{
   around(18,rim+30,far+30,(x,z)=>hill(x,z,28+r()*26,20+r()*28,pc(1),'stone'));
   around(14,rim+8,rim+28,(x,z)=>b(x,0,z,9+r()*10,14+r()*18,9+r()*10,pc(r()*3),'metal'));
@@ -1378,9 +1421,15 @@ function buildSkyline(theme,half){
 function buildWeather(theme){
  const cfg={
   desert:{n:420,col:0xeed4a2,sz:.38,op:.48,vel:[9.5,-1.4,3.2],sway:.6},
+  sunspire:{n:420,col:0xeed4a2,sz:.38,op:.48,vel:[9.5,-1.4,3.2],sway:.6},
+  sprawl:{n:440,col:0x88d8ff,sz:.34,op:.46,vel:[1.2,-10.5,.8],sway:.35},
   arctic:{n:480,col:0xffffff,sz:.42,op:.75,vel:[1.8,-3.8,1.1],sway:1.4},
   blacksite:{n:500,col:0xf2f8ff,sz:.46,op:.72,vel:[2.4,-4.2,1.4],sway:1.6},
+  tundra:{n:520,col:0xf0f7fc,sz:.44,op:.70,vel:[6.8,-3.2,2.4],sway:1.8},
+  crossreach:{n:320,col:0xeef6fa,sz:.34,op:.42,vel:[3.2,-2.2,1.2],sway:1.1},
   jungle:{n:260,col:0xd8ff6a,sz:.44,op:.85,vel:[.6,.35,.5],sway:1.8},
+  swamp:{n:380,col:0xc8e898,sz:.46,op:.54,vel:[1.3,-1.05,.85],sway:2.2},
+  farmland:{n:300,col:0xf4e4a8,sz:.36,op:.44,vel:[1.6,-.35,.9],sway:1.5},
   volcanic:{n:400,col:0xff741c,sz:.44,op:.85,vel:[1.8,3.6,1.2],sway:1.5},
   toxic:{n:280,col:0xb6ff3a,sz:.38,op:.52,vel:[.8,1.2,.6],sway:1.2},
  }[theme];
@@ -1430,16 +1479,28 @@ function dressWallFeet(theme,mapSeed){
    const fz=side===0?b.max[2]:side===1?b.min[2]:cz;
    const turn=side===0?0:side===1?Math.PI:side===2?Math.PI/2:-Math.PI/2;
    const L=Math.min(5.2,(side<2?w:d)*.72);if(L<1.8)continue;
-   if(theme==='desert'||theme==='canyon')prop.sandDrift(fx,0,fz,turn,L);
-   else if(theme==='arctic'||theme==='blacksite')prop.snowPile(fx+Math.sin(turn)*.45,0,fz+Math.cos(turn)*.45,turn,.8+rng()*.5);
-   else if(theme==='jungle'||theme==='valley'){
+   if(theme==='desert'||theme==='canyon'||theme==='sunspire')prop.sandDrift(fx,0,fz,turn,L);
+   else if(theme==='arctic'||theme==='blacksite'||theme==='tundra')prop.snowPile(fx+Math.sin(turn)*.45,0,fz+Math.cos(turn)*.45,turn,.8+rng()*.5);
+   else if(theme==='crossreach'){
+    if(fz<-35)prop.snowPile(fx+Math.sin(turn)*.45,0,fz+Math.cos(turn)*.45,turn,.8+rng()*.45);
+    else if(fx<35){prop.mossyStone(fx+Math.sin(turn)*.4,0,fz+Math.cos(turn)*.4,turn,.6+rng()*.4);if(rng()<.5)prop.fern(fx+Math.sin(turn)*.7,0,fz+Math.cos(turn)*.7,rng()*6,.7+rng()*.35)}
+    else if(rng()<.55)prop.basaltCols(fx+Math.sin(turn)*.45,0,fz+Math.cos(turn)*.45,rng()*6,.55+rng()*.3);
+    else prop.sandDrift(fx,0,fz,turn,L);
+   }else if(theme==='jungle'||theme==='valley'||theme==='swamp'){
     prop.mossyStone(fx+Math.sin(turn)*.4,0,fz+Math.cos(turn)*.4,turn,.6+rng()*.4);
     if(rng()<.5)prop.fern(fx+Math.sin(turn)*.7,0,fz+Math.cos(turn)*.7,rng()*6,.7+rng()*.35);
+    if(theme==='swamp'&&rng()<.28)prop.roots(fx+Math.sin(turn)*.6,0,fz+Math.cos(turn)*.6,turn,.85);
+   }else if(theme==='farmland'){
+    if(fx>95){
+     prop.mossyStone(fx+Math.sin(turn)*.4,0,fz+Math.cos(turn)*.4,turn,.6+rng()*.4);
+     if(rng()<.65)prop.fern(fx+Math.sin(turn)*.7,0,fz+Math.cos(turn)*.7,rng()*6,.75+rng()*.35);
+    }else if(rng()<.5)prop.sandDrift(fx,0,fz,turn,L);
+    else prop.mossyStone(fx+Math.sin(turn)*.4,0,fz+Math.cos(turn)*.4,turn,.5+rng()*.35);
    }else if(theme==='toxic')prop.glowPool(fx+Math.sin(turn)*1.1,0,fz+Math.cos(turn)*1.1,1.2+rng()*.8,0xb6ff3a);
    else if(theme==='volcanic'){
     if(rng()<.55)prop.basaltCols(fx+Math.sin(turn)*.45,0,fz+Math.cos(turn)*.45,rng()*6,.55+rng()*.3);
     else prop.lavaCrack(fx+Math.sin(turn)*.9,0,fz+Math.cos(turn)*.9,turn,Math.min(4,L));
-   }else if(theme==='neon')prop.neonStrip(fx,.3,fz,turn,L,rng()<.5?0x22e6ff:0xff2bd6);
+   }else if(theme==='neon'||theme==='sprawl')prop.neonStrip(fx,.3,fz,turn,L,rng()<.5?0x22e6ff:0xff2bd6);
    else if(theme==='industrial')prop.pipes(fx,.5,fz,turn,Math.min(5,L),false);
    else if(theme==='ocean')prop.ropeCoil(fx+Math.sin(turn)*.55,0,fz+Math.cos(turn)*.55,turn);
    else if(theme==='lunar')prop.rock(fx+Math.sin(turn)*.5,0,fz+Math.cos(turn)*.5,rng()*6,.55);
@@ -1474,7 +1535,7 @@ function dressArena(theme,layoutName,mapSeed){
    if(r<.36)prop.snowPile(x,0,z,t,1.3+rng()*.6);
    else if(r<.68)prop.snowmobile(x,0,z,t,i%2?0xe04f3a:0x3aa0ff);
    else prop.antenna(x,0,z,t,8.5+rng()*3,true);
-  }else if(theme==='neon'){
+  }else if(theme==='neon'||theme==='sprawl'){
    if(r<.42)prop.hologram(x,0,z,i%2?0x22e6ff:0xff2bd6,3.6);
    else if(r<.72)prop.streetLamp(x,0,z,t,6.2);
    else prop.controlBox(x,0,z,t);
@@ -1517,7 +1578,7 @@ function dressArena(theme,layoutName,mapSeed){
   }else if(theme==='arctic'){
    if(r<.55)prop.icicles(x,y+h-.1,z,turn,Math.min(6,len*.6));
    else prop.vent(x,y+ey,z,turn,1.6);
-  }else if(theme==='neon'){
+  }else if(theme==='neon'||theme==='sprawl'){
    if(r<.48)prop.neonSign(x,y+ey,z,turn,(i+(mapSeed|0))&3,3.2,1.5);
    else if(r<.78)prop.vent(x,y+ey,z,turn,1.8);
    prop.neonStrip(x,y+h-.5,z,turn,Math.min(10,len*.7),i%2?0xff2bd6:0x22e6ff);
@@ -1600,13 +1661,14 @@ function dressArena(theme,layoutName,mapSeed){
 
 function updateAnim(dt){
  const t=performance.now()*.001,rm=_redMotion();
- // Distance-cull small prop 80 m chunks on large maps beyond 90 m from camera
+ // Distance-cull small prop 80 m chunks on large maps only beyond near-total fog so nothing pops in visibly
  if(typeof smallChunks!=='undefined'&&smallChunks.length){
   const cx=camera.position.x,cz=camera.position.z;
+  const maxR=Math.max(220,(scene.fog?scene.fog.far:260)*.92),maxR2=maxR*maxR;
   for(const c of smallChunks){
    const dx=cx<c.minX?c.minX-cx:cx>c.maxX?cx-c.maxX:0;
    const dz=cz<c.minZ?c.minZ-cz:cz>c.maxZ?cz-c.maxZ:0;
-   c.m.visible=dx*dx+dz*dz<=8100; // 90 m squared
+   c.m.visible=dx*dx+dz*dz<=maxR2;
   }
  }
  if(rm)return;

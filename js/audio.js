@@ -22,6 +22,20 @@ const SFX={
   grap:()=>{tone(300,1200,.2,.12,'sawtooth')},
   empty:()=>tone(800,800,.03,.06),
   pistol:()=>{noise(.1,1800,.8,.4);tone(260,90,.06,.12)},supp:()=>noise(.08,3000,1.2,.14),
+  energy:()=>{tone(1450,520,.11,.13,'sawtooth');tone(2400,1650,.09,.07,'sine');noise(.05,4200,2.2,.08,'highpass')},
+  overheat:()=>{tone(420,160,.26,.12,'sawtooth');noise(.22,2200,1.2,.1)},
+  firebolt:()=>{noise(.18,900,.6,.35);tone(280,110,.14,.16,'sawtooth')},
+  frostbolt:()=>{tone(1900,1100,.14,.12,'triangle');tone(2800,3400,.1,.07,'sine');noise(.14,3800,1.4,.14,'highpass')},
+  surge:()=>{noise(.45,520,.5,.65);tone(180,55,.32,.28,'sine');tone(1200,380,.28,.14,'triangle')},
+  compact:()=>{noise(.055,2700,1,.32);tone(320,160,.04,.07)},
+  sawnoff:()=>{noise(.38,480,.35,.95);tone(95,32,.26,.38,'sine')},
+  launcher:()=>{noise(.24,340,.6,.65);tone(160,65,.2,.28,'sine')},
+  minigun:()=>{noise(.05,1200,.8,.36);tone(150,80,.04,.1)},
+  crossbow:()=>{tone(340,180,.08,.11,'triangle');noise(.06,3200,1.8,.1)},
+  sniperL:()=>{noise(.32,950,.5,.65);tone(175,55,.22,.24,'sine')},
+  lightning:()=>{noise(.14,4400,1.2,.28,'highpass');tone(1800,420,.14,.14,'sawtooth');tone(2600,900,.1,.08,'square')},
+  ice:()=>{tone(2100,1350,.1,.1,'triangle');noise(.09,4200,1.6,.12,'highpass')},
+  minegun:()=>{tone(240,120,.12,.18,'triangle');noise(.14,680,.8,.32)},
 };
 function botShotSfx(dist,k){noise(k.len,k.hz,.7,k.vol*clamp(1-dist/100,0.03,1))}
 

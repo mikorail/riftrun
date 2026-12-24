@@ -14,14 +14,18 @@ function fan(n,step,fn,yaw){for(let i=0;i<n;i++){const a=yaw+(i-(n-1)/2)*step;fn
 function titanCore(){if(!P.titan||TITAN.core<100||P.coreT>0)return;const c=tcls();TITAN.core=0;P.coreT=c.core.t;banner(c.core.n);tone(150,1100,.7,.2,'sawtooth');P.shake=.5;
   if(TITAN.cls===1)fan(5,.42,(x,z)=>fireWall('p',P.p,x,z),P.yaw);
   else if(TITAN.cls===2){P.v[1]=15;P.ground=false;TITAN.rocketQ=22;TITAN.rocketT=.5}
-  else if(TITAN.cls===4){const o=eyePos(),d=viewDir(),w=rayWorld(o,d,90),t=w?w.t:60;bombard('p',[o[0]+d[0]*t,0,o[2]+d[2]*t])}}
+  else if(TITAN.cls===4){const o=eyePos(),d=viewDir(),w=rayWorld(o,d,90),t=w?w.t:60;bombard('p',[o[0]+d[0]*t,0,o[2]+d[2]*t])}
+  else if(TITAN.cls===5){P.dashCh=c.dash;cd.dash=0;cd.rocket=0;TITAN.hp=Math.min(TITAN.max,TITAN.hp+350)}}
 // Bots get the burst version of each core.
 function botCore(b,t,c){b.tit.core=0;const yaw=Math.atan2(-(c[0]-b.p[0]),-(c[2]-b.p[2])),i=b.tit.cls;if(t.kind==='p')banner('Enemy '+TCLASS[i].core.n);tone(150,900,.6,.14,'sawtooth');
   if(i===0)for(let k=0;k<6;k++)botLaunch(b,'rocket',t);
   else if(i===1)fan(5,.42,(x,z)=>fireWall(b,b.p,x,z),yaw);
   else if(i===2)for(let k=0;k<3;k++)botLaunch(b,'cluster',t);
   else if(i===3)fan(3,.3,(x,z)=>launch('wave',b,[b.p[0]+x*2,b.p[1],b.p[2]+z*2],[x,0,z]),yaw);
-  else bombard(b,c)}
+  else if(i===4)bombard(b,c);
+  else{b.tit.hp=Math.min(b.tit.max,b.tit.hp+250);b.stimT=5;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);b.v[0]=fx*24;b.v[2]=fz*24;b.v[1]=5;
+    for(const o of foesOf(b))if(hyp(o.p[0]-b.p[0],o.p[2]-b.p[2])<10&&Math.abs(o.p[1]-b.p[1])<5)damageBot(o,120,b,false,'Overdrive core',undefined,320);
+    if(hitsPlayer(b)&&hyp(P.p[0]-b.p[0],P.p[2]-b.p[2])<10&&Math.abs(P.p[1]-b.p[1])<5)damagePlayer(45,b,320)}}
 
 /* looter perks */
 const PERKS=[
@@ -39,8 +43,8 @@ function takePerk(p){P.pk[p.id]=perk(p.id)+1;if(p.id==='life')P.lives++;calcMul(
 /* T vs CT buy phase */
 const START=1500,MAXCASH=12000;
 const SHOP=[['SMG',1500,'c11'],['Shotgun',1300,'c33'],['Rifle',2900,'c0'],['Sniper',4500,'c22'],['Bow',1800,'c121'],['Chain gun',2200,'c143'],['Bazooka',3600,'c110'],['Armor: 30% less damage',900,'vest'],['3 grenades',600,'kit']];
+const BOTPRICE={rusher:1300,archer:1800,lancer:2000,warden:2200,rifle:2900,demo:3600,heavy:4000,sniper:4500};
 const frozen=()=>BOMB.on&&BOMB.st==='buy';
-function earn(n){P.cash=Math.min(MAXCASH,P.cash+n)}
 const owned=k=>k==='vest'?P.vest:k==='kit'?P.kit>=3:P.prim===k;
 function shopMedia(k){
   if(k==='vest'||k==='kit')return uiIcon(k,'pic');

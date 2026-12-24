@@ -6,7 +6,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.autoClear=false;
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xf0dcc0,80,240);
-const camera=new THREE.PerspectiveCamera(85,1,0.05,700);camera.rotation.order='YXZ';
+const camera=new THREE.PerspectiveCamera(85,1,0.18,1100);camera.rotation.order='YXZ';
 // Removing an object from a scene does not free its GPU buffers. Call this on anything built per spawn or per match.
 // Materials are left alone on purpose: they hold no buffers, and disposing them forces a shader recompile (a visible hitch).
 // Shared cached geometries set geometry.userData.shared = true so freeGeo skips them.
@@ -57,10 +57,10 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 addEventListener('resize',resize);resize();
 
 /* sky */
-const skyGeo=new THREE.SphereGeometry(500,32,16);
+const skyGeo=new THREE.SphereGeometry(850,32,16);
 const skyM=new THREE.Mesh(skyGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));scene.add(skyM);
 function paintSky(t,h,b){const pos=skyGeo.attributes.position;const cols=[];const top=new THREE.Color(t),hor=new THREE.Color(h),bot=new THREE.Color(b),c=new THREE.Color();
-  for(let i=0;i<pos.count;i++){const y=pos.getY(i)/500;if(y>0)c.copy(hor).lerp(top,Math.pow(y,0.55));else c.copy(hor).lerp(bot,Math.min(1,-y*3));cols.push(c.r,c.g,c.b)}
+  for(let i=0;i<pos.count;i++){const y=pos.getY(i)/850;if(y>0)c.copy(hor).lerp(top,Math.pow(y,0.55));else c.copy(hor).lerp(bot,Math.min(1,-y*3));cols.push(c.r,c.g,c.b)}
   skyGeo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3))}
 const sunM=new THREE.Mesh(new THREE.SphereGeometry(14,16,8),new THREE.MeshBasicMaterial({color:0xfff4d6,fog:false}));sunM.position.set(250,330,160);scene.add(sunM);
 const hemi=new THREE.HemisphereLight(0xe4f2ff,0xc9a173,0.82);scene.add(hemi);
