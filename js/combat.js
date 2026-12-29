@@ -8,7 +8,7 @@ function hitmark(head){const h=$('hm');h.className=head?'hd':'';hmT=.18;SFX[head
 // tdmg is what a Titan takes; without it, small arms do half damage.
 function damageBot(b,dmg,att,head,wname,tag,tdmg){
   if(!b.alive)return;if(modeOf().team&&(att==='p'?0:att?att.team:-9)===b.team)return;
-  if(b.rd&&!(dmg=rdHurt(b,dmg,att,wname,tag)))return;
+  if(b.rd&&!(dmg=rdHurt(b,dmg,att,wname,tag,head)))return;
   if(b.tit&&tag!=='kill'){hitTitan(b,dmg,att,head,tdmg,tag);return}if(tag==='kill')clearBotTitan(b);else if(b.phT>0)return;b.hp-=dmg*(BOMB.on&&b.vest?.7:1);
   const ap=att==='p'?P.p:att&&att.p?att.p:null;let dfx=0,dfz=1;
   if(ap){const dx=b.p[0]-ap[0],dz=b.p[2]-ap[2],L=hyp(dx,dz)||1,sy=Math.sin(b.yaw),cy=Math.cos(b.yaw);dfx=(dx*cy-dz*sy)/L;dfz=(dx*sy+dz*cy)/L}
@@ -202,6 +202,7 @@ function shot(){
   P.spray++;P.sprayT=now;
   const o=eyePos(),base=recoilDir(ox,oy),s=curSpread(),mz=muzzleWorld(side);
   const send=s=>{
+    if(w.rd){rdFire(w,o,spreadDir(base,s),mz);return}
     if(w.proj)launch(w.proj,'p',[o[0]+base[0]*.7,o[1]+base[1]*.7-.08,o[2]+base[2]*.7],spreadDir(base,s),{dmg:w.dmg*(P.dmgMul||1),t:(w.tdmg||w.dmg)*w.dmg/ARCH[w.arch].dmg*(P.dmgMul||1),head:w.head,name:w.name});
     else if(w.rail){P.spin=0;shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,{rail:1,pierce:w.pierce||2,max:w.maxR||350,t:w.tdmg})}
     else if(w.flame)shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,{flame:1,max:w.maxR||13,t:w.tdmg});
@@ -220,7 +221,7 @@ function shot(){
     P.kickX=ox+jh;
   }else{P.kick+=w.kick;P.kickX=w.dual?side*w.rhoriz*.5:0}
   (w.quiet?SFX.supp:SFX[w.sfx])();
-  const hasFlash=!(w.proj&&w.proj!=='bazooka'&&w.proj!=='grenade')&&!w.flame;
+  const hasFlash=!w.rd&&!(w.proj&&w.proj!=='bazooka'&&w.proj!=='grenade')&&!w.flame;
   flashT=hasFlash&&!w.dual?.05:0;vmKick=1;
   if(w.dual){if(side>0){vmKickR=1;flashTR=hasFlash?.05:0}else{vmKickL=1;flashTL=hasFlash?.05:0}}
   if(hasFlash){
@@ -234,7 +235,7 @@ function shot(){
       spawnMuzzleFlash(mz,w.laser?'titan_flame':'titan_rail',base);
     }else{applyWeaponFlash(guns[P.wi],w);spawnMuzzleFlash(mz,muzzleKindOf(w),base)}
   }
-  if(!w.energy)ejectCasing(w);
+  if(!w.energy&&!w.rd)ejectCasing(w);
   if(!w.energy&&P.ammo[P.wi]<=0)startReload();
 }
 function startReload(){const w=WEAP[P.wi];if(P.titan||!w||w.energy||w.melee||w.gauntlet||P.reloadT>0||P.ammo[P.wi]>=w.mag||P.res[P.wi]<=0)return;P.spray=0;P.reloadT=w.rel*Math.pow(.85,perk('load'));SFX.reload()}
@@ -289,7 +290,7 @@ function castGauntlet(btn){
 function melee(idx,slot){
   if(frozen())return;
   if(P.rodeo){ripBattery();return}
-  if(rdOn())rdParry(idx); // the parry window has its own timer; the swing below still happens
+  if(rdOn()){rdParry(idx);if(RD.mel&&!P.titan){rdMelee();return}} // the parry window has its own timer; the swing below still happens
   if(P.dead||!P.inMatch||P.phT>0||P.melCD>0)return;
   const mi=idx!==undefined?(MELEES[idx]?idx:0):(S.melee|0);
   const M=P.titan?{...FIST,...tcls().fist}:MELEES[mi]||MELEES[0];if(!P.titan){P.melIdx=MELEES[mi]?mi:0;P.melSlot=slot>=0?slot:-1}if(coreOn(3)){M.rate*=.5;M.dmg*=1.7;M.t*=1.7;const s=Math.sin(P.yaw),c=Math.cos(P.yaw);launch('wave','p',[P.p[0]-s*2,P.p[1],P.p[2]-c*2],[-s,0,-c])}if(coreOn(5)){M.rate*=.65;M.dmg*=1.4;M.t*=1.4}P.melCD=M.rate;P.melT=P.melS=M.swing;P.fireCD=Math.max(P.fireCD,M.swing);P.burstQ=0;SFX.swing();

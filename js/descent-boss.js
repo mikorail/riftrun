@@ -46,7 +46,7 @@ function rdArena(){
     const box={min:[x-4.5,-1,z-4.5],max:[x+4.5,0,z+4.5],col:0x524640,surf:''};solids.push(box);return {g,box,x,z}});
 }
 function rdFreeArena(){
-  if(RD.bar)RD.bar.style.display='none';
+  if(RD.bar)RD.bar.style.display=$('rdarm').style.display='none';
   const A=RD_ARENA;if(!A.on)return;A.on=false;
   for(const o of [A.lava,...A.isles.map(i=>i.g)]){scene.remove(o);freeGeo(o)}
   for(const i of A.isles){const k=solids.indexOf(i.box);if(k>=0)solids.splice(k,1)}
@@ -96,7 +96,7 @@ function rdWarden(){
   return b;
 }
 // Vent boxes, in world space. They only open in phase 2 and only count when shot from behind.
-function rdVents(b){const s=Math.sin(b.yaw),c=Math.cos(b.yaw);return [-1,1].map(k=>{const x=b.p[0]+s*1.3+c*k*.55,z=b.p[2]+c*1.3-s*k*.55;return {min:[x-.4,b.p[1]+2.6,z-.4],max:[x+.4,b.p[1]+3.6,z+.4]}})}
+function rdVents(b){const s=Math.sin(b.yaw),c=Math.cos(b.yaw),q=b.rd.k||1;return [-1,1].map(k=>{const x=b.p[0]+(s*1.3+c*k*.55)*q,z=b.p[2]+(c*1.3-s*k*.55)*q;return {min:[x-.4*q,b.p[1]+2.6*q,z-.4*q],max:[x+.4*q,b.p[1]+3.6*q,z+.4*q]}})}
 // hb is what the ray already hit. A vent may sit just inside the axis-aligned body box, hence the slack.
 function rdWeak(o,d,best,hb){
   const b=RD.boss;if(!b||!b.alive||b.rd.ph!==2||hb&&hb!==b)return null;
@@ -105,13 +105,16 @@ function rdWeak(o,d,best,hb){
   return null;
 }
 const RD_STAG=300;
-function rdBossHurt(b,dmg,wname,tag){
+const rdFloor=b=>b.hpMax*(b.rd.ph===1?.66:b.rd.ph===2?.33:0);
+function rdBossHurt(b,dmg,wname,tag,kind){
   const E=b.rd,parried=wname==='Parried bolt';
   if(E.open>0)dmg*=1.6;
   if(parried)dmg*=3;
   // A phase can't be skipped: damage stops at 66% and 33% until the next one has begun.
-  const floor=b.hpMax*(E.ph===1?.66:E.ph===2?.33:0);
-  if(floor){if(b.hp<=floor+.5)return 0;dmg=Math.min(dmg,b.hp-floor)}
+  const floor=rdFloor(b);
+  if(floor&&b.hp<=floor+.5)return 0;
+  dmg=rdArmor(b,dmg,kind);
+  if(floor)dmg=Math.min(dmg,b.hp-floor);
   rdFill(b,wname==='Shatter'||parried?60:tag==='melee'||tag==='back'?dmg*.5:dmg*.15);
   return dmg;
 }
@@ -123,7 +126,7 @@ function rdFill(b,n){
 function rdWardenDie(b,dt){
   const m=b.mesh;m.rotation.x=Math.max(-1.45,m.rotation.x-dt*3);
   if(b.rd.ended)return;b.rd.ended=true;const u=m.userData;u.glow.visible=u.ring.visible=false;
-  explosion([b.p[0],3,b.p[2]],6);SFX.boom();RD.boss=null;clearProjs();rdLavaMode('off');
+  explosion([b.p[0],3,b.p[2]],6);SFX.boom();RD.boss=null;RD.queue.length=0;clearProjs();rdLavaMode('off');
   for(const o of bots)if(o!==b&&o.rd&&o.alive){o.alive=false;o.dyingT=.5;burst([o.p[0],o.p[1]+1,o.p[2]],0xff4a12,10,5,.4)}
 }
 function rdPhase(b,ph){
@@ -131,23 +134,23 @@ function rdPhase(b,ph){
   for(const v of b.mesh.userData.vents)v.material=ph===2?RD_VENTOPEN:RD_VENT;
   tone(90,200,.9,.3,'sawtooth');P.shake=Math.max(P.shake,.4);
   if(ph===2){E.leap={t:0,from:[b.p[0],b.p[2]]};rdLavaMode('siren')}
-  else{rdLavaMode('low');for(const s of [-1,1]){const d=rdEnemy('drone');d.p=[s*14,5,-14]}}
+  else{rdLavaMode('low');for(const s of [-1,1]){rdSpawn('drone',[s*14,5,-14]);if(RD.om.swarm)rdSpawn('drone',[s*10,5,-18])}rdFeed()}
 }
 // Walls and towers stop the Warden. Islands never do, it wades over them.
-function rdBlocked(x,z){return !rdIn(x,z,1)||!!hitsAt(1.17,3.7,x,.66,z)}
+function rdBlocked(x,z,q=1){return !rdIn(x,z,q)||!!hitsAt(1.17*q,3.7*q,x,.66,z)}
 function rdStep(b,dx,dz){
-  let hit=false;
-  if(!rdBlocked(b.p[0]+dx,b.p[2]))b.p[0]+=dx;else hit=true;
-  if(!rdBlocked(b.p[0],b.p[2]+dz))b.p[2]+=dz;else hit=true;
+  let hit=false;const q=b.rd.k||1;
+  if(!rdBlocked(b.p[0]+dx,b.p[2],q))b.p[0]+=dx;else hit=true;
+  if(!rdBlocked(b.p[0],b.p[2]+dz,q))b.p[2]+=dz;else hit=true;
   return hit;
 }
 function rdSlag(b){
-  const o=[b.p[0]-Math.sin(b.yaw)*1.8,3,b.p[2]-Math.cos(b.yaw)*1.8],q=[P.p[0]-o[0],P.p[1]+1.1-o[1],P.p[2]-o[2]],L=hyp(...q)||1;
+  const k=b.rd.k||1,o=[b.p[0]-Math.sin(b.yaw)*1.8*k,3*k,b.p[2]-Math.cos(b.yaw)*1.8*k],q=[P.p[0]-o[0],P.p[1]+1.1-o[1],P.p[2]-o[2]],L=hyp(...q)||1;
   launch('rbolt',b,o,q.map(v=>v/L),{dmg:12,t:40,name:'Slag shot'});b.recoilT=1;tone(330,140,.18,.16,'sawtooth');
 }
 function rdCleave(b,d,front){
   noise(.35,220,.8,.6);P.shake=Math.max(P.shake,.45);burst([b.p[0]-Math.sin(b.yaw)*4,.6,b.p[2]-Math.cos(b.yaw)*4],0xff8a5a,20,9,.5);
-  if(P.dead||d>7.5||front<.26||Math.abs(P.p[1]-b.p[1])>3.5)return;
+  if(P.dead||d>7.5*(b.rd.k||1)||front<.26||Math.abs(P.p[1]-b.p[1])>3.5)return;
   if(RD.parryT>0){P.hp=Math.min(P.maxHp,P.hp+8);rdFill(b,120);rdParried()}
   else if(RD.inv<=0){damagePlayer(35,b);P.v[0]-=Math.sin(b.yaw)*14;P.v[2]-=Math.cos(b.yaw)*14;P.v[1]+=6}
 }
@@ -156,16 +159,16 @@ function rdWardenAI(b,dt){
   const E=b.rd,u=b.mesh.userData,live=rdLive();
   if(E.ph<3&&b.hp<=b.hpMax*(E.ph===1?.66:.33)+.5)rdPhase(b,E.ph+1);
   const dx=P.p[0]-b.p[0],dz=P.p[2]-b.p[2],d=hyp(dx,dz)||.01,face=Math.atan2(-dx,-dz),front=(-Math.sin(b.yaw)*dx-Math.cos(b.yaw)*dz)/d;
-  const slow=b.slowT>0?.75:1;let arm=0,walk=false;
+  const slow=b.slowT>0?.75:1,k=E.k||1,adt=dt*rdAtk(b);let arm=0,walk=false;
   if(E.leap){ // jumps to the middle before the lava comes up
-    const L=E.leap;L.t+=dt;const k=Math.min(1,L.t/1.4);b.p[0]=L.from[0]*(1-k);b.p[2]=L.from[1]*(1-k);b.p[1]=.06+Math.sin(k*Math.PI)*7;
-    if(k>=1){E.leap=null;b.p[1]=.06;P.shake=.5;SFX.boom();spawnShockRing([0,.1,0],0xff5a1a,8,.5)}
+    const L=E.leap;L.t+=dt;const j=Math.min(1,L.t/1.4);b.p[0]=L.from[0]*(1-j);b.p[2]=L.from[1]*(1-j);b.p[1]=.06+Math.sin(j*Math.PI)*7;
+    if(j>=1){E.leap=null;b.p[1]=.06;P.shake=.5;SFX.boom();spawnShockRing([0,.1,0],0xff5a1a,8,.5)}
   }else if(E.open>0){E.open-=dt}
   else if(live){
-    if(E.act==='slag'){rdTurn(b,face,3,dt);E.tell-=dt;if(E.tell<=0){E.tell=0;E.act='volley';E.n=3;E.t=0}}
-    else if(E.act==='volley'){rdTurn(b,face,3,dt);E.t-=dt;if(E.t<=0){rdSlag(b);E.t=.22;if(!--E.n){E.act='rest';E.t=E.ph===2?3:E.ph===1?1:.5}}}
-    else if(E.act==='cleave'){rdTurn(b,face,1.5,dt);E.tell-=dt;arm=2.6*(1-E.tell/.7);if(E.tell<=0){E.tell=0;rdCleave(b,d,front);E.act='rest';E.t=1.1;E.swung=.35}}
-    else if(E.act==='aim'){rdTurn(b,face,5,dt);E.tell-=dt;arm=-.6;if(E.tell<=0){E.tell=0;E.act='charge';E.lunge=2;E.hit=false;E.dir=[-Math.sin(b.yaw),-Math.cos(b.yaw)];noise(.6,300,.6,.5)}}
+    if(E.act==='slag'){rdTurn(b,face,3,dt);E.tell-=adt;if(E.tell<=0){E.tell=0;E.act='volley';E.n=3;E.t=0}}
+    else if(E.act==='volley'){rdTurn(b,face,3,dt);E.t-=adt;if(E.t<=0){rdSlag(b);E.t=.22;if(!--E.n){E.act='rest';E.t=E.ph===2?3:E.ph===1?1:.5}}}
+    else if(E.act==='cleave'){rdTurn(b,face,1.5,dt);E.tell-=adt;arm=2.6*(1-E.tell/.7);if(E.tell<=0){E.tell=0;rdCleave(b,d,front);E.act='rest';E.t=1.1;E.swung=.35}}
+    else if(E.act==='aim'){rdTurn(b,face,5,dt);E.tell-=adt;arm=-.6;if(E.tell<=0){E.tell=0;E.act='charge';E.lunge=2;E.hit=false;E.dir=[-Math.sin(b.yaw),-Math.cos(b.yaw)];noise(.6,300,.6,.5)}}
     else if(E.act==='charge'){
       E.lunge-=dt;arm=-.9;walk=true;
       for(let i=0;i<4&&E.act==='charge';i++){
@@ -183,17 +186,17 @@ function rdWardenAI(b,dt){
     }else{
       // In the phase 2 rest it keeps its back where it is, which is the chance to flank.
       if(!(E.act==='rest'&&E.ph===2))rdTurn(b,face,E.ph===2?1.6:2.4,dt);
-      if(E.act==='rest'||E.act==='rec'){E.t-=dt;if(E.t<=0){E.act='';E.cd=E.ph===3?.8:1.4}}
+      if(E.act==='rest'||E.act==='rec'){E.t-=adt;if(E.t<=0){E.act='';E.cd=E.ph===3?.8:1.4}}
       else{
-        E.cd-=dt;
+        E.cd-=adt;
         if(E.cd<=0){
-          if(d<7&&Math.abs(P.p[1]-b.p[1])<3.5){E.act='cleave';E.tell=.7;rdChime()}
+          if(d<7*k&&Math.abs(P.p[1]-b.p[1])<3.5){E.act='cleave';E.tell=.7;rdChime()}
           else if(E.ph===3&&d<40&&RD.rng()<.65){E.act='aim';E.tell=.8;rdChime()}
           else{E.act='slag';E.tell=.6;rdChime()}
         }
       }
-      if((E.act===''||E.act==='rest'&&E.ph===1)&&d>5.5){
-        const sp=(E.ph===3?4.4:3.2)*slow*dt,mx=dx/d*sp,mz=dz/d*sp;
+      if((E.act===''||E.act==='rest'&&E.ph===1)&&d>5.5*k){
+        const sp=(E.ph===3?4.4:3.2)*rdEspd(E)*slow*dt,mx=dx/d*sp,mz=dz/d*sp;
         if(E.ph!==2||hyp(b.p[0]+mx,b.p[2]+mz)<5){rdStep(b,mx,mz);walk=true}
       }
     }
@@ -210,7 +213,7 @@ function rdWardenAI(b,dt){
 // Stagger bar under the boss health bar that updateHUD already shows.
 function rdBossHud(){
   const b=RD.boss;
-  if(!RD.bar){RD.bar=document.createElement('div');RD.bar.id='rdstag';RD.bar.innerHTML='<div class="bar"><b></b></div>';$('boss').appendChild(RD.bar)}
-  RD.bar.style.display=b?'block':'none';if(!b)return;
-  const E=b.rd;RD.bar.querySelector('b').style.width=(E.open>0?E.open/3*100:E.bar/RD_STAG*100)+'%';RD.bar.classList.toggle('open',E.open>0);
+  if(!RD.bar){$('bossf').parentNode.insertAdjacentHTML('afterend','<div id="rdarm" class="bar"><b></b></div>');RD.bar=document.createElement('div');RD.bar.id='rdstag';RD.bar.innerHTML='<div class="bar"><b></b></div>';$('boss').appendChild(RD.bar)}
+  RD.bar.style.display=$('rdarm').style.display=b?'block':'none';if(!b)return;
+  const E=b.rd;rdArmorOf(b);$('rdarm').firstChild.style.width=E.arm/E.armMax*100+'%';RD.bar.querySelector('b').style.width=(E.open>0?E.open/3*100:E.bar/RD_STAG*100)+'%';RD.bar.classList.toggle('open',E.open>0);
 }

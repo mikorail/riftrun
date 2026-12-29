@@ -6,6 +6,9 @@ Detailed briefs for other agents are in [tasks/README.md](tasks/README.md). That
 
 Written but not yet played:
 
+- Descent elements (T55): status readability, armor bar, venom strains, burst chaos, ricochet feel, fight length
+- Descent omens (T53): are the rewards worth it, lightning warning, triple boss length, low gravity over walls
+- Descent arsenal (T52): feel and damage of all ten, losing Shatter with a descent gun, melee against drones, weapon door and market stall
 - Descent rooms (T51): start from the new menu (not tested together), outlines and heights, pit falls, Warden visibility, boss stuck on cover, frame rate
 - New menu (T49): start a match from Home, pause with Esc and resume, loadout gun preview size, crates, key rebinding, small windows
 - Furnace Warden (T42): all three phases, lava and islands, reaching the back vents, fight length per class, tells and sound, frame rate and load hitch in the arena
@@ -62,6 +65,9 @@ Written but not yet played:
 
 ## Done
 
+- Rift Descent elements: burn, freeze, poison strains, bleed, shock, armor, bursts and ricochet (checked by script, not played)
+- Rift Descent omens: swarm, glass, elite blood, triple crown, restless sky, blood moon, low gravity (checked by script, not played)
+- Rift Descent arsenal: staff, lance, Excalibur, katana, super punch, kunai, shuriken, paint cannon, shard needler, bile spray (checked by script, not played)
 - Descent rooms reshaped: non-square outlines, props, several heights, cool stone against lava (checked by script, not played)
 - Menu revamp: Home with one-click Play, Play, Loadout, Collection and Settings tabs (checked by script in headless Firefox, not played)
 - Rift Descent step 2: Furnace Warden boss, two enemies, Flare and Rime with Shatter, four gun traits (checked by script in headless Firefox, not played)

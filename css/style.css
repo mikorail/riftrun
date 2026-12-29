@@ -451,7 +451,14 @@ select:focus-visible{outline:2px solid #ffd24a;outline-offset:2px}
 #hud.rd #hpb+.lab,#hud.rd #tmb,#hud.rd #medals{display:none}
 #rdarrows{position:absolute;left:50%;top:50%}
 #rdarrows i{position:absolute;left:-18px;top:-190px;width:36px;height:28px;background:#ffd000;clip-path:polygon(50% 0,100% 100%,50% 72%,0 100%);transform-origin:18px 190px;filter:drop-shadow(0 0 2px #000)}
+#boss #rdarm{display:none;height:6px;margin:3px 0 0}
+#boss #rdarm b{background:#6fa8ff}
 #boss #rdstag{margin:4px auto 0;width:70%}
 #boss #rdstag .bar{height:5px}
 #boss #rdstag b{background:#e8eef2}
 #boss #rdstag.open b{background:#5ff2ff}
+#rdomens{position:absolute;left:14px;top:42%;display:none;flex-direction:column;gap:5px;font-size:14px;font-weight:700;text-shadow:0 1px 3px #000}
+#rdomens span{display:flex;align-items:center;gap:6px}
+#rdomens .mic{width:15px;height:15px;color:#b9a6ff}
+#hud.rd #rdomens{display:flex}
+#panelhud .rdwin{color:var(--teal)}

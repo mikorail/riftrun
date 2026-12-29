@@ -1,7 +1,7 @@
 /* ---------- Rift Descent: dash, parry, rooms, doors, relics. Enemies and gun rolls: descent-foes.js. Warden: descent-boss.js ---------- */
 // Gold means "parry this" and nothing else in the mode's own art is gold.
 const RD_GOLD=0xffd000;
-const RD={on:false,phase:'fight',seq:[],boss:null,fx:[],room:0,wave:0,wait:0,t:0,go:false,ch:2,cd:0,dashT:0,dashEnd:false,dir:[0,0],inv:0,parryT:0,parryCd:0,blockT:0,buff:0,rel:{},offer:null,doors:[],sparks:[],rng:Math.random,nade:0};
+const RD={on:false,phase:'fight',seq:[],boss:null,fx:[],room:0,wave:0,wait:0,t:0,go:false,ch:2,cd:0,dashT:0,dashEnd:false,dir:[0,0],inv:0,parryT:0,parryCd:0,blockT:0,buff:0,rel:{},offer:null,doors:[],sparks:[],rng:Math.random,nade:0,mel:null,charge:-1,lance:0,swings:0,sold:false,stock:null,om:{},queue:[],picks:0,eliteN:0,armT:0,sky:{t:0,at:null,armed:false},strain:{},burst:{},melEl:null,after:''};
 const rdOn=()=>modeOf().id==='descent';
 const rdN=id=>RD.rel[id]|0;
 const RD_RELICS=[
@@ -12,7 +12,7 @@ const RD_RELICS=[
 ];
 const RD_FOE={
   grunt:{n:'Rift Grunt',kind:'rifle',gear:'rifle',body:'soldier',hp:80,sc:1,spd:5},
-  charger:{n:'Cinder Charger',kind:'rusher',gear:'',body:'heavy',hp:170,sc:1.25,spd:4.6},
+  charger:{n:'Cinder Charger',kind:'rusher',gear:'',body:'heavy',hp:170,sc:1.25,spd:4.6,elite:1}, // elite: paint takes a slice, not a kill
 };
 // Waves for the first and second fight room.
 const RD_WAVES=[
@@ -26,7 +26,7 @@ const RD_MOAT=new THREE.MeshBasicMaterial({color:0x6e1e06}),RD_HOT=new THREE.Mes
 // floor and holes are [x0,x1,z0,z1] on even numbers. Walls are built wherever floor ends, holes get a low rim. h is the wall height.
 const RDROOM={
   rd1:{h:9,floor:[[-2,30,-34,36],[-34,-2,-34,-2],[30,36,-14,6]],holes:[],start:[14,30],doors:[[-31,-10,Math.PI/2],[-31,-22,Math.PI/2]],stall:[14,18]},
-  rd2:{h:9,floor:[[-16,16,-38,38],[-24,24,-32,32],[-30,30,-26,26],[-36,36,-18,18]],holes:[[-14,-4,-14,14],[4,14,-14,14]],start:[0,31],doors:[[-7,-32,0],[7,-32,0]],stall:[0,23]},
+  rd2:{h:9,floor:[[-16,16,-38,38],[-24,24,-32,32],[-30,30,-26,26],[-36,36,-18,18]],holes:[[-14,-4,-14,14],[4,14,-14,14]],start:[0,31],doors:[[-7,-32,0],[7,-32,0]],stall:[2,23]},
   rd3:{h:9,floor:[[-18,18,-18,18],[-12,12,-40,-18],[-10,10,18,40],[18,40,-10,10],[-40,-18,-10,10],[-40,-28,-18,-10]],holes:[],start:[0,35],doors:[[-6,-36,0],[6,-36,0]],stall:[0,25]},
 };
 const rdRoomNow=()=>RDROOM[MAPS[curMap][2]];
@@ -173,34 +173,34 @@ const rdArrows=document.createElement('div');rdArrows.id='rdarrows';$('hud').app
 
 /* run */
 function rdStart(){
-  RD.on=true;RD.rng=srng((Math.random()*233280)|0);RD.rel={};RD.t=0;RD.nade=P.nade;P.nade=NADES.indexOf('frag');
+  RD.on=true;RD.rng=srng((Math.random()*233280)|0);RD.rel={};RD.mel=null;RD.swings=0;RD.t=0;RD.nade=P.nade;P.nade=NADES.indexOf('frag');
   P.maxHp=120;P.hp=120;$('hud').classList.add('rd');buildAbil();
   // Ash Court is always first so the match only loads one map at the start.
   const [a,b]=RD.rng()<.5?[1,2]:[2,1];RD.seq=[{k:'fight',m:0,w:0},{k:'fight',m:a,w:1},{k:'market',m:b},{k:'boss',m:3}];
-  rdRollGuns();rdRoom(0);
+  RD.strain={};RD.burst={};RD.melEl=null;rdOmenReset();rdRollGuns();rdRoom(0);
 }
 function rdClear(){
   rdFreeFoes();rdFreeRoom();rdArrows.innerHTML='';
-  if(RD.on){P.nade=RD.nade;panel('')}
-  RD.on=false;RD.offer=null;RD.go=false;P.maxHp=100;$('hud').classList.remove('rd');
+  if(RD.on){P.nade=RD.nade;panel('');applyDailyGrav()}
+  RD.strain={};RD.burst={};rdOmenReset();RD.on=false;RD.mel=RD.melEl=null;RD.offer=null;RD.go=false;P.maxHp=100;$('hud').classList.remove('rd');
 }
-function rdFreeFoes(){RD.boss=null;for(let i=bots.length-1;i>=0;i--){const b=bots[i];if(!b.rd)continue;scene.remove(b.mesh);freeGeo(b.mesh);bots.splice(i,1)}}
-function rdFreeRoom(){rdFreeArena();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
+function rdFreeFoes(){RD.boss=null;RD.queue.length=0;for(let i=bots.length-1;i>=0;i--){const b=bots[i];if(!b.rd)continue;scene.remove(b.mesh);freeGeo(b.mesh);bots.splice(i,1)}}
+function rdFreeRoom(){rdFreeArena();rdArmsClear();rdStatusClear();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
 function rdRoom(i){
   rdFreeFoes();rdFreeRoom();clearProjs();clearEffects();releaseGrapple();
   const s=RD.seq[i],m=rdMap(s.m);if(curMap!==m||curStyle!==(S.style|0))loadMap(m);
-  applyDailyGrav();
+  applyDailyGrav();rdGrav();
   const R=rdRoomNow();
   // The stock skyline casts and takes no shadow; rdShell draws its own.
   for(const m of worldG.children.slice())if(m.isMesh&&!m.isInstancedMesh&&!m.castShadow&&!m.receiveShadow){worldG.remove(m);freeGeo(m)}
   // Clouds hang low enough to hide the outline, and the bots' spawn list must not reach the moat.
   for(let k=animItems.length-1;k>=0;k--){const a=animItems[k];if(a.t==='cloud'){animG.remove(a.m);a.m.geometry.dispose();animItems.splice(k,1)}}
   spawnPts=spawnPts.filter(p=>rdIn(p[0],p[2],1,R));
-  RD.room=i;RD.wave=0;RD.wait=s.k==='boss'?2:1.5;RD.phase='fight';RD.go=false;RD.offer=null;RD.ch=2;RD.cd=RD.dashT=RD.inv=RD.parryT=RD.parryCd=RD.blockT=0;RD.dashEnd=false;
+  RD.room=i;RD.wave=0;RD.wait=s.k==='boss'?2:1.5;RD.phase='fight';RD.go=false;RD.offer=null;RD.ch=rdMaxCh();RD.sky={t:0,at:null,armed:false};RD.cd=RD.dashT=RD.inv=RD.parryT=RD.parryCd=RD.blockT=0;RD.dashEnd=false;RD.sold=false;RD.stock=null;
   P.p=[R.start[0],.06,R.start[1]];RD.safe=P.p.slice();P.v=[0,0,0];P.yaw=0;P.pitch=0;P.wr=null;P.slide=0;P.prot=1;panel('');
   if(s.k==='boss')rdArena();
-  if(s.k==='market'){rdStall();RD.phase='doors';rdDoors()}
-  banner(`Room ${i+1} of ${RD.seq.length} · ${s.k==='market'?'Market, closed for now':RDMAPS[s.m][0]}`);
+  if(s.k==='market'){rdStall();rdOfferOmens()}
+  banner(`Room ${i+1} of ${RD.seq.length} · ${s.k==='market'?'Market':RDMAPS[s.m][0]}`);
 }
 // A floor spot in the room's outline, clear of geometry, on the same nav area as the player and near enough to be found soon.
 function rdSpot(fly){
@@ -212,16 +212,18 @@ function rdSpot(fly){
   const [sx,sz]=rdRoomNow().stall;return [sx,y,sz]; // the player is somewhere with no floor path
 }
 function rdEnemy(type){
-  const E=RD_FOE[type],p=rdSpot(E.fly),hp=E.hp*(1+.15*RD.room);
-  const sk=SHOOTERS.find(s=>s.b===E.body)||SHOOTERS[0],mesh=E.build?E.build():makeHuman(sk,false,1,{kind:E.gear,rank:''});const tag=nameTag(E.n,TEAMC[1]);if(E.fly)tag.position.y=2;mesh.add(tag);
+  const E=RD_FOE[type],p=rdSpot(E.fly),elite=rdEliteRoll(),name=elite?`★ ${RD_TRAITS[elite]} ${E.n.split(' ').pop()}`:E.n; // short: a name tag holds about 17 letters
+  const hp=E.hp*(1+.15*RD.room)*(RD.om.swarm?.5:1)*(elite?2:1),sc=E.sc*(elite?1.25:1);
+  const sk=SHOOTERS.find(s=>s.b===E.body)||SHOOTERS[0],mesh=E.build?E.build():makeHuman(sk,false,1,{kind:E.gear,rank:''});const tag=nameTag(name,TEAMC[1]);if(E.fly)tag.position.y=2;mesh.add(tag);
   let shield=null;
   if(type==='charger'){shield=new THREE.Mesh(new THREE.BoxGeometry(1,1.35,.1),RD_SHIELD);shield.position.set(0,1,-.6);mesh.add(shield);
     for(const s of [-1,1]){const h=new THREE.Mesh(new THREE.ConeGeometry(.08,.4,6),RD_SHIELD);h.position.set(s*.22,2.15,0);h.rotation.z=-s*.5;mesh.add(h)}}
   else if(type==='grunt'){const o=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),RD_ORB);o.position.set(0,2.35,0);mesh.add(o)}
   else if(type==='lobber'){const o=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.9,8),RD_SHIELD);o.position.set(0,1.75,.34);o.rotation.x=.45;mesh.add(o)}
   const glow=new THREE.Sprite(RD_GLOW);glow.position.set(0,E.fly?.8:1.3,E.fly?-.65:-.35);glow.scale.setScalar(2.4);glow.visible=false;mesh.add(glow);
-  const b=rdFoe(type,E.n,E.kind,sk,mesh,p,hp,E.sc,{glow,shield,ai:E.ai});
-  mesh.scale.setScalar(E.sc);botSize(b);b.r=Math.min(b.r,.44); // the path grid allows .45, a wider body wedges on corners
+  const b=rdFoe(type,name,E.kind,sk,mesh,p,hp,sc,{glow,shield,ai:E.ai,elite});
+  if(elite==='brutal')b.rd.dmg*=1.5;
+  mesh.scale.setScalar(sc);botSize(b);b.r=Math.min(b.r,.44); // the path grid allows .45, a wider body wedges on corners
   animateHuman(mesh,{reset:true},0);
   burst([p[0],p[1]+1.2,p[2]],0xff4a12,14,5,.5);
   return b;
@@ -233,7 +235,7 @@ function rdFoe(type,name,kind,sk,mesh,p,hp,sc,rd){
   const b={i:bots.length,team:1,kind,sk,tit:null,drop:null,ab:{},abT:0,meter:0,phT:0,stimT:0,shT:0,blind:0,ride:0,steal:0,bp:0,silT:0,slowT:0,susT:0,tpCD:0,name,col:TEAMC[1],mesh,ghost,glint:null,
     p,v:[0,0,0],r:.4,h:1.95,sc,ground:false,hp,hpMax:hp,alive:true,noResp:1,respawnT:0,dyingT:0,kills:0,deaths:0,target:null,react:0,fireT:0,burst:0,scanT:0,strafe:RD.rng()<.5?-1:1,strafeT:0,goal:null,path:null,pi:0,wpT:0,wpD:1e9,
     stuck:0,jumpCD:0,yaw,yawT:yaw,walk:0,revealT:0,fireMark:0,stun:0,recoilT:0,flinchT:0,hitFx:0,hitFz:1,deathVar:0,deathFx:0,deathFz:1,slideT:0,cash:0,vest:false,
-    rd:{type,block:0,cd:1+RD.rng()*1.2,rest:0,tell:0,burst:0,shotT:0,lunge:0,rec:0,stag:0,hit:false,dir:[0,0],dmg:1+.12*RD.room,flare:0,rime:0,strip:0,shcd:0,tick:0,...rd}};
+    rd:{type,block:0,cd:1+RD.rng()*1.2,rest:0,tell:0,burst:0,shotT:0,lunge:0,rec:0,stag:0,hit:false,dir:[0,0],dmg:1+.12*RD.room,strip:0,shcd:0,fimm:0,dizzyCd:0,zcd:0,tick:.5,...rd}};
   mesh.position.set(p[0],p[1],p[2]);mesh.rotation.y=yaw;scene.add(mesh);bots.push(b);
   return b;
 }
@@ -247,6 +249,8 @@ function rdBot(b,dt){
   b.stun-=dt;b.slowT-=dt;if(b.slowT<=0)b.slowS=0;b.susT=Math.max(0,(b.susT||0)-dt);b.jumpCD-=dt;E.stag-=dt;
   b.recoilT=Math.max(0,b.recoilT-dt*5.5);b.flinchT=Math.max(0,b.flinchT-dt*4.5);
   rdStatus(b,dt);if(!b.alive)return;
+  if(E.turn>0&&b.stun<=0){rdTurnedAI(b,dt);return}
+  rdRetaliate(b,dt);
   if(E.ai){E.ai(b,dt);return}
   const live=state==='play'&&P.inMatch&&!P.dead,dx=P.p[0]-b.p[0],dz=P.p[2]-b.p[2],dy=P.p[1]-b.p[1],d=hyp(dx,dz)||.01,face=Math.atan2(-dx,-dz);
   const see=live&&los(botEye(b),[P.p[0],P.p[1]+1.2,P.p[2]]),busy=b.stun>0||b.susT>0;
@@ -256,22 +260,23 @@ function rdBot(b,dt){
   const walk=()=>{NAV=NAVS[0];E.block-=dt;if(see&&!(E.block>0)&&navClear(b.p,P.p)){b.path=null;return [dx/d,dz/d]}
     if(!b.goal||hyp(b.goal[0]-P.p[0],b.goal[2]-P.p[2])>4){b.goal=P.p.slice();b.path=null}
     return followPath(b,dt)};
+  const adt=dt*rdAtk(b); // Sluggish venom slows attacks
   if(live&&!busy){
     if(E.type==='grunt'){
       rdTurn(b,face,7,dt);
-      if(E.tell>0){E.tell-=dt;if(E.tell<=0){E.burst=3;E.shotT=0}}
-      else if(E.burst>0){E.shotT-=dt;if(E.shotT<=0){rdBolt(b);E.burst--;E.shotT=.16;if(!E.burst){E.cd=1.6+RD.rng()*.9;E.rest=1.5}}}
-      else{E.cd-=dt;E.rest-=dt;
+      if(E.tell>0){E.tell-=adt;if(E.tell<=0){E.burst=3;E.shotT=0}}
+      else if(E.burst>0){E.shotT-=adt;if(E.shotT<=0){rdBolt(b);E.burst--;E.shotT=.16;if(!E.burst){E.cd=1.6+RD.rng()*.9;E.rest=1.5}}}
+      else{E.cd-=adt;E.rest-=adt;
         if(E.cd<=0&&see&&d<34){E.tell=.6;rdChime()}
         // Holds still after a burst, so a bolt parried straight back can land.
         b.strafeT-=dt;if(b.strafeT<=0){b.strafe=-b.strafe;b.strafeT=.8+RD.rng()*1.2}
         if(E.rest>0){}else if(!see||d>18)[wx,wz]=walk();else{const f=d<9?-1:0;wx=dx/d*f-dz/d*b.strafe*.8;wz=dz/d*f+dx/d*b.strafe*.8}}
     }else{
       if(E.lunge>0){E.lunge-=dt;if(E.lunge<=0)rdLungeEnd(E)}
-      else if(E.rec>0)E.rec-=dt;
-      else if(E.tell>0){rdTurn(b,face,4,dt);E.tell-=dt;
+      else if(E.rec>0)E.rec-=adt;
+      else if(E.tell>0){rdTurn(b,face,4,dt);E.tell-=adt;
         if(E.tell<=0){E.lunge=.55;E.hit=false;E.dir=[-Math.sin(b.yaw),-Math.cos(b.yaw)];b.v[1]=2;noise(.4,500,.6,.4)}}
-      else{rdTurn(b,face,2.4,dt);E.cd-=dt;
+      else{rdTurn(b,face,2.4,dt);E.cd-=adt;
         if(E.cd<=0&&see&&d<10&&Math.abs(dy)<2){E.tell=.6;rdChime()}
         else if(d>2.2||!see||Math.abs(dy)>1.2)[wx,wz]=walk()}
     }
@@ -279,7 +284,7 @@ function rdBot(b,dt){
     for(const o of bots)if(o!==b&&o.alive){const ox=b.p[0]-o.p[0],oz=b.p[2]-o.p[2],od=hyp(ox,oz);if((wx||wz)&&od<1.8&&od>.01){wx+=ox/od;wz+=oz/od}}
   }
   const wl=hyp(wx,wz);if(wl>1){wx/=wl;wz/=wl}
-  const sp=E.stag>0?0:RD_FOE[E.type].spd*(b.slowT>0?1-(b.slowS||.45):1);
+  const sp=E.stag>0?0:RD_FOE[E.type].spd*rdEspd(E)*(b.slowT>0?1-(b.slowS||.45):1);
   if(E.lunge>0){b.v[0]=E.dir[0]*17;b.v[2]=E.dir[1]*17}
   else if(b.susT>0){b.v[0]=0;b.v[2]=0}
   else if(b.ground&&b.stun<=0){b.v[0]+=(wx*sp-b.v[0])*Math.min(1,dt*8);b.v[2]+=(wz*sp-b.v[2])*Math.min(1,dt*8)}
@@ -306,11 +311,16 @@ function rdBolt(b,y){
   launch('rbolt',b,o,q.map(v=>v/L),{dmg:10*b.rd.dmg,t:40,name:'Rift bolt'});b.recoilT=1;tone(520,240,.14,.12,'sawtooth');
 }
 // Damage to a descent enemy: the Charger's shield stops frontal gunfire, its back and a stagger are weak.
-function rdHurt(b,dmg,att,wname,tag){
-  if(att!=='p')return dmg;
-  dmg=rdGunHit(b,dmg,wname,tag);
-  if(b.rd.type==='warden')return rdBossHurt(b,dmg,wname,tag);
-  if(b.rd.type!=='charger')return dmg;
+function rdHurt(b,dmg,att,wname,tag,head){
+  if(att!=='p')return b.boss?Math.max(0,Math.min(dmg,b.hp-rdFloor(b))):dmg; // a turned enemy can't skip a phase either
+  const hit=rdHit(b,dmg,wname,tag,head);dmg=hit.dmg*rdTaken(b);
+  if(RD.om.glass&&wname!=='Paint burst')dmg*=1.6; // here so every source gets it; paint is a share of health
+  dmg=b.rd.type==='warden'?rdBossHurt(b,dmg,wname,tag,hit.kind):rdArmor(b,rdShielded(b,dmg,wname,tag),hit.kind);
+  if(hit.zap&&dmg>0)rdZap(b,hit.zap);
+  return dmg;
+}
+function rdShielded(b,dmg,wname,tag){
+  if(b.rd.type!=='charger'||wname==='Paint burst')return dmg;
   const dx=b.p[0]-P.p[0],dz=b.p[2]-P.p[2],front=(Math.sin(b.yaw)*dx+Math.cos(b.yaw)*dz)/(hyp(dx,dz)||1);
   const melee=tag==='melee'||tag==='back',gun=!melee&&WEAP.some(w=>!w.melee&&w.name===wname),stag=b.rd.stag>0;
   if(gun&&!stag&&!(b.rd.strip>0)&&front>.35){if(tag!=='auto'){tone(700,500,.05,.07,'triangle');burst([b.p[0]-Math.sin(b.yaw)*.8,b.p[1]+1.3,b.p[2]-Math.cos(b.yaw)*.8],0xdfe8ee,4,4,.2)}return 0}
@@ -321,11 +331,12 @@ function rdHurt(b,dmg,att,wname,tag){
 function rdParry(idx){
   if(!P.inMatch||P.dead||RD.parryCd>0)return;
   RD.parryT=.18;RD.parryCd=.18+.55;
-  if((MELEES[idx!==undefined?idx:S.melee|0]||MELEES[0]).parry)RD.blockT=.24;
+  if(!RD.mel&&(MELEES[idx!==undefined?idx:S.melee|0]||MELEES[0]).parry)RD.blockT=.24;
+  rdRecall();
 }
 function rdParried(){
   RD.parryCd=.15;tone(1800,2700,.12,.18,'square');tone(900,900,.2,.1,'triangle');P.shake=Math.max(P.shake,.2);
-  if(rdN('buckle')){RD.ch=Math.min(2,RD.ch+1);RD.buff=4}
+  if(rdN('buckle')){RD.ch=Math.min(rdMaxCh(),RD.ch+1);RD.buff=4}
 }
 function rdStagger(b){
   const E=b.rd;rdLungeEnd(E);E.rec=0;E.stag=2;b.stun=2;b.v=[-E.dir[0]*6,3,-E.dir[1]*6];
@@ -339,27 +350,27 @@ function rdDeflect(q,dt){
   const v=[0,1,2].map(a=>o[a]+d[a]*best-q.p[a]),L=hyp(...v)||1,sp=q.Q.sp*1.8;
   scene.remove(q.m);freeGeo(q.m);q.m=makeProjMesh('rbolt2');scene.add(q.m);
   q.type='rbolt2';q.Q=PROJ.rbolt2;q.own='p';q.t=0;q.v=v.map(x=>x/L*sp);q.w={dmg:q.w.dmg*2.5,head:1,name:'Parried bolt'};
-  RD.ch=Math.min(2,RD.ch+1);burst(q.p,0x5ff2ff,8,5,.3);rdParried();
+  RD.ch=Math.min(rdMaxCh(),RD.ch+1);burst(q.p,0x5ff2ff,8,5,.3);rdParried();
 }
 
 /* dash */
 function rdDash(){
   if(state!=='play'||!P.inMatch||P.dead||RD.ch<=0||RD.dashT>0||P.susT>0)return;
   const f=moveWish();let dx=f[0],dz=f[1],L=hyp(dx,dz);if(!L){dx=-Math.sin(P.yaw);dz=-Math.cos(P.yaw);L=1}
-  RD.dir=[dx/L,dz/L];RD.ch--;if(RD.cd<=0)RD.cd=2.6;RD.dashT=.24;RD.inv=.22;releaseGrapple();P.wr=null;P.slide=0;SFX.wall();
+  RD.dir=[dx/L,dz/L];RD.ch--;if(RD.cd<=0)RD.cd=2.6;RD.dashT=.24;RD.inv=.22;RD.lance=.9;releaseGrapple();P.wr=null;P.slide=0;SFX.wall();
   const n=rdN('anklet');
   if(n){const g=new THREE.Mesh(new THREE.OctahedronGeometry(.28),new THREE.MeshBasicMaterial({color:0xb27bff}));g.position.set(P.p[0],P.p[1]+.8,P.p[2]);scene.add(g);RD.sparks.push({g,p:[P.p[0],P.p[1],P.p[2]],t:.5,n})}
 }
 // Player timers, from updatePlayer.
 function rdTimers(dt){
-  RD.inv-=dt;RD.parryT-=dt;RD.parryCd-=dt;RD.blockT-=dt;RD.buff-=dt;
-  if(RD.ch>=2)RD.cd=0;else{if(RD.cd<=0)RD.cd=2.6;RD.cd-=dt;if(RD.cd<=0){RD.ch++;RD.cd=RD.ch<2?2.6:0}}
+  RD.inv-=dt;RD.lance-=dt;RD.parryT-=dt;RD.parryCd-=dt;RD.blockT-=dt;RD.buff-=dt;
+  const max=rdMaxCh();if(RD.ch>=max)RD.cd=0;else{if(RD.cd<=0)RD.cd=2.6;RD.cd-=dt;if(RD.cd<=0){RD.ch++;RD.cd=RD.ch<max?2.6:0}}
   const n=rdN('buckle');P.dmgMul=n&&RD.buff>0?1.35+.15*(n-1):1;
 }
 // Overrides velocity while dashing, just before the player moves. No camera roll.
 function rdMove(dt){
   if(RD.dashT>0){P.v[0]=RD.dir[0]*22;P.v[2]=RD.dir[1]*22;RD.dashT-=dt;RD.dashEnd=true}
-  else if(RD.dashEnd){RD.dashEnd=false;const s=hyp(P.v[0],P.v[2]);if(s>9.2){P.v[0]*=9.2/s;P.v[2]*=9.2/s}}
+  else if(RD.dashEnd){RD.dashEnd=false;const s=hyp(P.v[0],P.v[2]);const c=9.2*rdHaste();if(s>c){P.v[0]*=c/s;P.v[2]*=c/s}}
 }
 // Takes the ability keys: Shift dashes, grapple and grenade pass through, everything else is off.
 function rdKey(k){if(!rdOn())return false;if(k==='stim')rdDash();return k!=='grapple'&&k!=='smoke'}
@@ -367,55 +378,72 @@ function rdKey(k){if(!rdOn())return false;if(k==='stim')rdDash();return k!=='gra
 /* relics */
 function rdArea(p,r,dmg,label,col){
   spawnShockRing(p,col,r,.4);burst(p,col,14,7,.4);SFX.boomlet();
-  for(const b of foesOf('p'))if(bdist(b,p)<r&&los([p[0],p[1]+1,p[2]],tCenter({kind:'b',ref:b})))damageBot(b,dmg,'p',false,label);
+  for(const b of foesOf('p'))if(bdist(b,p)<r&&los([p[0],p[1]+1,p[2]],tCenter({kind:'b',ref:b})))damageBot(b,dmg,'p',false,label,'burst');
 }
 function rdReload(){const n=rdN('coil');if(n)rdArea([P.p[0],P.p[1]+.2,P.p[2]],6,45*n,'Recoil Coil',0x7fe8ff)}
 // Damage multiplier for the shot just taken from the magazine.
 function rdMetro(w){const n=rdN('metro');if(!n||!w.mag)return 1;const k=w.energy?P.ammo[P.wi]:w.mag-P.ammo[P.wi];return k>0&&k%4===0?1+.7*n:1}
 function rdOffer(){
   const pool=RD_RELICS.slice();RD.offer=[0,1,2].map(()=>pool.splice((RD.rng()*pool.length)|0,1)[0]);RD.phase='pick';
-  panel('<h4 class="phead">Pick a relic</h4>'+RD.offer.map((r,i)=>`<div class="prow"><kbd>${i+1}</kbd>${uiIcon(r.ic,'pic')}<span><b>${r.n}</b><small>${r.d}${rdN(r.id)?` · have ${rdN(r.id)}`:''}</small></span></div>`).join(''));
+  // One of the three is a venom or a burst when the run can use one.
+  const more=rdExtras();if(more.length)RD.offer[(RD.rng()*3)|0]=more[(RD.rng()*more.length)|0];RD.picks=RD.om.swarm?2:1;rdRelicPanel();
 }
-// Number keys while the relic panel is open. Returns true when the key was used.
+function rdRelicPanel(){
+  panel(`<h4 class="phead">${RD.picks>1?'Pick two relics':'Pick a relic'}</h4>`+RD.offer.map((r,i)=>`<div class="prow"><kbd>${i+1}</kbd>${uiIcon(r.ic,'pic')}<span><b>${r.n}${RD.om.blood&&!r.take?' ×2':''}</b><small>${r.d}${rdN(r.id)?` · have ${rdN(r.id)}`:''}</small></span></div>`).join(''));
+}
+// Number keys while a panel is open. Returns true when the key was used.
 function rdPick(n){
   if(!rdOn()||!RD.offer||P.dead||!P.inMatch)return false;
-  const r=RD.offer[n];if(r){RD.rel[r.id]=rdN(r.id)+1;RD.offer=null;RD.go=true;panel('');banner(r.n);tone(500,1000,.2,.14,'triangle')}
+  if(RD.offer[0].om){rdPickOmen(n);return true}
+  if(RD.offer[0].arm){rdPickArm(n);return true}
+  if(RD.offer[0].strain){rdPickStrain(n);return true}
+  const r=RD.offer[n];if(!r)return true;
+  if(r.take)r.take();else rdGive(r.id,1);banner(r.n);tone(500,1000,.2,.14,'triangle');
+  if(--RD.picks>0){RD.offer=RD.offer.filter(o=>o!==r);rdRelicPanel()}else{RD.offer=null;RD.go=true;panel('')}
   return true;
 }
 
 /* doors and room flow */
+const rdHealAmt=()=>RD.om.blood?80:40;
 function rdDoor([x,z,turn],kind){
-  const g=new THREE.Group(),col=kind==='relic'?0xb27bff:0x46d07a,frame=new THREE.MeshLambertMaterial({color:0x2a2422,emissive:0x1a0806});
+  const g=new THREE.Group(),col={relic:0xb27bff,heal:0x46d07a,weapon:0x4a86ff}[kind],frame=new THREE.MeshLambertMaterial({color:0x2a2422,emissive:0x1a0806});
   for(const s of [-1,1])bx(g,.45,3.6,.6,s*1.55,1.8,0,frame);bx(g,3.55,.45,.6,0,3.8,0,frame);
   bx(g,2.65,3.55,.08,0,1.8,0,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.4,depthWrite:false}));
-  const tag=nameTag(kind==='relic'?'RELIC':'HEAL 40 HP',col);tag.position.y=4.5;tag.scale.set(3.6,.9,1);g.add(tag);
+  const tag=nameTag({relic:'RELIC',heal:`HEAL ${rdHealAmt()} HP`,weapon:'WEAPON'}[kind],col);tag.position.y=4.5;tag.scale.set(3.6,.9,1);g.add(tag);
   g.position.set(x,0,z);g.rotation.y=turn;scene.add(g);RD.doors.push({g,x,z,kind});
 }
-function rdDoors(){const k=RD.rng()<.5?['relic','heal']:['heal','relic'];const d=rdRoomNow().doors;rdDoor(d[0],k[0]);rdDoor(d[1],k[1])}
+// After a fight one door is always a weapon and the other a relic or a heal. The market sells weapons itself.
+function rdDoors(){const fight=RD.seq[RD.room].k==='fight',k=fight?['weapon',RD.rng()<.5?'relic':'heal']:['relic','heal'];if(RD.rng()<.5)k.reverse();const d=rdRoomNow().doors;rdDoor(d[0],k[0]);rdDoor(d[1],k[1])}
 function rdCleared(){
   clearProjs();P.hp=Math.min(P.maxHp,P.hp+(P.maxHp-P.hp)*.15);
   if(RD.room===RD.seq.length-1){RD.phase='done';P.result='win';P.endT=1.6;banner('Rift cleared');return}
-  RD.phase='doors';rdDoors();banner('Room clear · pick a door');tone(400,900,.3,.14,'triangle');
+  if(RD.room===0)rdOfferOmens();else{RD.phase='doors';rdDoors();banner('Room clear · pick a door')}
+  tone(400,900,.3,.14,'triangle');
+  if(RD.om.elite)rdRare('Rare relic');
 }
+// Past every floor rectangle, so on or beyond a wall. Pits are inside the rectangles.
+const rdOutside=p=>!rdRoomNow().floor.some(([a,b,c,d])=>p[0]>=a&&p[0]<=b&&p[2]>=c&&p[2]<=d);
 // Room flow, from updateModes.
 function rdTick(dt){
   if(!RD.on||P.dead||P.endT>0)return;RD.t+=dt;
   // Over the edge is the moat: it costs health and puts you back where you last stood.
+  // Low gravity can carry a double jump over a wall: anything outside the outline goes back, like a fall into the moat.
   if(P.ground&&P.p[1]>-.5&&rdIn(P.p[0],P.p[2],.6))RD.safe=P.p.slice();
-  else if(P.p[1]<-2){releaseGrapple();P.p=RD.safe.slice();P.p[1]+=.06;P.v=[0,0,0];damagePlayer(15,null)}
-  for(const b of bots)if(b.rd&&b.alive&&b.p[1]<-2){b.p=rdSpot(RD_FOE[b.rd.type]&&RD_FOE[b.rd.type].fly);b.v=[0,0,0]}
+  else if(P.p[1]<-2||rdOutside(P.p)){releaseGrapple();P.p=RD.safe.slice();P.p[1]+=.06;P.v=[0,0,0];damagePlayer(15,null)}
+  for(const b of bots)if(b.rd&&b.alive&&(b.p[1]<-2||!b.boss&&rdOutside(b.p))){b.p=rdSpot(RD_FOE[b.rd.type]&&RD_FOE[b.rd.type].fly);b.v=[0,0,0]}
   for(let i=RD.sparks.length-1;i>=0;i--){const s=RD.sparks[i];s.t-=dt;s.g.rotation.y+=dt*9;if(s.t<=0){scene.remove(s.g);freeGeo(s.g);RD.sparks.splice(i,1);rdArea(s.p,3.5,65*s.n,'Phase Anklet',0xb27bff)}}
   if(RD.go){rdRoom(RD.room+1);return}
-  rdHazards(dt);const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
+  rdHazards(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
   if(RD.phase==='fight'){
-    if(bots.some(b=>b.rd&&(b.alive||b.dyingT>0)))return;
+    rdFeed();
+    if(RD.queue.length||bots.some(b=>b.rd&&(b.alive||b.dyingT>0)))return;
     RD.wait-=dt;if(RD.wait>0)return;
-    const w=s.k==='boss'?(RD.wave?null:[]):RD_WAVES[s.w][RD.wave];
+    const w=s.k==='boss'?(RD.wave<(RD.om.crown?3:1)?[]:null):RD_WAVES[s.w][RD.wave];
     if(!w){rdCleared();return}
-    rdFreeFoes();if(s.k==='boss')rdWarden();else for(const t of w)rdEnemy(t);RD.wave++;RD.wait=1.5;
+    rdFreeFoes();if(s.k==='boss'){const b=rdWarden();if(RD.om.crown)rdCrown(b)}else rdWave(w);RD.wave++;RD.wait=1.5;
   }else if(RD.phase==='doors'){
     const door=RD.doors.find(o=>hyp(P.p[0]-o.x,P.p[2]-o.z)<1.5&&P.p[1]<2);if(!door)return;
-    if(door.kind==='relic')rdOffer();else{P.hp=Math.min(P.maxHp,P.hp+40);tone(600,900,.15,.12,'sine');rdRoom(RD.room+1)}
+    if(door.kind==='relic')rdOffer();else if(door.kind==='weapon')rdOfferArms();else{P.hp=Math.min(P.maxHp,P.hp+rdHealAmt());tone(600,900,.15,.12,'sine');rdRoom(RD.room+1)}
   }
 }
 // Every frame: gold arrows toward off-screen attackers, and a low-health tint since health never regenerates.

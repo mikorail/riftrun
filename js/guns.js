@@ -1386,7 +1386,8 @@ function buildBlade(i,sk){
     trCol=0x8ee2ff;trZ=-.22;trLen=.42;trW=.36;
   }else if(i===6){
     // Katana: wrapped tsuka hilt, circular brass tsuba, slender curved steel blade
-    const gold=0xd4a843,crm=0x8f2424,stl=0xe2e8ee;
+    // Rift Descent keeps gold for parry tells, so its guard is plain steel there
+    const gold=rdOn()&&state!=='menu'?0x66737f:0xd4a843,crm=0x8f2424,stl=0xe2e8ee;
     B.chamf(hw,.028,.036,.28,0,0,.02,dk,0,0,0,.007);
     for(let k=0;k<6;k++)B.box(hw,.032,.038,.014,0,0,.12-k*.04,k%2?crm:dk2);
     B.chamf(hw,.032,.038,.024,0,0,.16,gold,0,0,0,.005); // kashira pommel

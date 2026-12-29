@@ -29,10 +29,10 @@ function rdDroneAI(b,dt){
     if(!see){E.repath=(E.repath||0)-dt;if(E.repath<=0){NAV=NAVS[0];E.repath=.7;E.path=findPath([b.p[0],0,b.p[2]],P.p)}
       const w=E.path&&E.path.find(q=>hyp(q[0]-b.p[0],q[2]-b.p[2])>1.5);if(w){const l=hyp(w[0]-b.p[0],w[2]-b.p[2]);wx=(w[0]-b.p[0])/l;wz=(w[2]-b.p[2])/l}}
     wy=clamp(P.p[1]+3.2+Math.sin(perf()*2+b.i)-b.p[1],-1,1);
-    if(E.tell>0){E.tell-=dt;wx*=.25;wz*=.25;if(E.tell<=0){rdBolt(b,b.p[1]+.8);E.cd=2.6+RD.rng()*1.4}}
-    else{E.cd-=dt;if(E.cd<=0&&d<34&&see){E.tell=.6;rdChime()}}
+    if(E.tell>0){E.tell-=dt*rdAtk(b);wx*=.25;wz*=.25;if(E.tell<=0){rdBolt(b,b.p[1]+.8);E.cd=2.6+RD.rng()*1.4}}
+    else{E.cd-=dt*rdAtk(b);if(E.cd<=0&&d<34&&see){E.tell=.6;rdChime()}}
   }
-  const sp=RD_FOE.drone.spd*(b.slowT>0?1-(b.slowS||.45):1),k=Math.min(1,dt*4);
+  const sp=RD_FOE.drone.spd*rdEspd(E)*(b.slowT>0?1-(b.slowS||.45):1),k=Math.min(1,dt*4);
   b.v[0]+=(wx*sp-b.v[0])*k;b.v[1]+=(wy*3-b.v[1])*k;b.v[2]+=(wz*sp-b.v[2])*k;
   moveEntity(b,dt);
   E.glow.visible=E.tell>0;b.yawT=b.yaw;
@@ -45,11 +45,11 @@ function rdLobberAI(b,dt){
   if(busy)E.warn=0;
   else if(live){
     rdTurn(b,Math.atan2(-dx,-dz),5,dt);
-    if(E.warn>0){E.warn-=dt;if(E.warn<=0){rdMortar(b);E.cd=2.8+RD.rng()}}
-    else{E.cd-=dt;if(E.cd<=0&&d<40){E.warn=.6;tone(180,90,.3,.14,'sawtooth')}
+    if(E.warn>0){E.warn-=dt*rdAtk(b);if(E.warn<=0){rdMortar(b);E.cd=2.8+RD.rng()}}
+    else{E.cd-=dt*rdAtk(b);if(E.cd<=0&&d<40){E.warn=.6;tone(180,90,.3,.14,'sawtooth')}
       const f=d>24?1:d<13?-1:0;if(f){wx=dx/d*f;wz=dz/d*f}}
   }
-  const sp=RD_FOE.lobber.spd*(b.slowT>0?1-(b.slowS||.45):1);
+  const sp=RD_FOE.lobber.spd*rdEspd(E)*(b.slowT>0?1-(b.slowS||.45):1);
   if(b.susT>0){b.v[0]=0;b.v[2]=0}else if(b.ground&&b.stun<=0){b.v[0]+=(wx*sp-b.v[0])*Math.min(1,dt*8);b.v[2]+=(wz*sp-b.v[2])*Math.min(1,dt*8)}
   b.v[1]-=GRAV*dt;const r=moveEntity(b,dt);
   if((r.hx||r.hz)&&b.ground&&b.jumpCD<=0){b.v[1]=9;b.jumpCD=.5}
@@ -82,12 +82,18 @@ function rdHazards(dt){
 function rdStall(){
   const g=new THREE.Group(),wood=new THREE.MeshLambertMaterial({color:0x4a3428}),cloth=new THREE.MeshLambertMaterial({color:0x2a5a66});
   bx(g,5,1,1.4,0,.5,0,wood);for(const s of [-1,1])bx(g,.2,3,.2,s*2.4,1.5,0,wood);bx(g,5.6,.3,2.4,0,3.1,0,cloth);
-  const tag=nameTag('MARKET CLOSED',0x9fe0ff);tag.position.y=3.9;tag.scale.set(3.6,.9,1);g.add(tag);
-  const [x,z]=rdRoomNow().stall;g.position.set(x,0,z);scene.add(g);RD.fx.push({k:'stall',g});
+  const tag=nameTag('ARMOURY',0x9fe0ff);tag.position.y=4.3;tag.scale.set(3.6,.9,1);g.add(tag);
+  const [x,z]=rdRoomNow().stall;g.position.set(x,0,z);scene.add(g);
+  // Three weapons on the counter. No currency yet (T43), so one is free.
+  RD.stock=rdStock();RD.stock.forEach((o,i)=>{const m=rdArmModel(o.id,null,true),box=new THREE.Box3();m.userData.arm=1;
+    // stood on end and scaled to one size, so a kunai reads as well as a lance
+    m.rotation.x=Math.PI/2;m.updateMatrixWorld(true);box.setFromObject(m);const k=1.6/(box.max.y-box.min.y),c=box.getCenter(new V3());
+    m.scale.setScalar(k);m.position.set((i-1)*1.6-c.x*k,1.95-c.y*k,-c.z*k);g.add(m)});
+  RD.fx.push({k:'stall',g});
 }
 
-/* gun elements and traits: rolled onto this run's WEAP only, never onto CAT or the saved loadout */
-const RD_ELEM={flare:'Flare',rime:'Rime'},RD_TRAIT={quick:'Quick Snap',twin:'Twin-Tap',exec:'Executioner',vol:'Volatile'};
+/* gun elements (statuses are in descent-status.js) and traits: rolled onto this run's WEAP only, never onto CAT or the saved loadout */
+const RD_TRAIT={quick:'Quick Snap',twin:'Twin-Tap',exec:'Executioner',vol:'Volatile'};
 function rdMod(w,elem,trait){
   if(!w.plain)w.plain={name:w.name,rel:w.rel,cool:w.cool};
   w.elem=elem;w.trait=trait;w.name=`${RD_ELEM[elem]} ${w.plain.name} · ${RD_TRAIT[trait]}`;
@@ -98,26 +104,9 @@ function rdRollGuns(){
   const e=RD.rng()<.5?['flare','rime']:['rime','flare'],t=Object.keys(RD_TRAIT);
   WEAP.forEach((w,i)=>rdMod(w,e[i%2],t.splice((RD.rng()*t.length)|0,1)[0]));
 }
-// From rdHurt, for damage the player deals. Area effects wait for rdStatus so damageBot never re-enters itself.
-function rdGunHit(b,dmg,wname,tag){
-  const E=b.rd,w=tag==='auto'?null:WEAP.find(w=>w.elem&&w.name===wname);
-  if(tag!=='auto')E.vol=!!w&&w.trait==='vol';
-  if(!w)return dmg;
-  E[w.elem]=3;if(w.elem==='rime'){b.slowT=Math.max(b.slowT,3);b.slowS=.4}
-  if(E.flare>0&&E.rime>0&&E.shcd<=0)E.shatter=1;
-  return w.trait==='exec'&&b.hp<b.hpMax*.3?dmg*1.5:dmg;
-}
-function rdStatus(b,dt){
-  const E=b.rd;E.shcd-=dt;E.strip-=dt;E.flare-=dt;E.rime-=dt;E.tick-=dt;
-  if(E.shatter){E.shatter=0;E.flare=E.rime=0;E.shcd=2;E.strip=4;b.slowT=0;const c=[b.p[0],b.p[1]+1,b.p[2]];
-    tone(1900,300,.25,.2,'triangle');burst(c,0xffffff,18,9,.5);banner('Shatter');rdArea(c,3.5,55,'Shatter',0xd89aff);return}
-  if(E.tick>0||!(E.flare>0||E.rime>0))return;E.tick=.5;
-  const c=[b.p[0],b.p[1]+1.3*(b.sc||1),b.p[2]];
-  if(E.rime>0)burst(c,0x8ef4ff,4,2,.35);
-  if(E.flare>0){burst(c,0xff5a1a,5,3,.35);damageBot(b,5,'p',false,'Flare','auto')}
-}
 // Volatile: the kill bursts once.
 function rdDead(b,dt){
+  if(!b.rd.counted){b.rd.counted=true;rdOmenDead(b);rdDeathBurst(b)}
   if(b.rd.vol){b.rd.vol=false;rdArea([b.p[0],b.p[1]+1,b.p[2]],4,45,'Volatile',0xff8a5a)}
   if(b.rd.die)b.rd.die(b,dt);
 }

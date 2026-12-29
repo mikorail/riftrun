@@ -32,3 +32,8 @@ After room 1, and at the market, offer 1 of 3 omens, or skip. Omens stack. Each 
 - [ ] Each omen works alone, and Swarm + Elite blood + Restless sky work together
 - [ ] A run with Triple crown can be finished
 - [ ] Frame rate measured with 14 enemies
+
+## Added after T52
+
+- Elites made by Elite blood must count as elites for the Paint cannon (30% of max HP, not a kill)
+- Recolour the Katana's brass guard in Descent so nothing but parry tells is gold
