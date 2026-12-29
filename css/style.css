@@ -218,6 +218,7 @@ details #keys,details #padkeys{margin-top:8px}
 .padhead{margin-top:16px!important}
 #padstat{margin:8px 0}
 #padstat.on{color:var(--teal)}
+.padfocus{outline:2px solid #ffd24a!important;outline-offset:2px;box-shadow:0 0 0 4px rgba(255,106,26,.28)!important}
 .dn{position:absolute;left:0;top:0;font-weight:700;font-size:18px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap}.dn.hd{color:#ffd24a;font-size:23px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#stim{background:radial-gradient(ellipse at center,transparent 65%,rgba(25,194,176,.22) 100%);-webkit-mask-image:none;mask-image:none}}
 #career{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:0;font-size:14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rad);padding:10px 12px}#career div{display:flex;justify-content:space-between;gap:8px}#career dt{color:var(--ink2)}#career dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}

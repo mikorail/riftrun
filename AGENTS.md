@@ -73,7 +73,8 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `upgrades.js` | Titan cores, looter perks, T vs CT shop, number-key panel |
 | `draft.js` | Power draft, `allowed(own,power)` |
 | `keys.js` | Key bindings |
-| `input.js` | Keyboard, mouse, pointer lock, match `state` |
+| `input.js` | Keyboard, mouse, pointer lock, match `state`, `pressAction` and `pressMouse` |
+| `gamepad.js` | Controller: match, panels and menus |
 | `hud.js` | HUD pieces, match start/end/pause/leave, radar |
 | `map.js` | Full-screen map |
 | `update.js` | Player movement, camera, HUD refresh, main `loop` |
@@ -159,6 +160,8 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 - The menu has one `#play` button, one preview canvas `#pv` and one `#matchopts` block. `menu.js` moves them between screens (`placePlay`, `move`), so don't add copies.
 - `panelPick(n)` gets number keys before weapon switching does, for perks and the shop.
 - New powers need an entry in `POWERS` (`draft.js`) and an `allowed()` check, or the draft can't limit them.
+- The gamepad calls `pressAction` and `pressMouse`, so put what a press does there, not in the event listeners. A new action also needs a button in `gamepad.js` and a row in `PAD_KEYS`.
+- Each `.prow` in `#panelhud` must answer to its number key in order, because the gamepad picks rows that way.
 - `frozen()` is true during the buy phase. New player actions should check it.
 - Online play is planned in `ONLINE.md`. Until then, prefer `foesOf(own)`/`hitsPlayer(own)` over new direct checks on `P`.
 - Map layouts use the seeded `srand()`. Using `Math.random()` there would change the map every load.

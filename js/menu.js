@@ -196,7 +196,7 @@ function renderPlay(){
 function renderDescent(){
   const card=(i,when)=>`<div class="room" style="${mapBg(rdMap(i))}"><small>${when}</small><b>${esc(RDMAPS[i][0])}</b></div>`;
   $('rdrooms').innerHTML=card(0,'Room 1 · fight')+card(1,'Room 2 or 3')+card(2,'Room 2 or 3')+card(3,'Room 4 · boss');
-  $('rdnote').innerHTML=`Room 2 is a fight. Room 3 is the market, where one weapon is free. After room 1 and at the market you can take an omen. ${kb('ShiftLeft')} dashes. Melee parries gold attacks. Bots, difficulty and power draft do not apply here.`;
+  $('rdnote').innerHTML=`Room 2 is a fight. Room 3 is the market, where one weapon is free. After room 1 and at the market you can take an omen. ${kb('ShiftLeft')} (L3 on a controller) dashes. Melee parries gold attacks. Bots, difficulty and power draft do not apply here.`;
   const found=RD_RELICS.filter(r=>S.relics.includes(r.id));
   $('rdrelics').innerHTML=found.map(r=>`<div class="relic">${uiIcon(r.ic,'dic')}<div><b>${r.n}</b><small>${r.d}</small></div></div>`).join('')||'<p class="muted">None yet. Clear a room and take the relic door.</p>';
 }

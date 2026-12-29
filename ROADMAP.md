@@ -6,6 +6,7 @@ Detailed briefs for other agents are in [tasks/README.md](tasks/README.md). That
 
 Written but not yet played:
 
+- Gamepad (T50): a real controller, stick feel, aim assist, sound after a pad-only start, a full match on the pad
 - Secret trap stage (T54): finding the ledges, trap fairness and tells, dark shaft walls, jumping the beam, eject HP
 - Descent elements (T55): status readability, armor bar, venom strains, burst chaos, ricochet feel, fight length
 - Descent omens (T53): are the rewards worth it, lightning warning, triple boss length, low gravity over walls
@@ -66,6 +67,7 @@ Written but not yet played:
 
 ## Done
 
+- Gamepad support, including menu navigation (checked with a fake pad, no real controller tried)
 - Rift Descent secret trap stage (checked by script, not played)
 - Rift Descent elements: burn, freeze, poison strains, bleed, shock, armor, bursts and ricochet (checked by script, not played)
 - Rift Descent omens: swarm, glass, elite blood, triple crown, restless sky, blood moon, low gravity (checked by script, not played)

@@ -394,6 +394,7 @@ function updateHUD(dt){
 function loop(){
   requestAnimationFrame(loop);
   const now=perf();let dt=Math.min(.05,now-lastT);lastT=now;
+  pollPad(dt); // before the early return below: the pad drives the menus too
   renderPreview(dt);
   if(state==='pause'||state==='starting'){render();return}
   let playing=state==='play';
