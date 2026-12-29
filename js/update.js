@@ -351,7 +351,8 @@ function updateHUD(dt){
     else{f=Math.max(0,cd[a.k])/CD[a.k]}
     if(a.k==='grapple')on=!!P.grap;if(a.k==='time')on=P.tbT>0;if(a.k==='stim')on=P.stimT>0;if(a.k==='phase')on=P.phT>0;if(a.k==='portal')on=PORTALS.length>0;
     a.i.style.height=(clamp(f,0,1)*100)+'%';a.el.classList.toggle('on',on)}
-  $('abil').classList.toggle('sil',P.silT>0);
+  $('abil').classList.toggle('sil',P.silT>0&&!rdOn());
+  if(rdOn())for(const a of abEls)a.el.classList.toggle('sil',P.silT>0&&(a.k==='grapple'||a.k==='frag')); // dash and tonic still work
   // prompt
   let pr='';
   if(!P.dead&&!P.titan){if(TITAN.state==='ready'&&hyp(TITAN.p[0]-P.p[0],TITAN.p[2]-P.p[2])<6)pr=`Press ${kb('KeyV')} to board your Titan`;else if(ready)pr=`Titan ready — aim and press ${kb('KeyV')} to call it in`}

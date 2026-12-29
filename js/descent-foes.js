@@ -76,6 +76,7 @@ function rdHazards(dt){
     if(o.k==='mortar'){o.t+=dt;const k=Math.min(1,o.t/1.2);o.g.position.set(o.from[0]+(o.to[0]-o.from[0])*k,o.from[1]+(o.to[1]-o.from[1])*k+Math.sin(k*Math.PI)*7,o.from[2]+(o.to[2]-o.from[2])*k);
       if(k>=1){const p=o.to;rdDrop(o);(o.land||rdPuddle)(p);burst([p[0],p[1]+.4,p[2]],0xff5a1a,16,7,.5);SFX.boomlet();if(hyp(P.p[0]-p[0],P.p[2]-p[2])<2.5&&Math.abs(P.p[1]-p[1])<2)damagePlayer(18*o.own.rd.dmg,o.own)}}
     else{o.t-=dt;if(o.t<=0){rdDrop(o);if(o.end)o.end();continue}
+      if(o.run)o.run(dt);
       if(o.k==='puddle'){o.tick-=dt;if(o.tick<=0){o.tick=.5;if(hyp(P.p[0]-o.p[0],P.p[2]-o.p[2])<(o.r||2.3)&&Math.abs(P.p[1]-o.p[1])<(o.h||.5))damagePlayer(o.dmg||5,null)}}}
   }
 }

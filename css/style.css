@@ -285,7 +285,7 @@ details #keys,details #padkeys{margin-top:8px}
 #summary{display:flex;flex-direction:column;gap:2px}#summary b{font-size:19px}
 .rdgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px;min-height:0;flex:1}
 .rdside{display:flex;flex-direction:column;gap:12px;min-height:0}
-#rdrooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#rdrooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .room{height:120px;border-radius:var(--rad);border:1px solid var(--border);display:flex;flex-direction:column;justify-content:flex-end;padding:8px 10px;line-height:1.25;background:linear-gradient(180deg,rgba(8,14,18,0),rgba(8,14,18,.94)),var(--mimg,linear-gradient(180deg,var(--a),var(--b) 62%,var(--c) 62%)) center/cover}
 .room small{color:var(--ink2);font-size:12px}
 #rdrelics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#rdrelics p{grid-column:1/-1}
@@ -389,7 +389,7 @@ select:focus-visible{outline:2px solid #ffd24a;outline-offset:2px}
 #keys button{flex:none;min-width:64px;min-height:36px;padding:2px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);font-size:13px;font-weight:600}#keyreset{margin-top:10px}#keynote{margin:8px 0}
 
 #flash{position:fixed;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}
-#abil.sil{opacity:.35}
+#abil.sil,#abil .sil{opacity:.35}
 #panelhud{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:none;padding:14px 16px;width:min(370px,42vw);font-size:15px;border-top:3px solid var(--acc);box-shadow:0 12px 32px rgba(0,0,0,.5)}
 #panelhud .phead{margin:0 0 10px;font-size:14px}
 #panelhud .prow{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}

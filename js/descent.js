@@ -194,7 +194,7 @@ function rdClear(){
   RD.strain={};RD.burst={};rdShrineStart();rdOmenReset();RD.on=false;RD.mel=RD.melEl=null;RD.offer=null;RD.go=false;P.maxHp=100;$('hud').classList.remove('rd');
 }
 function rdFreeFoes(){RD.boss=null;RD.queue.length=0;for(let i=bots.length-1;i>=0;i--){const b=bots[i];if(!b.rd)continue;scene.remove(b.mesh);freeGeo(b.mesh);bots.splice(i,1)}}
-function rdFreeRoom(){RD.splinters.length=0;rdFreeArena();rdArmsClear();rdStatusClear();rdSecretFree();rdTrapFree();rdOrbFree();rdExploreFree();rdShrineFree();rdNestFree();rdEchoFree();rdFeatherFree();rdEventFree();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
+function rdFreeRoom(){RD.splinters.length=0;rdFreeArena();rdArmsClear();rdStatusClear();rdSecretFree();rdTrapFree();rdOrbFree();rdExploreFree();rdShrineFree();rdNestFree();rdEchoFree();rdFeatherFree();rdEventFree();rdNeonFree();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
 // Swaps in a map and puts the player at its start. Rooms and the secret stage both come through here.
 function rdLoad(m){
   rdFreeFoes();rdFreeRoom();clearProjs();clearEffects();releaseGrapple();
@@ -348,6 +348,7 @@ function rdHurt(b,dmg,att,wname,tag,head){
   if(tag!=='auto')rdLeech();
   dmg=b.boss?rdBossHurt(b,dmg,wname,tag,hit.kind):rdArmor(b,rdShielded(b,dmg,wname,tag),hit.kind);
   if(b.rd.cut&&!b.boss)dmg=b.rd.cut(b,dmg); // the Rival's guard and plating
+  if(RD.t<b.rd.nullT&&wname!=='Paint burst')dmg*=RD_NULLCUT; // under a Null Jammer's shield
   if(hit.zap&&dmg>0)rdZap(b,hit.zap);
   return dmg;
 }
@@ -384,7 +385,7 @@ function rdDeflect(q,dt){
   for(const b of bots){if(!b.alive)continue;for(const box of [bodyBox(b),headBox(b)]){const t=rayBox(o,d,box,best);if(t>=0)best=t}}
   const v=[0,1,2].map(a=>o[a]+d[a]*best-q.p[a]),L=hyp(...v)||1,sp=q.Q.sp*1.8;
   scene.remove(q.m);freeGeo(q.m);q.m=makeProjMesh('rbolt2');scene.add(q.m);
-  q.type='rbolt2';q.Q=PROJ.rbolt2;q.own='p';q.t=0;q.v=v.map(x=>x/L*sp);q.w={dmg:q.w.dmg*2.5,head:1,name:'Parried bolt'};
+  q.type='rbolt2';q.Q=PROJ.rbolt2;q.ric=0;q.own='p';q.t=0;q.v=v.map(x=>x/L*sp);q.w={dmg:q.w.dmg*2.5,head:1,name:'Parried bolt'};
   RD.ch=Math.min(rdMaxCh(),RD.ch+1);burst(q.p,0x5ff2ff,8,5,.3);rdParried();
 }
 
@@ -495,7 +496,7 @@ function rdTick(dt){
   for(let i=bots.length-1;i>=0;i--){const b=bots[i];if(b.rd&&b.rd.prop&&!b.alive&&b.dyingT<=0){scene.remove(b.mesh);freeGeo(b.mesh);bots.splice(i,1)}}
   if(RD.go){rdOnward();return}
   if(RD.trap){rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdTrapTick(dt);return}
-  rdHazards(dt);rdRelicTick();rdSecretTick(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdOrbTick(dt);rdExploreTick(dt);rdShrineTick();rdFeatherTick(dt);rdNestTick(dt);rdEchoTick(dt);rdEventTick(dt);const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
+  rdHazards(dt);rdRelicTick();rdSecretTick(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdOrbTick(dt);rdExploreTick(dt);rdShrineTick();rdFeatherTick(dt);rdNestTick(dt);rdEchoTick(dt);rdEventTick(dt);rdShellTick();const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
   if(RD.phase==='fight'){
     rdFeed();
     if(RD.queue.length||bots.some(b=>b.rd&&(b.alive||b.dyingT>0)))return;

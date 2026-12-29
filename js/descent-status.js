@@ -135,7 +135,7 @@ function rdStatus(b,dt){
 }
 
 /* Dizzy: a turned enemy goes for its own side, which hits back. Returns nothing the normal AI needs. */
-const rdRanged=b=>b.rd.type==='grunt'||b.rd.type==='drone'||b.rd.type==='lobber'||b.rd.type==='mortar';
+const rdRanged=b=>b.rd.type==='grunt'||b.rd.type==='drone'||b.rd.type==='lobber'||b.rd.type==='mortar'||b.rd.type==='striker'||b.rd.type==='jammer'||b.rd.type==='walker';
 const rdProxy=b=>({name:b.name,hostile:true,p:b.p,team:-9}); // passes the team check in damageBot, and takes no kill credit
 function rdStrike(b,o,dmg,col){
   const from=rdMid(b,1.3),to=rdMid(o,1.2);tracer(from,to,col);burst(to,col,8,5,.3);b.recoilT=1;tone(420,160,.1,.1,'sawtooth');

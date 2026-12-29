@@ -1,12 +1,14 @@
 /* ---------- Rift Descent speedrun: a seed code fixes what a run rolls, a real-time clock with biome splits, the best run's ghost, hold to restart ---------- */
 // Times, ghosts, the seed code and the switch live in their own key, so the riftrun save is never touched.
 const RD_SPKEY='riftrun-speed',RD_GHOSTHZ=4,RD_GHOSTMAX=2*3600*RD_GHOSTHZ,RD_GHOSTS=3,RD_SEEDS=30,RD_HOLD=.7;
+// What a code rolls changed with the Neon biome. A best from before is kept in storage but not compared, and the next finished run replaces it.
+const RD_COURSE=2,rdBest=code=>{const r=RDSR.seeds[code];return r&&r.v===RD_COURSE?r:null};
 const rdSeedCode=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)||'RIFT';
 function rdSpeedLoad(){
   let d=null;try{d=JSON.parse(localStorage.getItem(RD_SPKEY))}catch(e){}
   d=d&&typeof d==='object'?d:{};
   const seeds={};for(const [k,r] of Object.entries(d.seeds&&typeof d.seeds==='object'?d.seeds:{}))
-    if(r&&r.t>0&&Array.isArray(r.splits))seeds[k]={t:+r.t,splits:r.splits.map(Number),at:+r.at||0,...(Array.isArray(r.g)?{g:r.g}:{})};
+    if(r&&r.t>0&&Array.isArray(r.splits))seeds[k]={t:+r.t,splits:r.splits.map(Number),at:+r.at||0,...(r.v?{v:r.v|0}:{}),...(Array.isArray(r.g)?{g:r.g}:{})};
   return {on:d.on?1:0,code:rdSeedCode(d.code),seeds};
 }
 const RDSR=rdSpeedLoad();
@@ -32,7 +34,7 @@ for(const g of RD_GHOSTGEO)g.userData.shared=true;
 /* one run. From rdStart and rdClear */
 function rdSpeedStart(){
   rdSpeedEnd();if(!RDSR.on)return;
-  const best=RDSR.seeds[RDSR.code]||null,g=new THREE.Group();
+  const best=rdBest(RDSR.code),g=new THREE.Group();
   for(const geo of RD_GHOSTGEO)g.add(new THREE.Mesh(geo,RD_GHOSTMAT));
   g.visible=false;scene.add(g);
   RD.sr={code:RDSR.code,n:{},t:0,last:null,hold:0,splits:[],best,ghost:g,path:[],done:false,note:'',isNew:false};
@@ -77,7 +79,7 @@ function rdSpeedFinish(){
   const R=RD.sr;if(R.done)return;R.done=true;
   if(rdComparable(R)&&R.best.t<=R.t)return;
   R.isNew=true;
-  RDSR.seeds[R.code]={t:R.t,splits:R.splits.slice(),at:Date.now(),g:R.path};
+  RDSR.seeds[R.code]={v:RD_COURSE,t:R.t,splits:R.splits.slice(),at:Date.now(),g:R.path};
   Object.keys(RDSR.seeds).sort((a,b)=>RDSR.seeds[b].at-RDSR.seeds[a].at).forEach((k,i)=>{if(i>=RD_SEEDS)delete RDSR.seeds[k];else if(i>=RD_GHOSTS)delete RDSR.seeds[k].g});
   rdSpeedSave();
 }
@@ -93,7 +95,7 @@ function rdSpeedHud(){
 }
 
 /* menu: the Speedrun box above Souls on the Play screen */
-const rdBestLine=()=>{const b=RDSR.seeds[RDSR.code];return b?`Best <b>${rdFmt(b.t)}</b> · splits ${b.splits.map(rdFmt).join(' / ')}`:'No finished run on this code yet.'};
+const rdBestLine=()=>{const b=rdBest(RDSR.code);return b?`Best <b>${rdFmt(b.t)}</b> · splits ${b.splits.map(rdFmt).join(' / ')}`:'No finished run on this code yet.'};
 const rdSpeedEl=document.createElement('div');rdSpeedEl.id='rdspeed';rdSpeedEl.className='rdbox';$('rdsouls').before(rdSpeedEl);
 function rdSpeedMenu(){
   rdSpeedEl.innerHTML=`<b>Speedrun</b><button class="opt unlock" data-a="on" aria-pressed="${!!RDSR.on}"><span>Timed run</span><em>${RDSR.on?'On':'Off'}</em></button>`+

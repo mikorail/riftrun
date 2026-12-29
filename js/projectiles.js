@@ -116,7 +116,7 @@ function updateFires(dt){for(let i=FIRES.length-1;i>=0;i--){const f=FIRES[i];f.t
   if(hitsPlayer(f.own)&&on(P.p,P.titan?3.2:2.2))damagePlayer(15*botScale(),f.own,60)}}
 
 function updateProjs(dt0){
-  for(let i=projs.length-1;i>=0;i--){const q=projs[i];if(!q)continue;if(q.type==='rbolt'&&q.own!=='p')rdDeflect(q,dt0);const Q=q.Q,dt=q.own!=='p'&&P.tbT>0?dt0*.25:dt0;q.t+=dt;let dead=q.t>(Q.stick?(q.type==='pmine'?35:26):5);
+  for(let i=projs.length-1;i>=0;i--){const q=projs[i];if(!q)continue;if((q.type==='rbolt'||q.type==='rdisc')&&q.own!=='p')rdDeflect(q,dt0);const Q=q.Q,dt=q.own!=='p'&&P.tbT>0?dt0*.25:dt0;q.t+=dt;let dead=q.t>(Q.stick?(q.type==='pmine'?35:26):5);
     if(q.type==='wave'){for(const a of [0,2])q.p[a]+=q.v[a]*dt;
       if(Math.random()<dt*(reducedMotion()?8:22))spawnArc([q.p[0]+rnd(-1.3,1.3),q.p[1]+.2,q.p[2]+rnd(-1.3,1.3)],[q.p[0]+rnd(-1.3,1.3),q.p[1]+1.1,q.p[2]+rnd(-1.3,1.3)],0x8cf4ff,.18,.3);
       if(q.t>1.3||pointSolid([q.p[0],q.p[1]+1.4,q.p[2]]))dead=true;
@@ -150,7 +150,8 @@ function updateProjs(dt0){
         spawnPart({x:q.p[0],y:q.p[1],z:q.p[2],vx:rnd(-.4,.4),vy:rnd(.2,.8),vz:rnd(-.4,.4),g:-.5,dr:2,s0:.32,s1:.9,col:0x8e8c88,life:.45,a:.38,tile:0,add:false});
         spawnPart({x:q.p[0],y:q.p[1],z:q.p[2],g:0,s0:.32,s1:.06,col:q.type==='cluster'?0x9fe0ff:0xffa838,life:.14,a:.85,tile:2,add:true});
       }
-      if(w||hb||hp||htur||hveh||hhost||em||dead){const x=q.w;
+      const bank=q.ric>0&&w&&!(hb||hp||htur||hveh||hhost||em||dead);if(bank)rdRicochet(q,w.b); // Rift Descent discs bounce
+      if(!bank&&(w||hb||hp||htur||hveh||hhost||em||dead)){const x=q.w;
         if(Q.hit){if(hb){if(q.own==='p'&&pcls().mark)hb.revealT=3;const bAtt=hb.tit&&q.own&&q.own.hostile?null:q.own,bDmg=x.dmg||Q.dmg||20;damageBot(hb,bDmg*(wk?wk.mul:1)*(head?(x.head||1)*(dailyTwist()==='head'?2:1):1),bAtt,head,x.name||Q.n,undefined,(x.t||Q.t||bDmg)*titMul(q.own));if(Q.tie&&hb.alive)addTie(Q.tie,q.own,hb,hb.p);if(Q.burn&&hb.alive)igniteTarget(q.own,hb,Q.burn,8,20,x.name||Q.n);if(Q.slow&&hb.alive)chillTarget(hb,Q.slow)}else if(htur){damageTurret(htur,x.dmg||Q.dmg||40,q.own)}else if(hveh){damageVehicle(hveh,x.t||x.dmg||Q.dmg||40,q.own)}else if(hhost){damageHostile(hhost,(x.dmg||Q.dmg||40)*(head?(x.head||1)*(dailyTwist()==='head'?2:1):1),q.own,head,x.name||Q.n);if(Q.burn&&hhost.alive)igniteTarget(q.own,hhost,Q.burn,8,20,x.name||Q.n);if(Q.slow&&hhost.alive)chillTarget(hhost,Q.slow)}else if(hp){damagePlayer(x.dmg||Q.dmg||20,q.own,x.t!==undefined?x.t:Q.t);if(x.onHit)x.onHit();if(Q.tie&&!P.dead&&P.inMatch)addTie(Q.tie,q.own,P,P.p);if(Q.burn&&!P.dead&&P.inMatch)igniteTarget(q.own,P,Q.burn,8,20,x.name||Q.n);if(Q.slow&&!P.dead&&P.inMatch)chillTarget(P,Q.slow)}else if(em)hurtEmpty(x.t||x.dmg,q.own);if(Q.burn)burst(q.p,0xff7a28,7,4.2,.36);else if(Q.slow)burst(q.p,0x7ae8ff,7,4,.4);else if(q.type==='wbolt')burst(q.p,0x48f0ff,6,4,.32);if(hb&&!hb.tit)burst(q.p,hb.col,4,3,.35);else if(hhost)burst(q.p,hhost.col,4,3,.35);else spawnImpact(q.p,w?w.b:null,d,!!(hb&&hb.tit)||em||!!htur||!!hveh)}
         else{const at=[q.p[0]-d[0]*.2,q.p[1]-d[1]*.2,q.p[2]-d[2]*.2];blast(at,Q.r,x.dmg||Q.dmg,q.own,x.t||Q.t,x.name||Q.n,q.type==='bazooka'||q.type==='grenade');
           if(Q.split)for(let k=0;k<Q.split;k++){const a=k/Q.split*6.283;launch('bomb',q.own,[at[0],at[1]+.4,at[2]],[Math.cos(a)*.8,1,Math.sin(a)*.8])}}

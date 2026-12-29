@@ -99,6 +99,8 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `descent-speed.js` | Speedrun: seed code and `rdGen`, clock and splits, ghost, hold to restart. Stored under `riftrun-speed`, not `riftrun` |
 | `descent-echo.js` | Rift Descent finale: the Echo, its hall `rdecho`, three phases and the parry duel |
 | `descent-events.js` | Descent events: Rival Pilot, Courier, Wager, Blackout, Tinker, one per biome |
+| `descent-neon.js` | Descent Neon theme, rooms, arena, hub and vault, `RD_BIOMES.neon` |
+| `descent-tyrant.js` | Pulse Striker, Null Jammer, Prism Walker, bouncing discs, the Signal Tyrant |
 | `boot.js` | Starts everything. Must stay last |
 
 ## Rules
@@ -181,7 +183,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 - A Descent boss with `rd.cut(b,dmg)` changes damage before the phase floor clamps it. Enemy bolts from `rdShoot` can carry `q.w.onHit`, run when they hit the player.
 - The Magpie takes `WEAP`/`LO`/ammo slots out mid-fight and `rdLootReturn()` puts them back. Don't assume the loadout's length or order is fixed during a run.
 - Moving boxes already in `solids` needs `_gHalf=0` afterwards, or the collision grid keeps them where they were.
-- A Descent run is `RD.seq`, rolled by `rdSequence()`: biomes in random order, six nodes each (hub, two wings, market, vault, boss). `RD.room` is the node you are in, `RD.depth` (0 to 11) sets difficulty and soul piles, `RD.bi` is the biome's place in the run. `RD_LINKS` says which nodes connect, and a room needs one door spot per link. Rooms are reloaded on every visit, so anything that must last goes on the `RD.seq` node, not on `RD`. `RDMAPS` indices are fixed per room, so never assume Cinder comes first.
+- A Descent run is `RD.seq`, rolled by `rdSequence()`: three of the four biomes in random order, six nodes each (hub, two wings, market, vault, boss). `RD.room` is the node you are in, `RD.depth` (0 to 11) sets difficulty and soul piles, `RD.bi` is the biome's place in the run. `RD_LINKS` says which nodes connect, and a room needs one door spot per link. Rooms are reloaded on every visit, so anything that must last goes on the `RD.seq` node, not on `RD`. `RDMAPS` indices are fixed per room, so never assume Cinder comes first, or that it is in the run at all. A new biome appends its maps after the older descent maps (`rdHubVault` for hub and vault) and fills `RD_FEATHERAT`, `RD_EVWAVE` and a module gate.
 - Read a Descent room's spots with `rdRoomNow()`, not `RDROOM`: a mirrored room is flipped after it is built (`RD.flip`, only set while loading).
 - Boss helpers in Descent are bots with `rd.prop` (clones, pylons): no loot, omens or venom, and they are removed when dead. A dived boss has `phT>0`, so `rdHurt` and targeting skip it.
 - Rift Descent weapons live in `RDW` (`descent-arsenal.js`), never in `ARCH` or `MELEES`. A new one needs an entry there, a model branch in `rdArmModel`, and for a gun a branch in `rdFire`. Its `LO` entry is `{rd:id}` and `RD.mel` holds the melee. Neither is saved.

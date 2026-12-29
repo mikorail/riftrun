@@ -17,8 +17,8 @@ const rdtBox=(g,w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,
 const rdtNear=(x,z)=>hyp(P.p[0]-x,P.p[2]-z)<18;
 
 /* the secret: reach the ledge in one of the two fight rooms */
-// The ledges are in the Cinder rooms, wherever that biome fell in the order.
-function rdSecretRoll(){RD.sec={i:RD.seq.findIndex(s=>s.bio==='cinder'&&s.k==='fight')+(rdGen('secret')()<.5?0:1),found:false,used:false,o:null}}
+// The ledges are in the Cinder rooms, wherever that biome fell in the order. A run without Cinder has no secret stage.
+function rdSecretRoll(){const a=RD.seq.findIndex(s=>s.bio==='cinder'&&s.k==='fight'),n=rdGen('secret')()<.5?0:1;RD.sec={i:a<0?-1:a+n,found:false,used:false,o:null}}
 function rdSecretPlace(i){
   if(!RD.sec||i!==RD.sec.i||RD.sec.found)return;
   const [lx,y,z,w,d]=RD_LEDGES[RD.seq[i].m],x=RD.mod==='mirror'?-lx:lx,g=new THREE.Group();

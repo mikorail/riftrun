@@ -26,7 +26,8 @@ function rdVaultBuild(key,seed){
   for(const s of [-1,1])for(const z of [-19,11])rdPillar(s*8,z,8,1.6);
   rdClutter(R,rand,8,rdKeep(R,[0,-14],[0,-7],[15,4],[-18,0],[-12,0]));
 }
-for(const [bio,theme,n,seed] of [['cinder','forge','Cinder',9101],['frost','rdfrost','Frost',9203],['mire','rdmire','Mire',9307]]){
+// Also called by descent-neon.js, so its maps land after the older ones.
+function rdHubVault(bio,theme,n,seed){
   const B=RD_BIOMES[bio],biome=bio==='cinder'?undefined:bio;
   for(const [kind,title,build,half,room,s] of [
     ['hub','Landing',rdHubBuild,40,{floor:RD_HUBFLOOR,start:[0,12],stall:[0,6],doors:[[-31,0,Math.PI/2],[31,0,-Math.PI/2],[-29,20,Math.PI/2],[0,-27,0]]},seed],
@@ -37,6 +38,7 @@ for(const [bio,theme,n,seed] of [['cinder','forge','Cinder',9101],['frost','rdfr
     B[kind]=RDMAPS.length;RDMAPS.push([`${n} ${title}`,theme,key,s%97,half,'descent']);LAYN[key]='Rift Descent';
   }
 }
+for(const a of [['cinder','forge','Cinder',9101],['frost','rdfrost','Frost',9203],['mire','rdmire','Mire',9307]])rdHubVault(...a);
 
 /* doors */
 const rdDoorsFree=()=>{for(const d of RD.doors){scene.remove(d.g);freeGeo(d.g)}RD.doors.length=0};

@@ -6,6 +6,7 @@ Detailed briefs for other agents are in [tasks/README.md](tasks/README.md). That
 
 Written but not yet played:
 
+- Neon and Signal Tyrant (T59): the blackout parries, disc bounces, reaching the new decks, secret stage now missing when a run has no Cinder, backwards sign text in mirrored rooms
 - Events (T58): is Blackout too dark, the hitch when its lights change, catching the Courier, winning a melee-only Wager
 - Echo finale (T57): fairness of the copied guns and the last parry duel; shield orbs count in the kill feed
 - Magpie (T56): can a player find the three feathers, is theft fair, drop timer, and mirrored rooms now that their collision matches what you see
@@ -76,6 +77,7 @@ Written but not yet played:
 
 ## Done
 
+- Rift Descent Neon biome (T59): Signal Tyrant and Signal Key; a run takes 3 of the 4 biomes
 - Rift Descent events (T58): Rival Pilot, Courier, Wager, Blackout, Wandering Tinker, one per biome
 - Rift Descent finale (T57): the Echo copies your gun and movement; the run is won only by beating it
 - Rift Descent secret boss (T56): the Rift Magpie steals relics and guns; fixed mirrored rooms colliding at unmirrored spots
