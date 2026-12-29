@@ -204,6 +204,7 @@ function rdMirrorWorld(){
   for(const o of animG.children)o.position.x*=-1;
   for(const a of animItems)if(a.x0!==undefined)a.x0*=-1;
   for(const b of solids){const x=b.min[0];b.min[0]=-b.max[0];b.max[0]=-x}
+  _gHalf=0; // boxes moved in place: the collision grid has to be built again, or it keeps them where they were
 }
 // RD.flip is only set while rdLoad is loading the room, so menu thumbnails are never flipped.
 for(const k of ['rd1','rd2','rd3','rdf1','rdf2','rdf3','rdm1','rdm2','rdm3']){const build=LAYOUTS[k];LAYOUTS[k]=()=>{build();if(RD.flip)rdMirrorWorld()}}

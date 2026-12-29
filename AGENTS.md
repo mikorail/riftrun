@@ -95,6 +95,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `descent-explore.js` | Descent biome hub: hub and vault rooms, doors between rooms, Rift Key, secrets, hub map |
 | `descent-shrines.js` | Descent price shrines: health, curse, difficulty and Rift Pearl deals, pearl relics |
 | `descent-modules.js` | Descent modules (`S.rd.mods`), one per boss, and the optional gate in each hub's west alcove |
+| `descent-magpie.js` | Secret boss: Rift Feathers, the Nest, the Magpie, theft and recovery (`S.rd.magpie`) |
 | `descent-speed.js` | Speedrun: seed code and `rdGen`, clock and splits, ghost, hold to restart. Stored under `riftrun-speed`, not `riftrun` |
 | `boot.js` | Starts everything. Must stay last |
 
@@ -174,6 +175,9 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 - Map layouts use the seeded `srand()`. Using `Math.random()` there would change the map every load.
 - Rift Descent meta (`descent-meta.js`): `S.rd` holds banked souls, the dropped pile (`drop.room` is a depth, `RD.depth`, not a node) and unlock ranks. Unlocks are copied to `RD.up` when a run starts; use `rdBaseHp()` and `rdMaxCh()`, not 120 or 2. In a run change `P.maxHp` only through `rdSetMax()`, where Glass, Hollow Heart and the shrine health price add up. `rdSettle` runs once per run, on a win or a death. Leaving a run banks nothing. Shield damage with `rdPlate`.
 - Descent module gates lead to optional rewards only, never to anything a run needs. A gate's barrier is taken away with `rdBreak` (moved), not spliced out of `solids`, mid-room.
+- What can follow the third boss is a list, `RD_FINALES` (`descent.js`). Add an entry there; each boss arena has `exits` for its doors, and the last one beaten ends in `rdRunWon()`.
+- The Magpie takes `WEAP`/`LO`/ammo slots out mid-fight and `rdLootReturn()` puts them back. Don't assume the loadout's length or order is fixed during a run.
+- Moving boxes already in `solids` needs `_gHalf=0` afterwards, or the collision grid keeps them where they were.
 - A Descent run is `RD.seq`, rolled by `rdSequence()`: biomes in random order, six nodes each (hub, two wings, market, vault, boss). `RD.room` is the node you are in, `RD.depth` (0 to 11) sets difficulty and soul piles, `RD.bi` is the biome's place in the run. `RD_LINKS` says which nodes connect, and a room needs one door spot per link. Rooms are reloaded on every visit, so anything that must last goes on the `RD.seq` node, not on `RD`. `RDMAPS` indices are fixed per room, so never assume Cinder comes first.
 - Read a Descent room's spots with `rdRoomNow()`, not `RDROOM`: a mirrored room is flipped after it is built (`RD.flip`, only set while loading).
 - Boss helpers in Descent are bots with `rd.prop` (clones, pylons): no loot, omens or venom, and they are removed when dead. A dived boss has `phT>0`, so `rdHurt` and targeting skip it.

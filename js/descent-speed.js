@@ -71,7 +71,7 @@ function rdSpeedSplit(){
 }
 // From rdSettle on a win. Only a finished run sets a best and leaves a ghost.
 function rdSpeedFinish(){
-  const R=RD.sr;R.done=true;
+  const R=RD.sr;if(R.done)return;R.done=true; // already set if a finale followed the last boss
   if(R.best&&R.best.t<=R.t)return;
   R.isNew=true;
   RDSR.seeds[R.code]={t:R.t,splits:R.splits.slice(),at:Date.now(),g:R.path};

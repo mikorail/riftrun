@@ -30,7 +30,7 @@ if(typeof S.badges!=='object'||!S.badges)S.badges={};
 if(!Array.isArray(S.relics))S.relics=[];
 // Rift Descent: banked souls, the pile left by the last death, unlock ranks
 {const r=S.rd&&typeof S.rd==='object'?S.rd:{},u=r.up||{},d=r.drop,m=r.mods||{},n=(v,hi)=>clamp(v|0,0,hi);
-  S.rd={...r,souls:n(r.souls,1e9),drop:d&&n(d.n,1e9)?{n:n(d.n,1e9),room:n(d.room,11)}:null,up:{hp:n(u.hp,3),dash:n(u.dash,1),slot:n(u.slot,1)},mods:{seal:n(m.seal,1),piton:n(m.piton,1),filter:n(m.filter,1)}}}
+  S.rd={...r,souls:n(r.souls,1e9),drop:d&&n(d.n,1e9)?{n:n(d.n,1e9),room:n(d.room,11)}:null,up:{hp:n(u.hp,3),dash:n(u.dash,1),slot:n(u.slot,1)},mods:{seal:n(m.seal,1),piton:n(m.piton,1),filter:n(m.filter,1)},magpie:n(r.magpie,1)}}
 const saveS=()=>{try{localStorage.setItem('riftrun',JSON.stringify(S))}catch(e){}};
 const DIFF=[{acc:.34,dmg:6,react:.65,agg:.8,spd:.9},{acc:.5,dmg:8,react:.4,agg:1,spd:1},{acc:.66,dmg:10,react:.25,agg:1.25,spd:1.08}];
 let DAILY_RUN=null;

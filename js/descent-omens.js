@@ -74,7 +74,7 @@ function rdOmenTick(dt){
   RD.armT-=dt;
   if(!RD.om.sky)return;
   const K=RD.sky;
-  if(RD.phase!=='fight'||!bots.some(b=>b.rd&&b.alive)){K.t=0;K.at=null;K.armed=false;return}
+  if(RD.phase!=='fight'&&RD.phase!=='nest'||!bots.some(b=>b.rd&&b.alive)){K.t=0;K.at=null;K.armed=false;return}
   // Once the ring is down the strike lands there, wherever the player goes.
   if(!K.armed&&(!K.at||hyp(P.p[0]-K.at[0],P.p[2]-K.at[2])>1.2)){K.at=P.p.slice();K.t=0;return}
   K.t+=dt;

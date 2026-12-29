@@ -22,6 +22,7 @@ function rdLoot(b){
 /* souls. A win banks them all. A death banks a share and leaves the rest at this room depth, replacing any older pile. */
 function rdSettle(win){
   if(!RD.on||RD.settled)return;RD.settled=true;
+  rdLootReturn(); // the Magpie's hoard, before the run is counted
   if(RD.sr){if(win)rdSpeedFinish();return} // no souls and no pile: the seed is the same every time
   RD.gain=win?RD.souls:Math.floor(RD.souls*RD_KEEP);RD.left=RD.souls-RD.gain;
   S.rd.souls+=RD.gain;
@@ -102,7 +103,7 @@ function rdPurseHud(){
 /* menu: the Souls and Unlocks boxes on the Play screen */
 function rdMetaMenu(){
   const d=S.rd.drop;
-  $('rdsouls').innerHTML=`<b>Souls · ${S.rd.souls}</b>${d?`${d.n} more wait in room ${d.room+1}. Reach them before you die again.`:'A win banks all you collect. A death banks 30% and leaves the rest where you fell.'}`;
+  $('rdsouls').innerHTML=`<b>Souls · ${S.rd.souls}</b>${d?`${d.n} more wait in room ${d.room+1}. Reach them before you die again.`:'A win banks all you collect. A death banks 30% and leaves the rest where you fell.'}${S.rd.magpie?'<br>★ Rift Magpie beaten':''}`;
   $('rdunlocks').innerHTML='<b>Unlocks</b>'+RD_UNLOCKS.map(u=>{const have=S.rd.up[u.id],cost=u.cost[have],max=u.cost.length;
     // aria-disabled keeps the row reachable by keyboard and pad
     return `<button class="opt unlock" data-u="${u.id}" aria-disabled="${cost===undefined||S.rd.souls<cost}"><span>${u.n}${max>1?`<small>Rank ${have} of ${max}</small>`:''}</span><em>${cost===undefined?'Owned':cost}</em></button>`}).join('')+rdModMenu();

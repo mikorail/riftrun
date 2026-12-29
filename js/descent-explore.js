@@ -188,7 +188,7 @@ function rdExploreTick(dt){
 /* the map key: the biome's rooms, what has been found and what is still shut */
 const RD_MAPPOS=[[450,500],[200,380],[700,380],[450,250],[200,680],[700,680]];
 function rdDrawMap(g,N){
-  if(!rdOn()||RD.trap||!RD.on)return false;
+  if(!rdOn()||RD.trap||RD.nest||!RD.on)return false;
   const base=RD.bi*RD_PER,nodes=rdBiomeNodes(),H=nodes[0],V=nodes[4],here=RD.room-base,done=rdWingsDone();
   const text=(t,x,y,s,col)=>{g.font=`700 ${s}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle=col;g.fillText(t,x,y)};
   g.clearRect(0,0,N,N);g.fillStyle='rgba(8,12,20,.92)';g.fillRect(0,0,N,N);
@@ -211,6 +211,7 @@ function rdDrawMap(g,N){
     text(i===here?'You are here':s.done?'Cleared':!s.seen?'Not visited':s.k==='fight'?'Not cleared':s.k==='vault'&&!s.chest?'Chest unopened':'Visited',x,y+30,19,'#c4d0e4');
   });
   text(`Secrets ${found} of 3`,450,800,28,'#d9a8ff');
+  text(rdFeatherText(),450,885,24,'#bff4ff');
   const [gate,col]=rdModMapLine(H);text(gate,450,845,24,'#'+col.toString(16).padStart(6,'0'));
   return true;
 }
