@@ -15,6 +15,7 @@ function rdLoot(b){
   RD.scrap+=Math.round((b.boss?220:elite?55:F.scrap||(grunt?12:20))*(1+.25*v));
   RD.souls+=b.boss?120:elite?20:F.souls||(grunt?3:6);
   if(v)RD.rush=2;
+  if(b.rd.key||elite)rdKeyDrop();
 }
 
 /* souls. A win banks them all. A death banks a share and leaves the rest at this room depth, replacing any older pile. */
@@ -22,18 +23,19 @@ function rdSettle(win){
   if(!RD.on||RD.settled)return;RD.settled=true;
   RD.gain=win?RD.souls:Math.floor(RD.souls*RD_KEEP);RD.left=RD.souls-RD.gain;
   S.rd.souls+=RD.gain;
-  if(!win)S.rd.drop=RD.left?{n:RD.left,room:RD.room}:null;
+  if(!win)S.rd.drop=RD.left?{n:RD.left,room:RD.depth}:null;
   saveS();
 }
-const rdResult=()=>RD.settled?` · ${RD.gain} souls banked${RD.left?` · ${RD.left} left in room ${RD.room+1}`:''}`:'';
+const rdResult=()=>RD.settled?` · ${RD.gain} souls banked${RD.left?` · ${RD.left} left in room ${RD.depth+1}`:''}`:'';
 const RD_SOULMAT=new THREE.MeshBasicMaterial({color:0x9fe8ff});
 // The pile from an earlier death, on a floor spot of the room at that depth.
-function rdOrbPlace(i){
-  const d=S.rd.drop;if(!d||d.room!==i)return;
+function rdOrbPlace(s){
+  // A market can be skipped, so a pile left in one also shows up at its biome's boss.
+  const d=S.rd.drop;if(!d||d.room!==s.d&&!(s.k==='boss'&&d.room===s.d-1&&!s.done))return;
   const g=new THREE.Group(),gem=new THREE.Mesh(RDT_GEO.gem,RD_SOULMAT);gem.position.y=1.1;g.add(gem);
   const tag=nameTag(`${d.n} SOULS`,0x9fe8ff);tag.position.y=2.4;tag.scale.set(3.6,.9,1);g.add(tag);
   const p=rdSpot(false);g.position.set(p[0],0,p[2]);scene.add(g);RD.orb={g,gem};
-  banner(`Room ${i+1} of ${RD.seq.length} · your souls are here`);
+  banner(`Room ${s.d+1} of ${RD_DEPTHS} · your souls are here`);
 }
 function rdOrbFree(){const o=RD.orb;if(!o)return;RD.orb=null;scene.remove(o.g);freeGeo(o.g)}
 function rdOrbTick(dt){
@@ -90,7 +92,7 @@ function rdStallTick(){
 /* HUD line under the health bar */
 const rdPurseEl=document.createElement('div');rdPurseEl.id='rdpurse';$('vit').appendChild(rdPurseEl);
 function rdPurseHud(){
-  const t=`<span>Scrap <b>${RD.scrap}</b></span><span>Souls <b>${RD.souls}</b></span>${RD.shield>0?`<span>Shield <b>${Math.ceil(RD.shield)}</b></span>`:''}`;
+  const t=`<span>Scrap <b>${RD.scrap}</b></span><span>Souls <b>${RD.souls}</b></span>${RD.keys?`<span>Key <b>${RD.keys}</b></span>`:''}${RD.shield>0?`<span>Shield <b>${Math.ceil(RD.shield)}</b></span>`:''}`;
   if(rdPurseEl.dataset.t!==t)rdPurseEl.innerHTML=rdPurseEl.dataset.t=t;
 }
 

@@ -10,7 +10,7 @@ const MODES=[
  {id:'ext',n:'Extraction',d:'Grab data cores and guns, then reach the beacon. Extract alive to keep cores and finishes.',team:1,pve:1,scarce:1,home:'Blacksite'},
  {id:'bomb',n:'T vs CT',d:'T side plants a bomb at site A or B. CT side stops them. Buy guns before each round. One life per round, no Titans. First to 5 rounds.',team:1,lim:5,noTitan:1,home:'Sandgate'},
  {id:'payload',n:'Payload',d:'Escort the cart along the track to the enemy base, or stop it with repairable turrets. Teams swap sides at halftime.',team:1,lim:100,home:'Rift Valley'},
- {id:'descent',n:'Rift Descent',d:'Three biomes in a random order, each with two fights, a market and a boss. One life. Dash, parry and pick relics.',team:1,pve:1,noTitan:1},
+ {id:'descent',n:'Rift Descent',d:'Three biomes in a random order, each with two wings, a market, a vault and a boss. One life. Dash, parry and pick relics.',team:1,pve:1,noTitan:1},
 ];
 // Menu grouping only. Saves store positions in MODES, so that list itself never moves.
 const MODE_GROUPS=[['Versus',['ffa','tdm','gun','snipe']],['Objective',['koth','payload','bomb']],['Survival',['br','ext','loot']],['Rift Descent',['descent']]];

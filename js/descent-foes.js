@@ -85,8 +85,8 @@ function rdStall(){
   const tag=nameTag('MARKET',0x9fe0ff);tag.position.y=4.3;tag.scale.set(3.6,.9,1);g.add(tag);
   const [x,z]=rdRoomNow().stall;g.position.set(x,0,z);scene.add(g);
   // the gun for sale in the middle of the counter, the relics as gems beside it
-  RD.stock=rdShopStock();
-  for(const o of RD.stock)if(o.shop==='gun'){const m=rdArmModel(o.id,null,true),box=new THREE.Box3();m.userData.arm=1;
+  const s=RD.seq[RD.room];RD.stock=s.stock||(s.stock=rdShopStock()); // kept: a second visit sells the same, less what you bought
+  for(const o of RD.stock)if(o.shop==='gun'&&!o.sold){const m=rdArmModel(o.id,null,true),box=new THREE.Box3();m.userData.arm=1;
     // stood on end and scaled to one size, so a kunai reads as well as a lance
     m.rotation.x=Math.PI/2;m.updateMatrixWorld(true);box.setFromObject(m);const k=1.6/(box.max.y-box.min.y),c=box.getCenter(new V3());
     m.scale.setScalar(k);m.position.set(-c.x*k,1.95-c.y*k,-c.z*k);g.add(m)}

@@ -17,7 +17,7 @@ It exits non-zero on any page or console error, a failed boot, or a Descent run 
 ```js
 const {launch}=require('/path/to/riftrun/tools/smoke.js');
 (async()=>{const h=await launch({seed:1});try{
-  await h.startRoom('boss');              // or a room index, 'fight', 'market'. startMode('koth') for a mode
+  await h.startRoom('boss');              // or a node index in RD.seq, 'hub', 'fight', 'market', 'vault'. startMode('koth') for a mode
   await h.step(2,{god:true});             // seconds of the real game loop; stops if the match leaves 'play'
   console.log(await h.eval(`return {hp:RD.boss&&RD.boss.hp,n:bots.length}`)); // function body, result comes back as JSON
   await h.shot('boss','/some/folder');

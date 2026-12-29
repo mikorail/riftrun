@@ -18,7 +18,7 @@ const rdtNear=(x,z)=>hyp(P.p[0]-x,P.p[2]-z)<18;
 
 /* the secret: reach the ledge in one of the two fight rooms */
 // The ledges are in the Cinder rooms, wherever that biome fell in the order.
-function rdSecretRoll(){RD.sec={i:RD.seq.findIndex(s=>s.bio==='cinder')+(RD.rng()<.5?0:1),found:false,o:null}}
+function rdSecretRoll(){RD.sec={i:RD.seq.findIndex(s=>s.bio==='cinder'&&s.k==='fight')+(RD.rng()<.5?0:1),found:false,used:false,o:null}}
 function rdSecretPlace(i){
   if(!RD.sec||i!==RD.sec.i||RD.sec.found)return;
   const [lx,y,z,w,d]=RD_LEDGES[RD.seq[i].m],x=RD.mod==='mirror'?-lx:lx,g=new THREE.Group();
@@ -44,7 +44,7 @@ function rdSecretTick(dt){
   }
 }
 // Called once the other two doors stand.
-function rdSecretDoor(){if(RD.sec&&RD.sec.found&&RD.sec.i===RD.room&&!RD.doors.some(d=>d.kind==='trap'))rdDoor(rdRoomNow().secret,'trap')}
+function rdSecretDoor(){if(RD.sec&&RD.sec.found&&!RD.sec.used&&RD.sec.i===RD.room&&!RD.doors.some(d=>d.kind==='trap'))rdDoor(rdRoomNow().secret,'trap')}
 
 /* the stage: a gallery north, a run east, then a shaft. Static stone is built here, moving parts in rdTrapBuild. */
 RDROOM.rdtrap={h:9,floor:[[-52,-42,-26,60],[-52,-36,-40,-24],[-36,36,-36,-28],[14,30,-40,-24],[36,56,-42,-22]],gaps:[RDT.gap],holes:[],start:RDT.cps[0],doors:[],stall:[-47,52]};
@@ -79,7 +79,7 @@ RDMAPS.push(['Trap Gauntlet','forge','rdtrap',65,64,'descent']); // index 4; boo
 Object.assign(LAYN,{rdtrap:'Rift Descent'});
 
 function rdTrapEnter(){
-  RD.mod=null;rdLoad(rdMap(4));RD.phase='trap';rdOmenHud();rdTrapBuild();
+  RD.sec.used=true;RD.mod=null;rdLoad(rdMap(4));RD.phase='trap';rdOmenHud();rdTrapBuild();
   banner('Secret stage · the pad behind you leaves');
 }
 function rdTrapBuild(){
@@ -131,7 +131,7 @@ function rdTrapReset(){
   for(const d of T.darts)T.g.remove(d.m);T.darts.length=0;
   T.rise=0;T.y=-1;T.lava.position.y=-1;T.lava.visible=false;
 }
-// Leaves for the room after the one that had the secret door.
+// Leaves back to the wing that had the secret door.
 function rdTrapLeave(msg){banner(msg);RD.trap.done=true;RD.go=true}
 // A trap never kills: at 1 HP it throws you out instead.
 function rdTrapHit(){

@@ -176,11 +176,12 @@ const RD_BIOMES={
 };
 const RD_MODS={lowg:'Low gravity',mirror:'Mirrored',volatile:'Volatile dead'};
 const rdShuffle=a=>{for(let i=a.length-1;i>0;i--){const j=(RD.rng()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-// Three biomes of fight, fight, market, boss. Later fights may carry one modifier.
+// Three biomes, each six nodes in the order descent-explore.js links them: hub, two wings, market, vault, boss.
+// Later fights may carry one modifier. One wing per biome holds the Rift Key.
 function rdSequence(){
-  return rdShuffle(Object.keys(RD_BIOMES)).flatMap(bio=>{const B=RD_BIOMES[bio],[a,...rest]=B.rooms,[b,c]=rdShuffle(rest);
-    return [{k:'fight',m:a,w:0},{k:'fight',m:b,w:1},{k:'market',m:c},{k:'boss',m:B.arena,boss:B.boss}].map(s=>({...s,bio}))
-  }).map((s,i)=>{if(i&&s.k==='fight'&&RD.rng()<.6)s.mod=Object.keys(RD_MODS)[(RD.rng()*3)|0];return s});
+  return rdShuffle(Object.keys(RD_BIOMES)).flatMap(bio=>{const B=RD_BIOMES[bio],[a,...rest]=B.rooms,[b,c]=rdShuffle(rest),key=(RD.rng()*2)|0;
+    return [{k:'hub',m:B.hub},{k:'fight',m:a,keyed:key===0},{k:'fight',m:b,keyed:key===1},{k:'market',m:c},{k:'vault',m:B.vault},{k:'boss',m:B.arena,boss:B.boss}].map(s=>({...s,bio}))
+  }).map(s=>{if(s.k==='fight'&&RD.rng()<.6)s.mod=Object.keys(RD_MODS)[(RD.rng()*3)|0];return s});
 }
 
 /* mirrored rooms: the built world is flipped east to west before it is merged, so no layout needs a second copy */

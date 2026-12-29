@@ -33,3 +33,9 @@ Trade health, risk or pearls for stronger relics. Replaces the blood altar and h
 - [ ] No console errors in a headless browser run through the new content, using an already installed browser
 
 Feel and balance can only be judged by a person playing. Say so in the report.
+
+## Added after T45
+
+- Each biome is now a hub with wings (`js/descent-explore.js`); place shrines in it
+- Fix the crash in `js/descent-omens.js` when the offer has too few omens left
+- Make the vault ledge easier to reach (9 of 162 scripted grapple attempts succeeded)

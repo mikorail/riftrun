@@ -1,7 +1,7 @@
 /* ---------- Rift Descent: dash, parry, rooms, doors, relics. Enemies and gun rolls: descent-foes.js. Warden: descent-boss.js ---------- */
 // Gold means "parry this" and nothing else in the mode's own art is gold.
 const RD_GOLD=0xffd000;
-const RD={on:false,phase:'fight',seq:[],boss:null,fx:[],room:0,wave:0,wait:0,t:0,go:false,ch:2,cd:0,dashT:0,dashEnd:false,dir:[0,0],inv:0,parryT:0,parryCd:0,blockT:0,buff:0,rel:{},offer:null,doors:[],sparks:[],rng:Math.random,nade:0,mel:null,charge:-1,lance:0,swings:0,stock:null,om:{},queue:[],picks:0,eliteN:0,armT:0,sky:{t:0,at:null,armed:false},strain:{},burst:{},melEl:null,after:'',sec:null,trap:null,bi:0,mod:null,flip:false,rush:0,leech:0,leechAt:0,sipAt:0,ledgerCd:0,ledgerHit:false,splinters:[]};
+const RD={on:false,phase:'fight',seq:[],boss:null,fx:[],room:0,wave:0,wait:0,t:0,go:false,ch:2,cd:0,dashT:0,dashEnd:false,dir:[0,0],inv:0,parryT:0,parryCd:0,blockT:0,buff:0,rel:{},offer:null,doors:[],sparks:[],rng:Math.random,nade:0,mel:null,charge:-1,lance:0,swings:0,stock:null,om:{},queue:[],picks:0,eliteN:0,armT:0,sky:{t:0,at:null,armed:false},strain:{},burst:{},melEl:null,after:'',sec:null,trap:null,bi:0,depth:0,keys:0,ex:null,omenShop:false,mod:null,flip:false,rush:0,leech:0,leechAt:0,sipAt:0,ledgerCd:0,ledgerHit:false,splinters:[]};
 const rdOn=()=>modeOf().id==='descent';
 const rdN=id=>RD.rel[id]|0;
 const RD_RELICS=[
@@ -110,7 +110,7 @@ function rdShell(R,rand,banner){
 
 // Seeded cover and litter over the floor. keep holds spots to leave clear.
 function rdClutter(R,rand,n,keep,outer){
-  if(R.doors.length){const [[a,b,t],[c,d]]=R.doors;keep=[...keep,[(a+c)/2,(b+d)/2],[(a+c)/2+Math.sin(t)*5,(b+d)/2+Math.cos(t)*5]]}
+  if(R.doors.length>1){const [[a,b,t],[c,d]]=R.doors;keep=[...keep,[(a+c)/2,(b+d)/2],[(a+c)/2+Math.sin(t)*5,(b+d)/2+Math.cos(t)*5]]}
   const spot=m=>{const x=(rand()*2-1)*HALF,z=(rand()*2-1)*HALF;
     return rdIn(x,z,m,R)&&!keep.some(([a,b])=>hyp(x-a,z-b)<7)&&!(outer&&Math.abs(x)<outer&&Math.abs(z)<outer)?[x,z]:null};
   if(R.bio)return rdBioClutter(RD_BIO[R.bio],n,spot,rand);
@@ -186,7 +186,7 @@ function rdStart(){
   RD.on=true;RD.rng=srng((Math.random()*233280)|0);RD.rel={};RD.mel=null;RD.swings=0;RD.t=0;RD.nade=P.nade;P.nade=NADES.indexOf('frag');
   rdMetaStart();P.maxHp=P.hp=rdBaseHp();$('hud').classList.add('rd');buildAbil();
   RD.seq=rdSequence();RD.rush=RD.leech=RD.leechAt=RD.sipAt=RD.ledgerCd=0;RD.ledgerHit=false;
-  RD.strain={};RD.burst={};RD.melEl=null;rdOmenReset();rdRollGuns();rdSecretRoll();rdRoom(0);
+  RD.strain={};RD.burst={};RD.melEl=null;RD.depth=RD.keys=0;RD.omenShop=false;rdOmenReset();rdRollGuns();rdSecretRoll();rdRoom(0);
 }
 function rdClear(){
   rdFreeFoes();rdFreeRoom();rdArrows.innerHTML='';
@@ -194,7 +194,7 @@ function rdClear(){
   RD.strain={};RD.burst={};rdOmenReset();RD.on=false;RD.mel=RD.melEl=null;RD.offer=null;RD.go=false;P.maxHp=100;$('hud').classList.remove('rd');
 }
 function rdFreeFoes(){RD.boss=null;RD.queue.length=0;for(let i=bots.length-1;i>=0;i--){const b=bots[i];if(!b.rd)continue;scene.remove(b.mesh);freeGeo(b.mesh);bots.splice(i,1)}}
-function rdFreeRoom(){RD.splinters.length=0;rdFreeArena();rdArmsClear();rdStatusClear();rdSecretFree();rdTrapFree();rdOrbFree();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
+function rdFreeRoom(){RD.splinters.length=0;rdFreeArena();rdArmsClear();rdStatusClear();rdSecretFree();rdTrapFree();rdOrbFree();rdExploreFree();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
 // Swaps in a map and puts the player at its start. Rooms and the secret stage both come through here.
 function rdLoad(m){
   rdFreeFoes();rdFreeRoom();clearProjs();clearEffects();releaseGrapple();
@@ -210,14 +210,21 @@ function rdLoad(m){
   RD.go=false;RD.offer=null;RD.ch=rdMaxCh();RD.sky={t:0,at:null,armed:false};RD.cd=RD.dashT=RD.inv=RD.parryT=RD.parryCd=RD.blockT=0;RD.dashEnd=false;RD.stock=null;RD.shield=30*rdN('plate');
   P.p=[R.start[0],.06,R.start[1]];RD.safe=P.p.slice();P.v=[0,0,0];P.yaw=0;P.pitch=0;P.wr=null;P.slide=0;P.prot=1;panel('');
 }
-function rdRoom(i){
-  const s=RD.seq[i];RD.mod=s.mod||null;RD.room=i;RD.bi=(i/4)|0;rdLoad(rdMap(s.m));
-  RD.wave=0;RD.wait=s.k==='boss'?2:1.5;RD.phase='fight';rdSecretPlace(i);rdOmenHud();
+// from: the node you left by a door, or 'secret' on the way back from the trap stage.
+function rdRoom(i,from){
+  const s=RD.seq[i];RD.mod=null;RD.room=i;RD.bi=(i/RD_PER)|0;rdDepthSet(s);RD.mod=s.mod||null;rdLoad(rdMap(s.m));
+  const fight=!s.done&&(s.k==='fight'||s.k==='boss'),first=!s.seen;s.seen=true;
+  RD.wave=0;RD.wait=s.k==='boss'?2:1.5;RD.phase=fight?'fight':'doors';rdSecretPlace(i);rdOmenHud();
+  if(!fight&&from!==undefined)rdArrive(from); // a fight starts at its own start spot, clear of the spawns
   if(s.boss==='warden')rdArena();
-  // Omens are offered twice a run: after the first room and at the first market.
-  if(s.k==='market'){rdStall();if(RD.seq.findIndex(q=>q.k==='market')===i)rdOfferOmens();else{RD.phase='doors';rdDoors()}}
-  banner(`Room ${i+1} of ${RD.seq.length} · ${s.k==='market'?'Market':RDMAPS[s.m][0]}${RD.mod?' · '+RD_MODS[RD.mod]:''}`);
-  rdOrbPlace(i);
+  rdExplorePlace(s);
+  if(s.k==='hub'||s.k==='vault'||s.done)rdExits();
+  if(s.k==='market'){rdStall();
+    // A free relic or heal the first time, as before. Omens are offered twice a run: after the first fight and at the first market.
+    if(!s.done){if(first&&!RD.omenShop){RD.omenShop=true;rdOfferOmens()}else rdDoors()}}
+  const name=RDMAPS[s.m][0],mod=RD.mod?' · '+RD_MODS[RD.mod]:'';
+  banner(s.k==='hub'||s.k==='vault'?name:`Room ${RD.depth+1} of ${RD_DEPTHS} · ${s.k==='market'?'Market':name}${mod}`);
+  if(s.d!==undefined)rdOrbPlace(s);
 }
 // A floor spot in the room's outline, clear of geometry, on the same nav area as the player and near enough to be found soon.
 function rdSpot(fly){
@@ -230,7 +237,7 @@ function rdSpot(fly){
 }
 function rdEnemy(type){
   const E=RD_FOE[type],p=rdSpot(E.fly),elite=rdEliteRoll(),name=elite?`★ ${RD_TRAITS[elite]} ${E.n.split(' ').pop()}`:E.n; // short: a name tag holds about 17 letters
-  const hp=E.hp*(1+.15*(RD.room%4))*(1+.35*RD.bi)*(RD.om.swarm?.5:1)*(elite?2:1),sc=E.sc*(elite?1.25:1);
+  const hp=E.hp*(1+.15*(RD.depth%4))*(1+.35*RD.bi)*(RD.om.swarm?.5:1)*(elite?2:1),sc=E.sc*(elite?1.25:1);
   const sk=SHOOTERS.find(s=>s.b===E.body)||SHOOTERS[0],mesh=E.build?E.build():makeHuman(sk,false,1,{kind:E.gear,rank:''});const tag=nameTag(name,TEAMC[1]);if(E.fly||E.build)tag.position.y=2.2;if(!E.bare||elite)mesh.add(tag);
   let shield=null;
   if(type==='charger'){shield=new THREE.Mesh(new THREE.BoxGeometry(1,1.35,.1),RD_SHIELD);shield.position.set(0,1,-.6);mesh.add(shield);
@@ -253,7 +260,7 @@ function rdFoe(type,name,kind,sk,mesh,p,hp,sc,rd){
   const b={i:bots.length,team:1,kind,sk,tit:null,drop:null,ab:{},abT:0,meter:0,phT:0,stimT:0,shT:0,blind:0,ride:0,steal:0,bp:0,silT:0,slowT:0,susT:0,tpCD:0,name,col:TEAMC[1],mesh,ghost,glint:null,
     p,v:[0,0,0],r:.4,h:1.95,sc,ground:false,hp,hpMax:hp,alive:true,noResp:1,respawnT:0,dyingT:0,kills:0,deaths:0,target:null,react:0,fireT:0,burst:0,scanT:0,strafe:RD.rng()<.5?-1:1,strafeT:0,goal:null,path:null,pi:0,wpT:0,wpD:1e9,
     stuck:0,jumpCD:0,yaw,yawT:yaw,walk:0,revealT:0,fireMark:0,stun:0,recoilT:0,flinchT:0,hitFx:0,hitFz:1,deathVar:0,deathFx:0,deathFz:1,slideT:0,cash:0,vest:false,
-    rd:{type,block:0,cd:1+RD.rng()*1.2,rest:0,tell:0,burst:0,shotT:0,lunge:0,rec:0,stag:0,hit:false,dir:[0,0],dmg:(1+.12*(RD.room%4))*(1+.25*RD.bi),strip:0,shcd:0,fimm:0,dizzyCd:0,zcd:0,tick:.5,...rd}};
+    rd:{type,block:0,cd:1+RD.rng()*1.2,rest:0,tell:0,burst:0,shotT:0,lunge:0,rec:0,stag:0,hit:false,dir:[0,0],dmg:(1+.12*(RD.depth%4))*(1+.25*RD.bi),strip:0,shcd:0,fimm:0,dizzyCd:0,zcd:0,tick:.5,...rd}};
   mesh.position.set(p[0],p[1],p[2]);mesh.rotation.y=yaw;scene.add(mesh);bots.push(b);
   return b;
 }
@@ -430,21 +437,24 @@ function rdPick(n){
 
 /* doors and room flow */
 const rdHealAmt=()=>RD.om.blood?80:40;
-function rdDoor([x,z,turn],kind){
-  const g=new THREE.Group(),col={relic:0xb27bff,heal:0x46d07a,weapon:0x4a86ff,trap:0xff6ad5}[kind],frame=new THREE.MeshLambertMaterial({color:0x2a2422,emissive:0x1a0806});
+// info is [sign, color] for a way out; rewards name their own.
+function rdDoor([x,z,turn],kind,info,to){
+  const [text,col]=info||{relic:['RELIC',0xb27bff],heal:[`HEAL ${rdHealAmt()} HP`,0x46d07a],weapon:['WEAPON',0x4a86ff],trap:['SECRET',0xff6ad5]}[kind];
+  const g=new THREE.Group(),frame=new THREE.MeshLambertMaterial({color:0x2a2422,emissive:0x1a0806});
   for(const s of [-1,1])bx(g,.45,3.6,.6,s*1.55,1.8,0,frame);bx(g,3.55,.45,.6,0,3.8,0,frame);
   bx(g,2.65,3.55,.08,0,1.8,0,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.4,depthWrite:false}));
-  const tag=nameTag({relic:'RELIC',heal:`HEAL ${rdHealAmt()} HP`,weapon:'WEAPON',trap:'SECRET'}[kind],col);tag.position.y=4.5;tag.scale.set(3.6,.9,1);g.add(tag);
-  g.position.set(x,0,z);g.rotation.y=turn;scene.add(g);RD.doors.push({g,x,z,kind});
+  const tag=nameTag(text,col);tag.position.y=4.5;tag.scale.set(3.6,.9,1);g.add(tag);
+  g.position.set(x,0,z);g.rotation.y=turn;scene.add(g);RD.doors.push({g,x,z,kind,to,armed:false}); // armed once you have been clear of it
 }
-// After a fight one door is always a weapon and the other a relic or a heal. The market sells weapons itself.
-function rdDoors(){const fight=RD.seq[RD.room].k==='fight',k=fight?['weapon',RD.rng()<.5?'relic':'heal']:['relic','heal'];if(RD.rng()<.5)k.reverse();const d=rdRoomNow().doors;rdDoor(d[0],k[0]);rdDoor(d[1],k[1]);rdSecretDoor()}
+// The reward for a fight, or the market's free one. A fight always offers a weapon against a relic or a heal; the market sells weapons itself.
+function rdDoors(){rdDoorsFree();const fight=RD.seq[RD.room].k==='fight',k=fight?['weapon',RD.rng()<.5?'relic':'heal']:['relic','heal'];if(RD.rng()<.5)k.reverse();const d=rdRoomNow().doors;rdDoor(d[0],k[0]);rdDoor(d[1],k[1]);rdSecretDoor()}
 function rdCleared(){
   clearProjs();P.hp=Math.min(P.maxHp,P.hp+(P.maxHp-P.hp)*.15);
   if(RD.room===RD.seq.length-1){RD.phase='done';P.result='win';P.endT=1.6;rdSettle(true);banner('Rift cleared');return}
   if(RD.seq[RD.room].k==='boss'){ // on to the next biome, patched up
     P.hp=Math.min(P.maxHp,P.hp+(P.maxHp-P.hp)*.6);RD.tonic=RD_TONICS;rdOffer();banner(`${RD_BIOMES[RD.seq[RD.room].bio].n} cleared · tonic refilled`)}
-  else if(RD.room===0)rdOfferOmens();else{RD.phase='doors';rdDoors();banner('Room clear · pick a door')}
+  else{if(RD.seq[RD.room].keyed)rdKeyDrop(); // a safety net: the Keybearer's death has normally done this
+    if(RD.depth===0)rdOfferOmens();else{RD.phase='doors';rdDoors();banner('Room clear · pick a reward')}}
   tone(400,900,.3,.14,'triangle');
   if(RD.om.elite)rdRare('Rare relic');
 }
@@ -462,19 +472,21 @@ function rdTick(dt){
   for(let i=RD.sparks.length-1;i>=0;i--){const s=RD.sparks[i];s.t-=dt;s.g.rotation.y+=dt*9;if(s.t<=0){scene.remove(s.g);freeGeo(s.g);RD.sparks.splice(i,1);rdArea(s.p,3.5,65*s.n,'Phase Anklet',0xb27bff)}}
   // Clones and pylons come back within a room, so dead ones are cleared away.
   for(let i=bots.length-1;i>=0;i--){const b=bots[i];if(b.rd&&b.rd.prop&&!b.alive&&b.dyingT<=0){scene.remove(b.mesh);freeGeo(b.mesh);bots.splice(i,1)}}
-  if(RD.go){rdRoom(RD.room+1);return}
+  if(RD.go){rdOnward();return}
   if(RD.trap){rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdTrapTick(dt);return}
-  rdHazards(dt);rdRelicTick();rdSecretTick(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdOrbTick(dt);const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
+  rdHazards(dt);rdRelicTick();rdSecretTick(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdOrbTick(dt);rdExploreTick(dt);const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
   if(RD.phase==='fight'){
     rdFeed();
     if(RD.queue.length||bots.some(b=>b.rd&&(b.alive||b.dyingT>0)))return;
     RD.wait-=dt;if(RD.wait>0)return;
     const w=s.k==='boss'?(RD.wave<(RD.om.crown?3:1)?[]:null):RD_BIOMES[s.bio].waves[s.w][RD.wave];
     if(!w){rdCleared();return}
-    rdFreeFoes();if(s.k==='boss'){const b=RD_BOSSES[s.boss]();if(RD.om.crown)rdCrown(b)}else rdWave(w);RD.wave++;RD.wait=1.5;
+    rdFreeFoes();if(s.k==='boss'){const b=RD_BOSSES[s.boss]();if(RD.om.crown)rdCrown(b)}else{rdWave(w);if(s.keyed&&RD.wave===1)rdKeybearer()}RD.wave++;RD.wait=1.5;
   }else if(RD.phase==='doors'){
-    const door=RD.doors.find(o=>hyp(P.p[0]-o.x,P.p[2]-o.z)<1.5&&P.p[1]<2);if(!door)return;
-    if(door.kind==='trap')rdTrapEnter();else if(door.kind==='relic')rdOffer();else if(door.kind==='weapon')rdOfferArms();else{P.hp=Math.min(P.maxHp,P.hp+rdHealAmt());tone(600,900,.15,.12,'sine');rdRoom(RD.room+1)}
+    const door=RD.doors.find(o=>{const d=hyp(P.p[0]-o.x,P.p[2]-o.z);if(d>2.4)o.armed=true;return o.armed&&d<1.5&&P.p[1]<2});if(!door)return;
+    if(door.kind==='go')rdGo(door);
+    else if(door.kind==='trap')rdTrapEnter();
+    else{rdDoorsFree();if(door.kind==='relic')rdOffer();else if(door.kind==='weapon')rdOfferArms();else{P.hp=Math.min(P.maxHp,P.hp+rdHealAmt());tone(600,900,.15,.12,'sine');RD.go=true}}
   }
 }
 // Every frame: gold arrows toward off-screen attackers, and a low-health tint since health never regenerates.

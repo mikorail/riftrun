@@ -103,26 +103,38 @@ async function smokeMode(h,mode,shots){
   return `${at.map}, ${at.bots} bots at start, ${r.t.toFixed(0)}s played`;
 }
 
-// A whole Descent run, god mode on: kill what spawns, take the first choice in every panel, walk into a door.
+// A whole Descent run, god mode on: kill what spawns, take the first choice in every panel, walk into a door. Visits every room.
 async function smokeDescent(h,shots){
   await h.startMode('descent');
-  const rooms=[];let last='',same=0;
+  const rooms=['hub'];let last='',same=0,at=0;
   for(let i=0;i<400;i++){
     const s=await h.eval(`if(state!=='play')return {state};
       if(P.endT>0){smoke.step(3,true)}
       else if(RD.offer&&RD.phase!=='doors'){smoke.step(.8,true);smoke.tap('Digit1');smoke.step(.1,true)}
-      else if(RD.phase==='doors'){const d=RD.doors.find(o=>o.kind!=='weapon')||RD.doors[0];if(d){P.p=[d.x,.06,d.z];P.v=[0,0,0]}smoke.step(.2,true)}
+      else if(RD.phase==='doors'){
+        // rewards first. Then the biome's rooms: wing A, the market, wing B, the vault chest, the boss.
+        const s=RD.seq[RD.room],go=to=>RD.doors.find(o=>o.kind==='go'&&o.to===to);
+        let d=RD.doors.find(o=>o.kind!=='go'&&o.kind!=='weapon')||RD.doors.find(o=>o.kind!=='go');
+        const chest=RD.ex&&s.k==='vault'&&!s.chest&&RD.ex.caches.find(c=>c.got==='chest');
+        if(!d&&!chest){const b=RD.room-RD.room%RD_PER,N=rdBiomeNodes();
+          const want=!N[1].done?1:!N[3].seen?3:!N[2].done?2:RD.keys||N[0].open&&!N[4].chest?4:5; // round the ring
+          // breadth first over the doors, to the first step of the shortest way there
+          const q=[[RD.room,null]],seen=new Set([RD.room]);
+          while(q.length){const [n,first]=q.shift();if(n===b+want){d=go(first);break}for(const m of rdLinks(n))if(!seen.has(m)){seen.add(m);q.push([m,first??m])}}}
+        // a door that just appeared under you only works once you have stepped away from it
+        if(d&&!d.armed){const [x,z]=rdRoomNow().start;P.p=[x,.06,z];P.v=[0,0,0];smoke.step(.1,true)}
+        const at=chest||d;if(at){P.p=[at.x,chest?at.y:.06,at.z];P.v=[0,0,0]}smoke.step(.2,true)}
       else{mouseL=true;smoke.step(1.5,true);mouseL=false;for(const b of bots)if(b.rd&&b.alive)damageBot(b,1e6,'p',false,'Smoke');smoke.step(.3,true)}
       return {state,room:RD.on?RD.room:-1,kind:RD.on&&RD.seq[RD.room].k,phase:RD.phase,wave:RD.wave,hp:RD.on&&RD.boss?Math.round(RD.boss.hp):0,map:MAPS[curMap][0]}`);
     if(s.state!=='play')break;
-    if(rooms.length===s.room){rooms.push(s.kind);if(shots)await h.shot(`descent-${s.room+1}-${s.kind}`,shots)}
+    if(at!==s.room){at=s.room;rooms.push(s.kind);if(shots)await h.shot(`descent-${rooms.length}-${s.kind}`,shots)}
     const k=JSON.stringify(s);same=k===last?same+1:0;last=k;
     if(same>=30)throw new Error('the run is stuck at '+k);
   }
   const end=await h.eval(`return {state,result:P.result,head:$('resh').textContent}`);
   if(shots)await h.shot('descent-end',shots);
   if(end.state!=='over'||end.result!=='win')throw new Error('the run did not finish as a win: '+JSON.stringify({...end,last}));
-  return `${rooms.join(', ')}: ${end.head}`;
+  return `${rooms.length} room visits (${rooms.join(', ')}): ${end.head}`;
 }
 
 async function main(argv){

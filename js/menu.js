@@ -40,7 +40,7 @@ function mapBg(i){const t=THEMES[MAPS[i][1]],img=mapThumb(i);return `--a:${hx(t.
 function renderHome(){renderDaily();
   const m=MODES[S.mode]||MODES[0],rd=m.id==='descent',c=$('cur'),any=S.randMap&&!rd;
   c.style.cssText=any?'--a:#2a2f33;--b:#454c52;--c:#1c2023':mapBg(rd?rdMap(0):S.map);
-  c.innerHTML=`<small>${rd?'3 biomes · 12 rooms · one life':`${esc(m.n)}${m.id==='loot'?' · 10 waves':` · ${S.bots} bots`} · ${DIFFN[S.diff|0]}`}</small><b>${esc(rd?m.n:any?'Random map':MAPS[S.map][0])}</b><small>Change mode or map</small>`;
+  c.innerHTML=`<small>${rd?'3 biomes · one life':`${esc(m.n)}${m.id==='loot'?' · 10 waves':` · ${S.bots} bots`} · ${DIFFN[S.diff|0]}`}</small><b>${esc(rd?m.n:any?'Random map':MAPS[S.map][0])}</b><small>Change mode or map</small>`;
   showPv('pv-home');previewPlayerChar()}
 function renderPause(){$('pausewhat').textContent=modeOf().n+' · '+MAPS[curMap][0]}
 function renderSettings(){const p=state==='pause';$('pmatch').hidden=!p||sub.settings!=='general';$('t-settings').querySelector('.body').classList.toggle('withmatch',p);
@@ -195,8 +195,8 @@ function renderPlay(){
 }
 function renderDescent(){
   const boss={warden:'Furnace Warden',matriarch:'Glass Matriarch',leviathan:'Bog Leviathan'};
-  $('rdrooms').innerHTML=Object.values(RD_BIOMES).map(B=>`<div class="room" style="${mapBg(rdMap(B.arena))}"><small>${B.n} · 4 rooms</small><b>${boss[B.boss]}</b></div>`).join('');
-  $('rdnote').innerHTML=`The biomes come in a random order. Each is two fights, a market that takes scrap from your kills, and its boss. Some later rooms are changed: low gravity, mirrored or volatile dead. After room 1 and at the first market you can take an omen. ${kb('ShiftLeft')} (L3 on a controller) dashes. Melee parries gold attacks. ${kb('KeyV')} (D-pad down) drinks a tonic. Bots, difficulty and power draft do not apply here.`;
+  $('rdrooms').innerHTML=Object.values(RD_BIOMES).map(B=>`<div class="room" style="${mapBg(rdMap(B.arena))}"><small>${B.n} · 2 wings</small><b>${boss[B.boss]}</b></div>`).join('');
+  $('rdnote').innerHTML=`The biomes come in a random order. Each is a hub: two wings to fight through, a market that takes scrap from your kills, a locked vault and its boss. Clear both wings to open the boss. An elite in one wing carries the vault key. Look for secrets. Hold ${kb('KeyM')} for the map. Some later rooms are changed: low gravity, mirrored or volatile dead. After the first fight and at the first market you can take an omen. ${kb('ShiftLeft')} (L3 on a controller) dashes. Melee parries gold attacks. ${kb('KeyV')} (D-pad down) drinks a tonic. Bots, difficulty and power draft do not apply here.`;
   rdMetaMenu();
   const found=RD_RELICS.filter(r=>S.relics.includes(r.id));
   $('rdrelics').innerHTML=found.map(r=>`<div class="relic">${uiIcon(r.ic,'dic')}<div><b>${r.n}</b><small>${r.d}</small></div></div>`).join('')||'<p class="muted">None yet. Clear a room and take the relic door.</p>';
