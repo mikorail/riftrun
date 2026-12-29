@@ -15,14 +15,14 @@ function rdHubBuild(key,seed){
   rdDeck(-18,-12,-28,-18,3);rdStairs(-6,-23,-1,0,0,3,4);
   rdDeck(4,12,22,28,3);rdStairs(-2,25,1,0,0,3,4);
   rdPillar(-10,6,6);rdPillar(10,8,7);rdPillar(12,-6,5);
-  rdClutter(R,rand,14,rdKeep(R,[0,-4],[19,21],[25,21],[19,-21],[25,-21],[16,-12],[7,-12],[-24,20]));
+  rdClutter(R,rand,14,rdKeep(R,RD_SHRINE,[0,-4],[19,21],[25,21],[19,-21],[25,-21],[16,-12],[7,-12],[-24,20]));
 }
 function rdVaultBuild(key,seed){
   const R=RDROOM[key],rand=srng(seed);rdShell(R,rand);
   rdDeck(-6,6,-18,-10,1.5);rdStairs(0,-7,0,-1,0,1.5,6);
   rdDeck(12,18,-12,-2,3);rdStairs(15,4,0,-1,0,3,4);
-  // the secret ledge is behind the thick pillar, too high for a jump
-  addBox(-20,7.4,0,4,.6,6,pc(3),'stone');addBox(-15,0,0,3,11,5,pc(1),'brick');rdDecal(-15,11,0,3.6,.4,5.6,pc(3));
+  // the secret ledge is behind the thick pillar, too high for a jump. Solid to the floor, so a short grapple slides up it, not under it
+  addBox(-19.5,0,0,5,8,8,pc(1),'brick');rdDecal(-19.5,7.9,0,5.2,.1,8.2,pc(3));addBox(-21.6,8,0,.8,5,8,pc(2),'metal');rdDecal(-21.15,11.6,0,.08,.4,8,pc(4));addBox(-15,0,0,3,11,5,pc(1),'brick');rdDecal(-15,11,0,3.6,.4,5.6,pc(3));
   for(const s of [-1,1])for(const z of [-19,11])rdPillar(s*8,z,8,1.6);
   rdClutter(R,rand,8,rdKeep(R,[0,-14],[0,-7],[15,4],[-18,0],[-12,0]));
 }
@@ -127,7 +127,7 @@ function rdExplorePlace(s){
       // zigzags on the face you can see
       for(const [y,z,a] of [[.7,20.4,.7],[1.6,21,-.6],[2.5,20.5,.8],[3.3,21.3,-.5],[1.4,22,.9],[2.9,22.2,-1],[.9,19.6,-.8]])rdtBox(X.crack.g,.05,1.3,.1,17.96,y,z,RD_DARK).rotation.x=a;
     }
-    cache('got1',26,0,21,'CACHE',()=>{RD.scrap+=60;RD.tonic=Math.min(RD_TONICS+1,RD.tonic+1);banner('Secret · 60 scrap and a tonic')});
+    cache('got1',26,0,21,'CACHE',()=>{RD.scrap+=60;RD.tonic=Math.min(RD_TONICS+1,RD.tonic+1);RD.pearls++;banner('Secret · 60 scrap, a tonic and a pearl')});
     if(!s.sw){
       const gate=new THREE.Group();g.add(gate);X.gate={box:keep(rdSolid(gate,19,0,-21,2,9,6,RD_DARK)),g:gate};
       for(let z=-23.5;z<-18;z+=1)rdtBox(gate,.25,9,.25,17.9,4.5,z,RD_BARS);
@@ -138,10 +138,10 @@ function rdExplorePlace(s){
     // the turret: its bolts are the only thing that trips the switch
     keep(rdSolid(g,7,0,-12,.9,1.1,.9,RD_BARS));
     const orb=rdtBox(g,.5,.5,.5,7,1.45,-12,RDT_MAT.iron);X.turret={orb,p:[7,0,-12],team:1,name:'Rune turret',rd:{dmg:1}};
-    cache('got2',26,0,-21,'CACHE',()=>{const r=RD_RELICS[(RD.rng()*RD_RELICS.length)|0],k=rdGive(r.id,1);banner(`Secret · ${r.n}${k>1?' ×2':''}`)});
+    cache('got2',26,0,-21,'CACHE',()=>{const r=RD_RELICS[(RD.rng()*RD_RELICS.length)|0],k=rdGive(r.id,1);RD.pearls++;banner(`Secret · ${r.n}${k>1?' ×2':''} and a pearl`)});
   }else{
     cache('chest',0,1.5,-14,'VAULT',()=>{RD.scrap+=80;rdOffer();RD.picks=2;rdRelicPanel();banner('Vault · 80 scrap and two relics')});
-    cache('got3',-20.5,8,0,'SECRET',()=>{RD.scrap+=40;RD.souls+=25;banner('Secret · 25 souls and 40 scrap')});
+    cache('got3',-20.5,8,0,'SECRET',()=>{RD.scrap+=40;RD.souls+=25;RD.pearls++;banner('Secret · 25 souls, 40 scrap and a pearl')});
   }
   mapBaseId=-1;
 }

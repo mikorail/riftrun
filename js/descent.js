@@ -186,15 +186,15 @@ function rdStart(){
   RD.on=true;RD.rng=srng((Math.random()*233280)|0);RD.rel={};RD.mel=null;RD.swings=0;RD.t=0;RD.nade=P.nade;P.nade=NADES.indexOf('frag');
   rdMetaStart();P.maxHp=P.hp=rdBaseHp();$('hud').classList.add('rd');buildAbil();
   RD.seq=rdSequence();RD.rush=RD.leech=RD.leechAt=RD.sipAt=RD.ledgerCd=0;RD.ledgerHit=false;
-  RD.strain={};RD.burst={};RD.melEl=null;RD.depth=RD.keys=0;RD.omenShop=false;rdOmenReset();rdRollGuns();rdSecretRoll();rdRoom(0);
+  RD.strain={};RD.burst={};RD.melEl=null;rdShrineStart();RD.depth=RD.keys=0;RD.omenShop=false;rdOmenReset();rdRollGuns();rdSecretRoll();rdRoom(0);
 }
 function rdClear(){
   rdFreeFoes();rdFreeRoom();rdArrows.innerHTML='';
   if(RD.on){P.nade=RD.nade;panel('');applyDailyGrav()}
-  RD.strain={};RD.burst={};rdOmenReset();RD.on=false;RD.mel=RD.melEl=null;RD.offer=null;RD.go=false;P.maxHp=100;$('hud').classList.remove('rd');
+  RD.strain={};RD.burst={};rdShrineStart();rdOmenReset();RD.on=false;RD.mel=RD.melEl=null;RD.offer=null;RD.go=false;P.maxHp=100;$('hud').classList.remove('rd');
 }
 function rdFreeFoes(){RD.boss=null;RD.queue.length=0;for(let i=bots.length-1;i>=0;i--){const b=bots[i];if(!b.rd)continue;scene.remove(b.mesh);freeGeo(b.mesh);bots.splice(i,1)}}
-function rdFreeRoom(){RD.splinters.length=0;rdFreeArena();rdArmsClear();rdStatusClear();rdSecretFree();rdTrapFree();rdOrbFree();rdExploreFree();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
+function rdFreeRoom(){RD.splinters.length=0;rdFreeArena();rdArmsClear();rdStatusClear();rdSecretFree();rdTrapFree();rdOrbFree();rdExploreFree();rdShrineFree();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
 // Swaps in a map and puts the player at its start. Rooms and the secret stage both come through here.
 function rdLoad(m){
   rdFreeFoes();rdFreeRoom();clearProjs();clearEffects();releaseGrapple();
@@ -212,12 +212,12 @@ function rdLoad(m){
 }
 // from: the node you left by a door, or 'secret' on the way back from the trap stage.
 function rdRoom(i,from){
-  const s=RD.seq[i];RD.mod=null;RD.room=i;RD.bi=(i/RD_PER)|0;rdDepthSet(s);RD.mod=s.mod||null;rdLoad(rdMap(s.m));
+  const s=RD.seq[i];RD.mod=null;RD.room=i;RD.bi=(i/RD_PER)|0;rdDepthSet(s);rdShrineBiome();RD.mod=s.mod||null;rdLoad(rdMap(s.m));
   const fight=!s.done&&(s.k==='fight'||s.k==='boss'),first=!s.seen;s.seen=true;
   RD.wave=0;RD.wait=s.k==='boss'?2:1.5;RD.phase=fight?'fight':'doors';rdSecretPlace(i);rdOmenHud();
   if(!fight&&from!==undefined)rdArrive(from); // a fight starts at its own start spot, clear of the spawns
   if(s.boss==='warden')rdArena();
-  rdExplorePlace(s);
+  rdExplorePlace(s);rdShrinePlace(s);
   if(s.k==='hub'||s.k==='vault'||s.done)rdExits();
   if(s.k==='market'){rdStall();
     // A free relic or heal the first time, as before. Omens are offered twice a run: after the first fight and at the first market.
@@ -261,6 +261,7 @@ function rdFoe(type,name,kind,sk,mesh,p,hp,sc,rd){
     p,v:[0,0,0],r:.4,h:1.95,sc,ground:false,hp,hpMax:hp,alive:true,noResp:1,respawnT:0,dyingT:0,kills:0,deaths:0,target:null,react:0,fireT:0,burst:0,scanT:0,strafe:RD.rng()<.5?-1:1,strafeT:0,goal:null,path:null,pi:0,wpT:0,wpD:1e9,
     stuck:0,jumpCD:0,yaw,yawT:yaw,walk:0,revealT:0,fireMark:0,stun:0,recoilT:0,flinchT:0,hitFx:0,hitFz:1,deathVar:0,deathFx:0,deathFz:1,slideT:0,cash:0,vest:false,
     rd:{type,block:0,cd:1+RD.rng()*1.2,rest:0,tell:0,burst:0,shotT:0,lunge:0,rec:0,stag:0,hit:false,dir:[0,0],dmg:(1+.12*(RD.depth%4))*(1+.25*RD.bi),strip:0,shcd:0,fimm:0,dizzyCd:0,zcd:0,tick:.5,...rd}};
+  const hard=rdRiskMult();b.hp=b.hpMax=Math.round(b.hp*hard);b.rd.dmg*=hard; // shrine risk
   mesh.position.set(p[0],p[1],p[2]);mesh.rotation.y=yaw;scene.add(mesh);bots.push(b);
   return b;
 }
@@ -341,6 +342,7 @@ function rdHurt(b,dmg,att,wname,tag,head){
   if(att!=='p')return b.boss?Math.max(0,Math.min(dmg,b.hp-rdFloor(b))):dmg; // a turned enemy can't skip a phase either
   const hit=rdHit(b,dmg,wname,tag,head);dmg=hit.dmg*rdTaken(b);
   if(RD.om.glass&&wname!=='Paint burst')dmg*=1.6; // here so every source gets it; paint is a share of health
+  if(RD.pearl.heart&&wname!=='Paint burst')dmg*=2;
   if(wname!=='Paint burst')dmg=rdRelicDmg(dmg);
   if(tag!=='auto')rdLeech();
   dmg=b.boss?rdBossHurt(b,dmg,wname,tag,hit.kind):rdArmor(b,rdShielded(b,dmg,wname,tag),hit.kind);
@@ -361,8 +363,8 @@ function rdShielded(b,dmg,wname,tag){
 /* parry */
 function rdParry(idx){
   if(!P.inMatch||P.dead||RD.parryCd>0)return;
-  RD.parryT=.18;RD.parryCd=.18+.55;
-  if(!RD.mel&&(MELEES[idx!==undefined?idx:S.melee|0]||MELEES[0]).parry)RD.blockT=.24;
+  const tight=rdCursed('hands')?.65:1;RD.parryT=.18*tight;RD.parryCd=.18+.55;
+  if(!RD.mel&&(MELEES[idx!==undefined?idx:S.melee|0]||MELEES[0]).parry)RD.blockT=.24*tight;
   rdRecall();
 }
 function rdParried(){
@@ -386,9 +388,9 @@ function rdDeflect(q,dt){
 
 /* dash */
 function rdDash(){
-  if(state!=='play'||!P.inMatch||P.dead||RD.ch<=0||RD.dashT>0||P.susT>0)return;
+  if(state!=='play'||!P.inMatch||P.dead||RD.ch<=0&&!rdTide()||RD.dashT>0||P.susT>0)return;
   const f=moveWish();let dx=f[0],dz=f[1],L=hyp(dx,dz);if(!L){dx=-Math.sin(P.yaw);dz=-Math.cos(P.yaw);L=1}
-  RD.dir=[dx/L,dz/L];RD.ch--;if(RD.cd<=0)RD.cd=2.6;RD.dashT=.24;RD.inv=.22;RD.lance=.9;releaseGrapple();P.wr=null;P.slide=0;SFX.wall();
+  RD.dir=[dx/L,dz/L];if(rdTide())P.hp=Math.max(5,P.hp-5);else{RD.ch--;if(RD.cd<=0)RD.cd=2.6}RD.dashT=.24;RD.inv=.22;RD.lance=.9;releaseGrapple();P.wr=null;P.slide=0;SFX.wall();
   const n=rdN('anklet');
   if(n){const g=new THREE.Mesh(new THREE.OctahedronGeometry(.28),new THREE.MeshBasicMaterial({color:0xb27bff}));g.position.set(P.p[0],P.p[1]+.8,P.p[2]);scene.add(g);RD.sparks.push({g,p:[P.p[0],P.p[1],P.p[2]],t:.5,n})}
 }
@@ -426,6 +428,7 @@ function rdRelicPanel(){
 function rdPick(n){
   if(!rdOn()||!RD.offer||P.dead||!P.inMatch)return false;
   if(RD.offer[0].om){rdPickOmen(n);return true}
+  if(RD.offer[0].deal){rdShrinePick(n);return true}
   if(RD.offer[0].shop){rdBuy(n);return true}
   if(RD.offer[0].arm){rdPickArm(n);return true}
   if(RD.offer[0].strain){rdPickStrain(n);return true}
@@ -457,6 +460,7 @@ function rdCleared(){
     if(RD.depth===0)rdOfferOmens();else{RD.phase='doors';rdDoors();banner('Room clear · pick a reward')}}
   tone(400,900,.3,.14,'triangle');
   if(RD.om.elite)rdRare('Rare relic');
+  rdShrineCleared();
 }
 // Past every floor rectangle, so on or beyond a wall. Pits are inside the rectangles.
 const rdOutside=p=>!rdRoomNow().floor.some(([a,b,c,d])=>p[0]>=a&&p[0]<=b&&p[2]>=c&&p[2]<=d);
@@ -474,7 +478,7 @@ function rdTick(dt){
   for(let i=bots.length-1;i>=0;i--){const b=bots[i];if(b.rd&&b.rd.prop&&!b.alive&&b.dyingT<=0){scene.remove(b.mesh);freeGeo(b.mesh);bots.splice(i,1)}}
   if(RD.go){rdOnward();return}
   if(RD.trap){rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdTrapTick(dt);return}
-  rdHazards(dt);rdRelicTick();rdSecretTick(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdOrbTick(dt);rdExploreTick(dt);const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
+  rdHazards(dt);rdRelicTick();rdSecretTick(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdOrbTick(dt);rdExploreTick(dt);rdShrineTick();const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
   if(RD.phase==='fight'){
     rdFeed();
     if(RD.queue.length||bots.some(b=>b.rd&&(b.alive||b.dyingT>0)))return;

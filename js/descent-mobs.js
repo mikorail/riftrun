@@ -136,7 +136,7 @@ Object.assign(RD_FOE,{
 });
 
 /* ---------- bosses. Both reuse the Warden's phase floors, stagger bar, armor and death. ---------- */
-const rdBossDmg=()=>1+.2*RD.bi;
+const rdBossDmg=()=>(1+.2*RD.bi)*rdRiskMult();
 function rdBossMake(type,name,mesh,p,hp,sc,r,h,rd){
   const sk=SHOOTERS.find(s=>s.b==='heavy')||SHOOTERS[0];
   const b=rdFoe(type,name,'heavy',sk,mesh,p,Math.round(hp*(1+.3*RD.bi)),sc,{glow:mesh.userData.glow,die:rdWardenDie,ph:1,act:'',t:0,n:0,cd:2.5,open:0,bar:0,...rd});

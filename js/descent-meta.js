@@ -53,6 +53,7 @@ function rdTonic(){
 function rdTonicTick(dt){if(RD.heal>0){const h=Math.min(RD.heal,RD_TONIC_HP*dt);RD.heal-=h;P.hp=Math.min(P.maxHp,P.hp+h)}}
 // Impact Plating soaks damage first.
 function rdPlate(dmg){
+  dmg=rdShrineHurt(dmg);
   if(dmg>0&&rdN('ledger')&&!(RD.ledgerCd>0)){RD.ledgerCd=6;RD.leech=3;RD.ledgerHit=true}
   const a=Math.min(RD.shield,dmg);if(a>0){RD.shield-=a;tone(1100,700,.07,.08,'triangle')}return dmg-a}
 
@@ -92,7 +93,7 @@ function rdStallTick(){
 /* HUD line under the health bar */
 const rdPurseEl=document.createElement('div');rdPurseEl.id='rdpurse';$('vit').appendChild(rdPurseEl);
 function rdPurseHud(){
-  const t=`<span>Scrap <b>${RD.scrap}</b></span><span>Souls <b>${RD.souls}</b></span>${RD.keys?`<span>Key <b>${RD.keys}</b></span>`:''}${RD.shield>0?`<span>Shield <b>${Math.ceil(RD.shield)}</b></span>`:''}`;
+  const t=`<span>Scrap <b>${RD.scrap}</b></span><span>Souls <b>${RD.souls}</b></span>${RD.keys?`<span>Key <b>${RD.keys}</b></span>`:''}${RD.pearls?`<span>Pearls <b>${RD.pearls}</b></span>`:''}${RD.shield>0?`<span>Shield <b>${Math.ceil(RD.shield)}</b></span>`:''}`;
   if(rdPurseEl.dataset.t!==t)rdPurseEl.innerHTML=rdPurseEl.dataset.t=t;
 }
 

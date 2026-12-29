@@ -16,26 +16,27 @@ const rdOmenEl=document.createElement('div');rdOmenEl.id='rdomens';$('hud').appe
 
 const rdMaxCh=()=>(RD.om.lowg?3:2)+(RD.up?RD.up.dash:0);
 const rdHaste=()=>RD.om.sky?1.25:1;
-const rdEspd=E=>(RD.om.blood?1.25:1)*(E.elite==='swift'?1.35:1);
+const rdEspd=E=>(RD.om.blood?1.25:1)*(rdCursed('frenzy')?1.25:1)*(E.elite==='swift'?1.35:1);
 const rdGrav=()=>{if(RD.om.lowg)GRAV*=.55};
 function rdOmenReset(){RD.om={};RD.queue=[];RD.picks=0;RD.eliteN=0;RD.sky={t:0,at:null,armed:false};rdOmenHud()}
-function rdOmenHud(){rdOmenEl.innerHTML=[...RD_OMENS.filter(o=>RD.om[o.id]),...RD_STRAINS.filter(o=>RD.strain[o.id]),...RD_BURSTS.filter(o=>RD.burst[o.id])].map(o=>`<span>${uiIcon(o.ic,'mic')}${o.n}</span>`).join('')+(RD.mod?`<span>${uiIcon('grav','mic')}Room: ${RD_MODS[RD.mod]}</span>`:'')}
+function rdOmenHud(){rdOmenEl.innerHTML=[...RD_OMENS.filter(o=>RD.om[o.id]),...RD_STRAINS.filter(o=>RD.strain[o.id]),...RD_BURSTS.filter(o=>RD.burst[o.id])].map(o=>`<span>${uiIcon(o.ic,'mic')}${o.n}</span>`).join('')+rdPactHud()+(RD.mod?`<span>${uiIcon('grav','mic')}Room: ${RD_MODS[RD.mod]}</span>`:'')}
 
 /* offer: after the first room, and on reaching the market */
 function rdOfferOmens(){
   const pool=RD_OMENS.filter(o=>!RD.om[o.id]);
-  RD.offer=[0,1,2].map(()=>({om:pool.splice((RD.rng()*pool.length)|0,1)[0]}));RD.phase='omen';RD.armT=.6; // a late weapon-switch press must not pick one
-  panel('<h4 class="phead">Take an omen?</h4>'+RD.offer.map(({om},i)=>`<div class="prow"><kbd>${i+1}</kbd>${uiIcon(om.ic,'pic')}<span><b>${om.n}</b><small>${om.d}</small><small class="rdwin">${om.w}</small></span></div>`).join('')+'<div class="prow"><kbd>4</kbd><span><b>Skip</b></span></div>');
+  if(!pool.length){RD.phase='doors';rdDoors();return} // nothing left to take
+  RD.offer=[0,1,2].slice(0,pool.length).map(()=>({om:pool.splice((RD.rng()*pool.length)|0,1)[0]}));RD.phase='omen';RD.armT=.6; // a late weapon-switch press must not pick one
+  panel('<h4 class="phead">Take an omen?</h4>'+RD.offer.map(({om},i)=>`<div class="prow"><kbd>${i+1}</kbd>${uiIcon(om.ic,'pic')}<span><b>${om.n}</b><small>${om.d}</small><small class="rdwin">${om.w}</small></span></div>`).join('')+`<div class="prow"><kbd>${RD.offer.length+1}</kbd><span><b>Skip</b></span></div>`);
 }
 function rdPickOmen(n){
-  if(RD.armT>0||n>3)return;
+  if(RD.armT>0||n>RD.offer.length)return;
   const o=RD.offer[n];RD.offer=null;panel('');
   if(o)rdTakeOmen(o.om.id);
   RD.phase='doors';rdDoors();
 }
 function rdTakeOmen(id){
   RD.om[id]=true;rdOmenHud();
-  if(id==='glass'){P.maxHp=Math.round(rdBaseHp()/2);P.hp=Math.min(P.hp,P.maxHp)}
+  if(id==='glass')rdSetMax();
   else if(id==='lowg'){rdGrav();RD.ch++}
   else if(id==='elite')RD.eliteN=(RD.rng()*2)|0;
   banner(RD_OMENS.find(o=>o.id===id).n);tone(220,660,.5,.18,'sawtooth');

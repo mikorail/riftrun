@@ -6,6 +6,7 @@ Detailed briefs for other agents are in [tasks/README.md](tasks/README.md). That
 
 Written but not yet played:
 
+- Price shrines (T46): are the deals worth it, pearl rarity, curses, the easier vault ledge
 - Descent exploration (T45): run length at 18 to 24 room visits, finding the hub doors and secrets, the vault ledge, the map
 - Frost and Mire (T44): length of a 12-room run, Glass Matriarch and Bog Leviathan fights, room modifiers, biome difficulty steps
 - Descent market and souls (T43): prices, drop rates, tonic timing, soul reclaim, an old save from your own browser
@@ -70,6 +71,7 @@ Written but not yet played:
 
 ## Done
 
+- Rift Descent price shrines for health, risk and pearls (checked by script, not played)
 - Rift Descent biome hubs with wings, a locked vault, keys and secrets (checked by script, not played)
 - Rift Descent biomes: Frost and Mire, two bosses, four enemies, room modifiers, eight relics (checked by script, not played)
 - Rift Descent market, field tonic, souls and unlocks (checked by script, not played)

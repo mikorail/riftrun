@@ -109,7 +109,7 @@ function rdRollGuns(){
 }
 // Volatile: the kill bursts once.
 function rdDead(b,dt){
-  if(!b.rd.counted){b.rd.counted=true;if(!b.rd.prop){rdLoot(b);rdOmenDead(b);rdDeathBurst(b);rdCorpse(b)}}
+  if(!b.rd.counted){b.rd.counted=true;if(!b.rd.prop){rdLoot(b);rdOmenDead(b);rdPearlDead(b);rdDeathBurst(b);rdCorpse(b)}}
   if(b.rd.vol){b.rd.vol=false;rdArea([b.p[0],b.p[1]+1,b.p[2]],4,45,'Volatile',0xff8a5a)}
   if(b.rd.die)b.rd.die(b,dt);
 }

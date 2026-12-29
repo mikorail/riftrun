@@ -207,7 +207,7 @@ function rdTrapTick(dt){
   if(T.cp<2&&px>31&&px<37&&Math.abs(pz+32)<4){T.cp=2;banner('Checkpoint 2 of 3');tone(600,900,.15,.12,'sine')}
   if(P.ground&&py>21.9&&Math.abs(px-sx)<4.3&&Math.abs(pz-sz)<4.3){ // checkpoint 3 is the prize
     T.done=true;T.gem.visible=false;releaseGrapple();tone(400,1200,.4,.18,'triangle');
-    const clean=!T.hits;rdOffer();if(clean)rdRare('No hits');else banner('Prize');
+    const clean=!T.hits;rdOffer();RD.pearls++;if(clean)rdRare('No hits · a pearl');else banner('Prize · a pearl');
   }
   else if(P.ground&&py<.5&&hyp(px-RDT.skip[0],pz-RDT.skip[1])<1.6)rdTrapLeave('Skipped the secret stage');
 }
