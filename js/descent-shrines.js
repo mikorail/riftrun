@@ -30,7 +30,7 @@ function rdPactHud(){
 
 /* the altar and its deals. Rolled once, kept on the hub node */
 function rdShrineRoll(){
-  const pick=a=>a[(RD.rng()*a.length)|0],pool=RD_RELICS.slice(),take=()=>pool.splice((RD.rng()*pool.length)|0,1)[0];
+  const rand=rdGen('shrine:'+RD.room),pick=a=>a[(rand()*a.length)|0],pool=RD_RELICS.slice(),take=()=>pool.splice((rand()*pool.length)|0,1)[0];
   const risk=pick([...Object.keys(RD_CURSES),'hard']),left=Object.keys(RD_PEARLS).filter(k=>!RD.pearl[k]);
   return {used:false,deals:[{deal:'health',r:take(),cut:pick([.25,.3,.35,.4])},{deal:'risk',r:take(),risk},...(left.length?[{deal:'pearl',id:pick(left)}]:[])]};
 }

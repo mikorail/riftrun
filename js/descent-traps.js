@@ -18,7 +18,7 @@ const rdtNear=(x,z)=>hyp(P.p[0]-x,P.p[2]-z)<18;
 
 /* the secret: reach the ledge in one of the two fight rooms */
 // The ledges are in the Cinder rooms, wherever that biome fell in the order.
-function rdSecretRoll(){RD.sec={i:RD.seq.findIndex(s=>s.bio==='cinder'&&s.k==='fight')+(RD.rng()<.5?0:1),found:false,used:false,o:null}}
+function rdSecretRoll(){RD.sec={i:RD.seq.findIndex(s=>s.bio==='cinder'&&s.k==='fight')+(rdGen('secret')()<.5?0:1),found:false,used:false,o:null}}
 function rdSecretPlace(i){
   if(!RD.sec||i!==RD.sec.i||RD.sec.found)return;
   const [lx,y,z,w,d]=RD_LEDGES[RD.seq[i].m],x=RD.mod==='mirror'?-lx:lx,g=new THREE.Group();

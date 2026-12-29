@@ -183,13 +183,13 @@ const rdArrows=document.createElement('div');rdArrows.id='rdarrows';$('hud').app
 
 /* run */
 function rdStart(){
-  RD.on=true;RD.rng=srng((Math.random()*233280)|0);RD.rel={};RD.mel=null;RD.swings=0;RD.t=0;RD.nade=P.nade;P.nade=NADES.indexOf('frag');
+  RD.on=true;RD.rng=srng((Math.random()*233280)|0);rdSpeedStart();RD.rel={};RD.mel=null;RD.swings=0;RD.t=0;RD.nade=P.nade;P.nade=NADES.indexOf('frag');
   rdMetaStart();P.maxHp=P.hp=rdBaseHp();$('hud').classList.add('rd');buildAbil();
   RD.seq=rdSequence();RD.rush=RD.leech=RD.leechAt=RD.sipAt=RD.ledgerCd=0;RD.ledgerHit=false;
   RD.strain={};RD.burst={};RD.melEl=null;rdShrineStart();RD.depth=RD.keys=0;RD.omenShop=false;rdOmenReset();rdRollGuns();rdSecretRoll();rdRoom(0);
 }
 function rdClear(){
-  rdFreeFoes();rdFreeRoom();rdArrows.innerHTML='';
+  rdFreeFoes();rdFreeRoom();rdSpeedEnd();rdArrows.innerHTML='';
   if(RD.on){P.nade=RD.nade;panel('');applyDailyGrav()}
   RD.strain={};RD.burst={};rdShrineStart();rdOmenReset();RD.on=false;RD.mel=RD.melEl=null;RD.offer=null;RD.go=false;P.maxHp=100;$('hud').classList.remove('rd');
 }
@@ -417,9 +417,9 @@ function rdReload(){const n=rdN('coil');if(n)rdArea([P.p[0],P.p[1]+.2,P.p[2]],6,
 // Damage multiplier for the shot just taken from the magazine.
 function rdMetro(w){const n=rdN('metro');if(!n||!w.mag)return 1;const k=w.energy?P.ammo[P.wi]:w.mag-P.ammo[P.wi];return k>0&&k%4===0?1+.7*n:1}
 function rdOffer(){
-  const pool=RD_RELICS.slice();RD.offer=[0,1,2].map(()=>pool.splice((RD.rng()*pool.length)|0,1)[0]);RD.phase='pick';
+  const rand=rdGen('relic:'+RD.room),pool=RD_RELICS.slice();RD.offer=[0,1,2].map(()=>pool.splice((rand()*pool.length)|0,1)[0]);RD.phase='pick';
   // One of the three is a venom or a burst when the run can use one.
-  const more=rdExtras();if(more.length)RD.offer[(RD.rng()*3)|0]=more[(RD.rng()*more.length)|0];RD.picks=RD.om.swarm?2:1;rdRelicPanel();
+  const more=rdExtras();if(more.length)RD.offer[(rand()*3)|0]=more[(rand()*more.length)|0];RD.picks=RD.om.swarm?2:1;rdRelicPanel();
 }
 function rdRelicPanel(){
   panel(`<h4 class="phead">${RD.picks>1?'Pick two relics':'Pick a relic'}</h4>`+RD.offer.map((r,i)=>`<div class="prow"><kbd>${i+1}</kbd>${uiIcon(r.ic,'pic')}<span><b>${r.n}${RD.om.blood&&!r.take?' ×2':''}</b><small>${r.d}${rdN(r.id)?` · have ${rdN(r.id)}`:''}</small></span></div>`).join(''));
@@ -450,13 +450,13 @@ function rdDoor([x,z,turn],kind,info,to){
   g.position.set(x,0,z);g.rotation.y=turn;scene.add(g);RD.doors.push({g,x,z,kind,to,armed:false}); // armed once you have been clear of it
 }
 // The reward for a fight, or the market's free one. A fight always offers a weapon against a relic or a heal; the market sells weapons itself.
-function rdDoors(){rdDoorsFree();const fight=RD.seq[RD.room].k==='fight',k=fight?['weapon',RD.rng()<.5?'relic':'heal']:['relic','heal'];if(RD.rng()<.5)k.reverse();const d=rdRoomNow().doors;rdDoor(d[0],k[0]);rdDoor(d[1],k[1]);rdSecretDoor()}
+function rdDoors(){rdDoorsFree();const rand=rdGen('doors:'+RD.room),fight=RD.seq[RD.room].k==='fight',k=fight?['weapon',rand()<.5?'relic':'heal']:['relic','heal'];if(rand()<.5)k.reverse();const d=rdRoomNow().doors;rdDoor(d[0],k[0]);rdDoor(d[1],k[1]);rdSecretDoor()}
 function rdCleared(){
   clearProjs();P.hp=Math.min(P.maxHp,P.hp+(P.maxHp-P.hp)*.15);
-  const mod=RD.seq[RD.room].k==='boss'?rdModGrant(RD.seq[RD.room].boss):'';
+  const mod=RD.seq[RD.room].k==='boss'?rdModGrant(RD.seq[RD.room].boss):'',split=RD.sr&&RD.seq[RD.room].k==='boss'?rdSpeedSplit():'';
   if(RD.room===RD.seq.length-1){RD.phase='done';P.result='win';P.endT=1.6;rdSettle(true);banner('Rift cleared');return}
   if(RD.seq[RD.room].k==='boss'){ // on to the next biome, patched up
-    P.hp=Math.min(P.maxHp,P.hp+(P.maxHp-P.hp)*.6);RD.tonic=RD_TONICS;rdOffer();banner(`${RD_BIOMES[RD.seq[RD.room].bio].n} cleared · tonic refilled${mod?` · ${mod} unlocked`:''}`)}
+    P.hp=Math.min(P.maxHp,P.hp+(P.maxHp-P.hp)*.6);RD.tonic=RD_TONICS;rdOffer();banner(`${RD_BIOMES[RD.seq[RD.room].bio].n} cleared · tonic refilled${mod?` · ${mod} unlocked`:''}${split}`)}
   else{if(RD.seq[RD.room].keyed)rdKeyDrop(); // a safety net: the Keybearer's death has normally done this
     if(RD.depth===0)rdOfferOmens();else{RD.phase='doors';rdDoors();banner('Room clear · pick a reward')}}
   tone(400,900,.3,.14,'triangle');
@@ -467,6 +467,7 @@ function rdCleared(){
 const rdOutside=p=>!rdRoomNow().floor.some(([a,b,c,d])=>p[0]>=a&&p[0]<=b&&p[2]>=c&&p[2]<=d);
 // Room flow, from updateModes.
 function rdTick(dt){
+  if(RD.sr&&rdSpeedTick(dt))return;
   if(!RD.on||P.dead||P.endT>0)return;RD.t+=dt;
   // Over the edge is the moat: it costs health and puts you back where you last stood.
   // Low gravity can carry a double jump over a wall: anything outside the outline goes back, like a fall into the moat.

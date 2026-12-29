@@ -268,9 +268,13 @@ function rdArmsClear(){
 
 /* getting one: the weapon door. The market sells them too (descent-meta.js) */
 function rdStock(){
-  const held=[RD.mel,...WEAP.map(w=>w.rd)],pool=Object.keys(RDW).filter(k=>!held.includes(k));
-  const els=Object.keys(RD_ELEM);
-  return [0,1,2].map(()=>{const id=pool.splice((RD.rng()*pool.length)|0,1)[0];return {arm:1,id,el:els[(RD.rng()*els.length)|0]}});
+  const rand=rdGen('arms:'+RD.room),els=Object.keys(RD_ELEM);
+  return rdDraw(rand,Object.keys(RDW),[RD.mel,...WEAP.map(w=>w.rd)],3).map(id=>({arm:1,id,el:els[(rand()*els.length)|0]}));
+}
+// Orders the whole list first and then leaves out what you hold, so a speedrun's stock barely depends on what you carry.
+function rdDraw(rand,keys,held,n){
+  const a=keys.slice();for(let i=a.length-1;i>0;i--){const j=(rand()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}
+  return a.filter(k=>!held.includes(k)).slice(0,n);
 }
 function rdArmPanel(title,last){
   panel(`<h4 class="phead">${title}</h4>`+RD.offer.map((o,i)=>{const W=RDW[o.id];return `<div class="prow"><kbd>${i+1}</kbd>${uiIcon(W.ic,'pic')}<span><b>${RD_ELEM[o.el]} ${W.n}</b><small>${W.d} · ${RD_ELEM_D[o.el]} · replaces ${W.melee?'your melee':esc(WEAP[P.wi].name)}</small></span></div>`}).join('')+last);

@@ -5,9 +5,11 @@ const RD_MODULES={
   filter:{n:'Spore Filter',boss:'leviathan',by:'Bog Leviathan',at:'cinder',way:'toxic curtain',tag:'NEEDS FILTER',col:0x8ae85a,hint:'Toxic curtain · needs the Spore Filter'},
 };
 const rdModAt=bio=>Object.keys(RD_MODULES).find(k=>RD_MODULES[k].at===bio);
+// A speedrun opens every gate without writing to the save.
+const rdHasMod=id=>!!(RD.sr||S.rd.mods[id]);
 // From rdCleared on a boss. Saved at once, so dying or leaving later keeps it. Returns the name when it is new.
 function rdModGrant(boss){
-  const id=Object.keys(RD_MODULES).find(k=>RD_MODULES[k].boss===boss);if(!id||S.rd.mods[id])return '';
+  const id=Object.keys(RD_MODULES).find(k=>RD_MODULES[k].boss===boss);if(!id||rdHasMod(id))return '';
   S.rd.mods[id]=1;saveS();RD.newMods.push(RD_MODULES[id].n);return RD_MODULES[id].n;
 }
 const rdSheet=(col,opacity)=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity,depthWrite:false,side:THREE.DoubleSide});
@@ -15,12 +17,12 @@ const RD_HEAT=rdSheet(0xff5a14,.6),RD_FUME=rdSheet(0x6ad03a,.6),RD_FUMEOPEN=rdSh
 // The alcove is in the west of every hub: a neck from x -18 to -22, z -18 to -12, then the room. The ring hangs on the near face.
 const RD_RINGAT=[-18,4,-15],RD_GATEREWARD={
   seal:()=>{RD.scrap+=80;banner('Lava cache · 80 scrap')},
-  piton:()=>{const r=RD_RELICS[(RD.rng()*RD_RELICS.length)|0],k=rdGive(r.id,1);banner(`Crystal cache · ${r.n}${k>1?' ×2':''}`)},
+  piton:()=>{const r=RD_RELICS[(rdGen('cache:'+RD.room)()*RD_RELICS.length)|0],k=rdGive(r.id,1);banner(`Crystal cache · ${r.n}${k>1?' ×2':''}`)},
   filter:()=>{RD.souls+=30;RD.tonic=Math.min(RD_TONICS+1,RD.tonic+1);banner('Spore cache · 30 souls and a tonic')},
 };
 // From rdExplorePlace in a hub. The box goes in X.boxes and the meshes in X.g, so rdExploreFree removes both.
 function rdModPlace(s,X,cache){
-  const id=rdModAt(s.bio),M=RD_MODULES[id],have=!!S.rd.mods[id];
+  const id=rdModAt(s.bio),M=RD_MODULES[id],have=rdHasMod(id);
   // a lid, so nobody grapples over the walls and drops in
   const lid=rdSolid(X.g,-25,9,-16,14,.6,12,RD_BARS);X.boxes.push(lid);X.g.children[X.g.children.length-1].castShadow=false;
   cache('got4',-26,0,-15,'CACHE',RD_GATEREWARD[id]);
@@ -55,7 +57,7 @@ function rdModTick(dt,s){
 }
 // One line on the Descent map: the gate in this biome and whether you can open it.
 function rdModMapLine(H){
-  const id=rdModAt(H.bio),M=RD_MODULES[id],have=!!S.rd.mods[id];
+  const id=rdModAt(H.bio),M=RD_MODULES[id],have=rdHasMod(id);
   const t=H.got4?'cache taken':!have?`needs ${M.n}`:id==='piton'&&!H.gate?'grapple the ring':'open';
   return [`${M.way[0].toUpperCase()+M.way.slice(1)} · ${t}`,have||H.got4?M.col:0xff5a4a];
 }

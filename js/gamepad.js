@@ -13,7 +13,7 @@ const PAD_KEYS=[
   ['D-Right','Harpoon'],['L3','Holo decoy, Rift Descent dash'],
   ['R3','Melee, parry, rip battery'],['Back','Map (hold)'],
   ['Back+D-Up','Time bend'],['Back+D-Down','Pulse blade'],
-  ['Back+D-Left','Portal'],['Back+D-Right','Switch grenade'],
+  ['Back+D-Left','Portal'],['Back+D-Right','Switch grenade'],['Back+Y','Restart speedrun (hold)'],
   ['Start','Pause or resume'],['Menus: D-pad, LS','Move'],
   ['Menus: A, B','Select, back'],['Menus: LB, RB','Change tab'],
   ['Menus: LT, RT','Change section'],['Menus: RS','Scroll'],
@@ -231,7 +231,9 @@ function pollPad(dt){
     if(P.veh||!hold&&nearVehicle())pressAction('KeyU');
     else{_padSetKey('KeyT',true);pressAction(hold?'KeyT':'KeyR')}
   }else if(fall(2))_padSetKey('KeyT',false);
-  if(rise(3)&&!P.veh&&WEAP.length>1)switchWeapon((P.wi+1)%WEAP.length);
+  // Back+Y held restarts a speedrun.
+  const again=!!RD.sr&&cur[8]&&cur[3];_padSetKey('Backspace',again);
+  if(rise(3)&&!again&&!P.veh&&WEAP.length>1)switchWeapon((P.wi+1)%WEAP.length);
 
   // LB / RB with a short chord window so LB + RB triggers Titan without firing grapple or grenade first.
   const lb=cur[4],rb=cur[5];

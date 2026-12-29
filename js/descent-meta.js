@@ -7,7 +7,8 @@ const RD_UNLOCKS=[
 ];
 const rdBaseHp=()=>120+15*(RD.up?RD.up.hp:0);
 
-function rdMetaStart(){Object.assign(RD,{up:{...S.rd.up},scrap:0,souls:0,tonic:RD_TONICS,heal:0,shield:0,settled:false,gain:0,left:0,newMods:[]})}
+// A speedrun takes no health or dash unlocks, so times compare.
+function rdMetaStart(){Object.assign(RD,{up:{...S.rd.up,...(RD.sr?{hp:0,dash:0}:{})},scrap:0,souls:0,tonic:RD_TONICS,heal:0,shield:0,settled:false,gain:0,left:0,newMods:[]})}
 
 /* drops, once per enemy death */
 function rdLoot(b){
@@ -21,17 +22,18 @@ function rdLoot(b){
 /* souls. A win banks them all. A death banks a share and leaves the rest at this room depth, replacing any older pile. */
 function rdSettle(win){
   if(!RD.on||RD.settled)return;RD.settled=true;
+  if(RD.sr){if(win)rdSpeedFinish();return} // no souls and no pile: the seed is the same every time
   RD.gain=win?RD.souls:Math.floor(RD.souls*RD_KEEP);RD.left=RD.souls-RD.gain;
   S.rd.souls+=RD.gain;
   if(!win)S.rd.drop=RD.left?{n:RD.left,room:RD.depth}:null;
   saveS();
 }
-const rdResult=()=>RD.settled?` · ${RD.gain} souls banked${RD.left?` · ${RD.left} left in room ${RD.depth+1}`:''}${RD.newMods.map(n=>` · ${n} unlocked`).join('')}`:'';
+const rdResult=()=>RD.sr?rdSpeedResult():RD.settled?` · ${RD.gain} souls banked${RD.left?` · ${RD.left} left in room ${RD.depth+1}`:''}${RD.newMods.map(n=>` · ${n} unlocked`).join('')}`:'';
 const RD_SOULMAT=new THREE.MeshBasicMaterial({color:0x9fe8ff});
 // The pile from an earlier death, on a floor spot of the room at that depth.
 function rdOrbPlace(s){
   // A market can be skipped, so a pile left in one also shows up at its biome's boss.
-  const d=S.rd.drop;if(!d||d.room!==s.d&&!(s.k==='boss'&&d.room===s.d-1&&!s.done))return;
+  const d=S.rd.drop;if(RD.sr||!d||d.room!==s.d&&!(s.k==='boss'&&d.room===s.d-1&&!s.done))return;
   const g=new THREE.Group(),gem=new THREE.Mesh(RDT_GEO.gem,RD_SOULMAT);gem.position.y=1.1;g.add(gem);
   const tag=nameTag(`${d.n} SOULS`,0x9fe8ff);tag.position.y=2.4;tag.scale.set(3.6,.9,1);g.add(tag);
   const p=rdSpot(false);g.position.set(p[0],0,p[2]);scene.add(g);RD.orb={g,gem};
@@ -59,9 +61,9 @@ function rdPlate(dmg){
 
 /* market: stand at the counter and buy with number keys. Walking off closes the list. */
 function rdShopStock(){
-  const held=WEAP.map(w=>w.rd),guns=Object.keys(RDW).filter(k=>!RDW[k].melee&&!held.includes(k)),els=Object.keys(RD_ELEM),pool=RD_RELICS.slice();
-  return [...[0,1,2].map(()=>({shop:'relic',r:pool.splice((RD.rng()*pool.length)|0,1)[0]})),
-    {shop:'gun',id:guns[(RD.rng()*guns.length)|0],el:els[(RD.rng()*els.length)|0]},{shop:'tonic'}];
+  const rand=rdGen('shop:'+RD.room),guns=Object.keys(RDW).filter(k=>!RDW[k].melee),els=Object.keys(RD_ELEM),pool=RD_RELICS.slice();
+  return [...[0,1,2].map(()=>({shop:'relic',r:pool.splice((rand()*pool.length)|0,1)[0]})),
+    {shop:'gun',id:rdDraw(rand,guns,WEAP.map(w=>w.rd),1)[0],el:els[(rand()*els.length)|0]},{shop:'tonic'}];
 }
 const rdCanBuy=o=>!o.sold&&RD.scrap>=RD_PRICE[o.shop]&&(o.shop!=='tonic'||RD.tonic<RD_TONICS);
 function rdShopPanel(){
@@ -93,7 +95,7 @@ function rdStallTick(){
 /* HUD line under the health bar */
 const rdPurseEl=document.createElement('div');rdPurseEl.id='rdpurse';$('vit').appendChild(rdPurseEl);
 function rdPurseHud(){
-  const t=`<span>Scrap <b>${RD.scrap}</b></span><span>Souls <b>${RD.souls}</b></span>${RD.keys?`<span>Key <b>${RD.keys}</b></span>`:''}${RD.pearls?`<span>Pearls <b>${RD.pearls}</b></span>`:''}${RD.shield>0?`<span>Shield <b>${Math.ceil(RD.shield)}</b></span>`:''}`;
+  const t=`${RD.sr?rdSpeedHud():''}<span>Scrap <b>${RD.scrap}</b></span>${RD.sr?'':`<span>Souls <b>${RD.souls}</b></span>`}${RD.keys?`<span>Key <b>${RD.keys}</b></span>`:''}${RD.pearls?`<span>Pearls <b>${RD.pearls}</b></span>`:''}${RD.shield>0?`<span>Shield <b>${Math.ceil(RD.shield)}</b></span>`:''}`;
   if(rdPurseEl.dataset.t!==t)rdPurseEl.innerHTML=rdPurseEl.dataset.t=t;
 }
 

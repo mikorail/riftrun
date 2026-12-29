@@ -95,6 +95,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `descent-explore.js` | Descent biome hub: hub and vault rooms, doors between rooms, Rift Key, secrets, hub map |
 | `descent-shrines.js` | Descent price shrines: health, curse, difficulty and Rift Pearl deals, pearl relics |
 | `descent-modules.js` | Descent modules (`S.rd.mods`), one per boss, and the optional gate in each hub's west alcove |
+| `descent-speed.js` | Speedrun: seed code and `rdGen`, clock and splits, ghost, hold to restart. Stored under `riftrun-speed`, not `riftrun` |
 | `boot.js` | Starts everything. Must stay last |
 
 ## Rules
@@ -178,4 +179,5 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 - Boss helpers in Descent are bots with `rd.prop` (clones, pylons): no loot, omens or venom, and they are removed when dead. A dived boss has `phT>0`, so `rdHurt` and targeting skip it.
 - Rift Descent weapons live in `RDW` (`descent-arsenal.js`), never in `ARCH` or `MELEES`. A new one needs an entry there, a model branch in `rdArmModel`, and for a gun a branch in `rdFire`. Its `LO` entry is `{rd:id}` and `RD.mel` holds the melee. Neither is saved.
 - Rift Descent omens: spawn enemies with `rdSpawn` then `rdFeed` (keeps 14 alive at most), use `rdMaxCh()` for dash charges and `rdGive` for relics. Size anything on the Warden by `b.rd.k`, which Triple crown sets.
+- Rift Descent speedrun (`descent-speed.js`): anything a run rolls for the player (rooms, offers, drops, shop stock, elite traits) draws from `rdGen(key)`, never `RD.rng` directly, which is for combat. Put the room in the key. A speedrun writes no souls, pile or modules; test ownership with `rdHasMod(id)`.
 - Escape any user-typed or weapon name with `esc()` before putting it in HTML.

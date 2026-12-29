@@ -298,6 +298,8 @@ details #keys,details #padkeys{margin-top:8px}
 .unlock{display:flex!important;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;color:var(--ink)}
 .unlock em{font-style:normal;color:var(--teal);text-align:right}
 .unlock small{display:block;font-size:12px;color:var(--ink2)}
+.rdseed{display:flex;align-items:center;gap:8px;margin-top:6px}.rdseed input{flex:1;min-width:0;min-height:36px;padding:0 8px;border-radius:var(--rad);border:1px solid var(--border);background:var(--surface2);color:var(--ink);font:inherit;font-weight:700;text-transform:uppercase}
+.rdseed .opt{width:auto}#rdspeed p{margin:6px 0 0}
 .unlock[aria-disabled=true]{cursor:default}.unlock[aria-disabled=true] span,.unlock[aria-disabled=true] em{opacity:.5}
 
 /* loadout, collection, settings */

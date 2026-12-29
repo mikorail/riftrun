@@ -258,7 +258,7 @@ function rdExtras(){
 }
 // The first poison weapon of a run: pick 1 of 3 venoms. after is 'go' from a door, 'doors' from the stall.
 function rdOfferStrain(after){
-  const pool=RD_STRAINS.slice();RD.offer=[0,1,2].map(()=>({strain:pool.splice((RD.rng()*pool.length)|0,1)[0]}));RD.after=after;RD.phase='strain';RD.armT=.5;
+  const rand=rdGen('strain'),pool=RD_STRAINS.slice();RD.offer=[0,1,2].map(()=>({strain:pool.splice((rand()*pool.length)|0,1)[0]}));RD.after=after;RD.phase='strain';RD.armT=.5;
   panel('<h4 class="phead">Pick a venom</h4>'+RD.offer.map(({strain:s},i)=>`<div class="prow"><kbd>${i+1}</kbd>${uiIcon(s.ic,'pic')}<span><b>${s.n}</b><small>${s.d}</small></span></div>`).join(''));
 }
 function rdPickStrain(n){

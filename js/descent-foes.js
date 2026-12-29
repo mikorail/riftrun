@@ -104,8 +104,8 @@ function rdMod(w,elem,trait){
 }
 // One gun gets Flare and the other Rime, so switching guns can Shatter.
 function rdRollGuns(){
-  const e=RD.rng()<.5?['flare','rime']:['rime','flare'],t=Object.keys(RD_TRAIT);
-  WEAP.forEach((w,i)=>rdMod(w,e[i%2],t.splice((RD.rng()*t.length)|0,1)[0]));
+  const rand=rdGen('guns'),e=rand()<.5?['flare','rime']:['rime','flare'],t=Object.keys(RD_TRAIT);
+  WEAP.forEach((w,i)=>rdMod(w,e[i%2],t.splice((rand()*t.length)|0,1)[0]));
 }
 // Volatile: the kill bursts once.
 function rdDead(b,dt){

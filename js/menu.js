@@ -17,7 +17,7 @@ function openMenu(){$('stash').textContent=S.stash|0;setTab(state==='pause'?'pau
 function renderTab(){if(sub[tab])renderSub();({home:renderHome,play:renderPlay,loadout:renderLoadoutTab,collection:renderCollection,settings:renderSettings,pause:renderPause})[tab]();placePlay()}
 function placePlay(){const b=$('play'),rd=(MODES[S.mode]||MODES[0]).id==='descent';
   if(tab==='home')move(b,'slot-home');else if(tab==='pause')move(b,'slot-pause');else if(tab==='play')move(b,rd?'slot-rd':'slot-play');
-  if(!b.disabled)b.textContent=tab==='pause'?'Resume':tab==='play'?(rd?'Start descent':'Play'):state==='over'?'Play again':'Play'}
+  if(!b.disabled)b.textContent=tab==='pause'?'Resume':tab==='play'?(rd?RDSR.on?'Start speedrun':'Start descent':'Play'):state==='over'?'Play again':'Play'}
 function goTab(t){setTab(t);const b=$('tabs').querySelector(`[data-t="${t}"]`);if(b)b.focus()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)});
 for(const n of document.querySelectorAll('#panel .sub'))n.addEventListener('click',e=>{const b=e.target.closest('button');if(b){sub[tab]=b.dataset.s;renderTab()}});
@@ -197,7 +197,7 @@ function renderDescent(){
   const boss={warden:'Furnace Warden',matriarch:'Glass Matriarch',leviathan:'Bog Leviathan'};
   $('rdrooms').innerHTML=Object.values(RD_BIOMES).map(B=>`<div class="room" style="${mapBg(rdMap(B.arena))}"><small>${B.n} · 2 wings</small><b>${boss[B.boss]}</b></div>`).join('');
   $('rdnote').innerHTML=`The biomes come in a random order. Each is a hub: two wings to fight through, a market that takes scrap from your kills, a locked vault and its boss. Clear both wings to open the boss. An elite in one wing carries the vault key. Look for secrets. Hold ${kb('KeyM')} for the map. Some later rooms are changed: low gravity, mirrored or volatile dead. After the first fight and at the first market you can take an omen. ${kb('ShiftLeft')} (L3 on a controller) dashes. Melee parries gold attacks. ${kb('KeyV')} (D-pad down) drinks a tonic. Bots, difficulty and power draft do not apply here.`;
-  rdMetaMenu();
+  rdSpeedMenu();rdMetaMenu();
   const found=RD_RELICS.filter(r=>S.relics.includes(r.id));
   $('rdrelics').innerHTML=found.map(r=>`<div class="relic">${uiIcon(r.ic,'dic')}<div><b>${r.n}</b><small>${r.d}</small></div></div>`).join('')||'<p class="muted">None yet. Clear a room and take the relic door.</p>';
 }

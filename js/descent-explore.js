@@ -139,7 +139,7 @@ function rdExplorePlace(s){
     keep(rdSolid(g,7,0,-12,.9,1.1,.9,RD_BARS));
     const orb=rdtBox(g,.5,.5,.5,7,1.45,-12,RDT_MAT.iron);X.turret={orb,p:[7,0,-12],team:1,name:'Rune turret',rd:{dmg:1}};
     rdModPlace(s,X,cache);
-    cache('got2',26,0,-21,'CACHE',()=>{const r=RD_RELICS[(RD.rng()*RD_RELICS.length)|0],k=rdGive(r.id,1);RD.pearls++;banner(`Secret · ${r.n}${k>1?' ×2':''} and a pearl`)});
+    cache('got2',26,0,-21,'CACHE',()=>{const r=RD_RELICS[(rdGen('cache:'+RD.room)()*RD_RELICS.length)|0],k=rdGive(r.id,1);RD.pearls++;banner(`Secret · ${r.n}${k>1?' ×2':''} and a pearl`)});
   }else{
     cache('chest',0,1.5,-14,'VAULT',()=>{RD.scrap+=80;rdOffer();RD.picks=2;rdRelicPanel();banner('Vault · 80 scrap and two relics')});
     cache('got3',-20.5,8,0,'SECRET',()=>{RD.scrap+=40;RD.souls+=25;RD.pearls++;banner('Secret · 25 souls, 40 scrap and a pearl')});

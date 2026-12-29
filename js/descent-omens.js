@@ -23,9 +23,9 @@ function rdOmenHud(){rdOmenEl.innerHTML=[...RD_OMENS.filter(o=>RD.om[o.id]),...R
 
 /* offer: after the first room, and on reaching the market */
 function rdOfferOmens(){
-  const pool=RD_OMENS.filter(o=>!RD.om[o.id]);
+  const rand=rdGen('omen:'+RD.room),pool=RD_OMENS.filter(o=>!RD.om[o.id]);
   if(!pool.length){RD.phase='doors';rdDoors();return} // nothing left to take
-  RD.offer=[0,1,2].slice(0,pool.length).map(()=>({om:pool.splice((RD.rng()*pool.length)|0,1)[0]}));RD.phase='omen';RD.armT=.6; // a late weapon-switch press must not pick one
+  RD.offer=[0,1,2].slice(0,pool.length).map(()=>({om:pool.splice((rand()*pool.length)|0,1)[0]}));RD.phase='omen';RD.armT=.6; // a late weapon-switch press must not pick one
   panel('<h4 class="phead">Take an omen?</h4>'+RD.offer.map(({om},i)=>`<div class="prow"><kbd>${i+1}</kbd>${uiIcon(om.ic,'pic')}<span><b>${om.n}</b><small>${om.d}</small><small class="rdwin">${om.w}</small></span></div>`).join('')+`<div class="prow"><kbd>${RD.offer.length+1}</kbd><span><b>Skip</b></span></div>`);
 }
 function rdPickOmen(n){
@@ -38,13 +38,13 @@ function rdTakeOmen(id){
   RD.om[id]=true;rdOmenHud();
   if(id==='glass')rdSetMax();
   else if(id==='lowg'){rdGrav();RD.ch++}
-  else if(id==='elite')RD.eliteN=(RD.rng()*2)|0;
+  else if(id==='elite')RD.eliteN=(rdGen('elitefirst')()*2)|0;
   banner(RD_OMENS.find(o=>o.id===id).n);tone(220,660,.5,.18,'sawtooth');
 }
 
 /* rewards */
 function rdGive(id,n){const k=n*(RD.om.blood?2:1);RD.rel[id]=rdN(id)+k;return k}
-function rdRare(label){const r=RD_RELICS[(RD.rng()*RD_RELICS.length)|0],k=rdGive(r.id,2);banner(`${label}: ${r.n} ×${k}`);tone(500,1200,.3,.16,'triangle')}
+function rdRare(label){const r=RD_RELICS[(rdGen('rare:'+RD.room)()*RD_RELICS.length)|0],k=rdGive(r.id,2);banner(`${label}: ${r.n} ×${k}`);tone(500,1200,.3,.16,'triangle')}
 
 /* enemies. Extra ones wait here for a free place */
 function rdSpawn(type,at){RD.queue.push([type,at])}
@@ -55,7 +55,7 @@ function rdFeed(){
 }
 function rdWave(types){for(const t of types)for(let i=RD.om.swarm?2:1;i>0;i--)rdSpawn(t);rdFeed()}
 // Every other enemy, so it is half of them and not a coin toss each time.
-function rdEliteRoll(){if(!RD.om.elite||!(RD.eliteN++&1))return null;const k=Object.keys(RD_TRAITS);return k[(RD.rng()*k.length)|0]}
+function rdEliteRoll(){if(!RD.om.elite||!(RD.eliteN++&1))return null;const k=Object.keys(RD_TRAITS);return k[(rdGen('elite:'+RD.room)()*k.length)|0]}
 // Triple crown: a smaller Warden. Everything sized off the body follows E.k.
 function rdCrown(b){
   const k=RD_CROWN,n=RD.wave+1,first=b.name;b.rd.k=k;b.sc*=k;b.r*=k;b.h*=k;b.hp=b.hpMax=Math.round(b.hpMax*.38);b.mesh.scale.setScalar(k);b.name=`${first} ${n}/3`;

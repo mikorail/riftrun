@@ -367,7 +367,7 @@ function updateHUD(dt){
   if(!P.dead&&!P.titan&&!P.veh&&!P.rodeo){const nv=nearVehicle();if(nv&&!pr)pr=`Press ${kb('KeyU')} to drive ${esc(nv.spec.name)}`}
   if(EXT.p&&EXT.hold>0&&!P.dead)pr='Extracting… '+Math.round(EXT.hold/8*100)+'%';
   const pe=$('prompt');if(pe.dataset.t!==pr){pe.dataset.t=pr;pe.innerHTML=pr;pe.style.display=pr?'block':'none'}
-  const m=Math.max(0,Math.ceil(RD.on?RD.t:BOMB.on?BOMB.t:PAYLOAD.on?PAYLOAD.t:matchT));$('timer').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+  const m=Math.max(0,Math.ceil(RD.on?RD.sr?Math.floor(RD.sr.t):RD.t:BOMB.on?BOMB.t:PAYLOAD.on?PAYLOAD.t:matchT));$('timer').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
   {const mo=modeOf(),ap=allPlayers();let a,b,c,d;
   if(mo.id==='descent'){a='Room';b=RD.trap?'Secret':{hub:'Hub',vault:'Vault'}[RD.seq[RD.room].k]||(RD.depth+1)+' / '+RD_DEPTHS;c=RD.trap?'Hits':'Enemies';d=RD.trap?RD.trap.hits:bots.filter(x=>x.alive).length}
   else if(mo.id==='loot'){a='Wave';b=P.wave+' / 10';c='Level';d='Lv '+P.lvl+' · '+P.lives+(P.lives===1?' life':' lives')}
