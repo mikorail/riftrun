@@ -80,13 +80,15 @@ function rdHit(b,dmg,wname,tag,head){
   if(luck){dmg*=1.5;burst(rdMid(b,1.5),0xffffff,6,6,.25)}
   if(src.w&&src.w.trait==='exec'&&b.hp<b.hpMax*.3)dmg*=1.5;
   const s=RDS_OF[src.el];
-  if(s)rdApply(b,s,s==='chill'?clamp(dmg/120,.2,.5):1);
+  const core=rdN('cinder'),hot=core>0&&RD.rng()<.6*(1-1/(1+.5*core)); // Cinder Core
+  if(s)rdApply(b,s,s==='chill'?clamp(dmg/120,.2,.5):hot&&s==='burn'?2:1);
+  if(hot&&s!=='burn')rdApply(b,'burn',1);
   const bleed=(src.blade?1:0)+(src.el==='edge'&&(crit||src.blade)?1:0);
   if(bleed)rdApply(b,'bleed',bleed);
   return {dmg,kind:src.kind,zap:src.el==='volt'&&crit&&!RDS.noChain?dmg*.6:0};
 }
 // Rime + Volt: a chilled, shocked enemy takes more.
-const rdTaken=b=>{const st=rdSt(b.rd);return (st.chill.n>0||b.rd.frozen>0)&&st.shock.n>0?1.25:1};
+const rdTaken=b=>{const st=rdSt(b.rd);return (st.chill.n>0||b.rd.frozen>0)&&st.shock.n>0?1.25+.15*rdN('funnel'):1};
 // Added up per enemy, so a shotgun blast to the head is one chain.
 function rdZap(b,dmg){RDS.zaps.set(b,(RDS.zaps.get(b)||0)+dmg)}
 function rdZaps(){
@@ -109,9 +111,9 @@ function rdStatus(b,dt){
   const E=b.rd,st=rdSt(E);E.shcd-=dt;E.strip-=dt;E.fimm-=dt;E.dizzyCd-=dt;
   const thaw=()=>{st.chill.n=st.chill.t=0;b.slowT=b.slowS=0;if(E.frozen){E.frozen=0;b.stun=0;E.fimm=3}}; // a few seconds before it can freeze again
   if(E.shatter){E.shatter=0;st.burn.n=st.burn.t=0;thaw();E.shcd=2;E.strip=4;
-    tone(1900,300,.25,.2,'triangle');burst(rdMid(b,1),0xffffff,18,9,.5);banner('Shatter');rdArea(rdMid(b,1),3.5,55,'Shatter',0xd89aff)}
+    tone(1900,300,.25,.2,'triangle');burst(rdMid(b,1),0xffffff,18,9,.5);banner('Shatter');const f=rdN('funnel');rdArea(rdMid(b,1),3.5+.5*f,55*(1+.5*f),'Shatter',0xd89aff)}
   if(E.toxic){E.toxic=0;st.burn.n=st.burn.t=st.poison.n=st.poison.t=0;E.shcd=2;
-    noise(.3,700,.7,.35);burst(rdMid(b,1),0xb6f23a,22,8,.6);banner('Toxic blast');rdArea(rdMid(b,1),4,55,'Toxic blast',0x9be84a)}
+    noise(.3,700,.7,.35);burst(rdMid(b,1),0xb6f23a,22,8,.6);banner('Toxic blast');const f=rdN('funnel');rdArea(rdMid(b,1),4+.5*f,55*(1+.5*f),'Toxic blast',0x9be84a)}
   if(!b.alive)return;
   if(E.frozen>0){E.frozen-=dt;b.stun=Math.max(b.stun,.05);b.v[0]=b.v[2]=0;if(E.frozen<=0)thaw()}
   let any=false;
@@ -189,6 +191,7 @@ function rdDeathBurst(b){
   if(had.bleed&&RD.burst.bleed){rdShards(p,RDS_MAT.spike);rdNova(p,30,'Blood spikes',0xd81e3c,'bleed',2)}
   if(had.shock&&RD.burst.shock)rdNova(p,35,'Arc ring',0x9a7cff,'shock',1);
   if(had.poison&&RD.strain.gas)rdCloud(p);
+  if((had.burn||had.chill)&&rdN('vial'))rdNova(p,20*rdN('vial'),'Frost ring',0x8ef4ff,'chill',.5);
 }
 
 /* what shows over an enemy: status chips, and health with a second bar for armor */

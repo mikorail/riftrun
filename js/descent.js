@@ -1,7 +1,7 @@
 /* ---------- Rift Descent: dash, parry, rooms, doors, relics. Enemies and gun rolls: descent-foes.js. Warden: descent-boss.js ---------- */
 // Gold means "parry this" and nothing else in the mode's own art is gold.
 const RD_GOLD=0xffd000;
-const RD={on:false,phase:'fight',seq:[],boss:null,fx:[],room:0,wave:0,wait:0,t:0,go:false,ch:2,cd:0,dashT:0,dashEnd:false,dir:[0,0],inv:0,parryT:0,parryCd:0,blockT:0,buff:0,rel:{},offer:null,doors:[],sparks:[],rng:Math.random,nade:0,mel:null,charge:-1,lance:0,swings:0,sold:false,stock:null,om:{},queue:[],picks:0,eliteN:0,armT:0,sky:{t:0,at:null,armed:false},strain:{},burst:{},melEl:null,after:'',sec:null,trap:null};
+const RD={on:false,phase:'fight',seq:[],boss:null,fx:[],room:0,wave:0,wait:0,t:0,go:false,ch:2,cd:0,dashT:0,dashEnd:false,dir:[0,0],inv:0,parryT:0,parryCd:0,blockT:0,buff:0,rel:{},offer:null,doors:[],sparks:[],rng:Math.random,nade:0,mel:null,charge:-1,lance:0,swings:0,stock:null,om:{},queue:[],picks:0,eliteN:0,armT:0,sky:{t:0,at:null,armed:false},strain:{},burst:{},melEl:null,after:'',sec:null,trap:null};
 const rdOn=()=>modeOf().id==='descent';
 const rdN=id=>RD.rel[id]|0;
 const RD_RELICS=[
@@ -9,6 +9,10 @@ const RD_RELICS=[
   {id:'anklet',n:'Phase Anklet',d:'A dash leaves a spark that bursts',ic:'spd'},
   {id:'buckle',n:'Mirror Buckle',d:'A parry gives a dash charge and more damage',ic:'vest'},
   {id:'metro',n:'Iron Metronome',d:'Every 4th shot in a magazine hits harder',ic:'rate'},
+  {id:'cinder',n:'Cinder Core',d:'Your hits can set enemies burning',ic:'frag'},
+  {id:'vial',n:'Rime Vial',d:'A burning or chilled enemy dies in a frost ring',ic:'grav'},
+  {id:'funnel',n:'Ash Funnel',d:'Stronger Shatter, Toxic blast and Rime + Volt',ic:'core'},
+  {id:'plate',n:'Impact Plating',d:'A 30 point shield on entering each room',ic:'arm'},
 ];
 const RD_FOE={
   grunt:{n:'Rift Grunt',kind:'rifle',gear:'rifle',body:'soldier',hp:80,sc:1,spd:5},
@@ -175,7 +179,7 @@ const rdArrows=document.createElement('div');rdArrows.id='rdarrows';$('hud').app
 /* run */
 function rdStart(){
   RD.on=true;RD.rng=srng((Math.random()*233280)|0);RD.rel={};RD.mel=null;RD.swings=0;RD.t=0;RD.nade=P.nade;P.nade=NADES.indexOf('frag');
-  P.maxHp=120;P.hp=120;$('hud').classList.add('rd');buildAbil();
+  rdMetaStart();P.maxHp=P.hp=rdBaseHp();$('hud').classList.add('rd');buildAbil();
   // Ash Court is always first so the match only loads one map at the start.
   const [a,b]=RD.rng()<.5?[1,2]:[2,1];RD.seq=[{k:'fight',m:0,w:0},{k:'fight',m:a,w:1},{k:'market',m:b},{k:'boss',m:3}];
   RD.strain={};RD.burst={};RD.melEl=null;rdOmenReset();rdRollGuns();rdSecretRoll();rdRoom(0);
@@ -186,7 +190,7 @@ function rdClear(){
   RD.strain={};RD.burst={};rdOmenReset();RD.on=false;RD.mel=RD.melEl=null;RD.offer=null;RD.go=false;P.maxHp=100;$('hud').classList.remove('rd');
 }
 function rdFreeFoes(){RD.boss=null;RD.queue.length=0;for(let i=bots.length-1;i>=0;i--){const b=bots[i];if(!b.rd)continue;scene.remove(b.mesh);freeGeo(b.mesh);bots.splice(i,1)}}
-function rdFreeRoom(){rdFreeArena();rdArmsClear();rdStatusClear();rdSecretFree();rdTrapFree();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
+function rdFreeRoom(){rdFreeArena();rdArmsClear();rdStatusClear();rdSecretFree();rdTrapFree();rdOrbFree();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
 // Swaps in a map and puts the player at its start. Rooms and the secret stage both come through here.
 function rdLoad(m){
   rdFreeFoes();rdFreeRoom();clearProjs();clearEffects();releaseGrapple();
@@ -198,7 +202,7 @@ function rdLoad(m){
   // Clouds hang low enough to hide the outline, and the bots' spawn list must not reach the moat.
   for(let k=animItems.length-1;k>=0;k--){const a=animItems[k];if(a.t==='cloud'){animG.remove(a.m);a.m.geometry.dispose();animItems.splice(k,1)}}
   spawnPts=spawnPts.filter(p=>rdIn(p[0],p[2],1,R));
-  RD.go=false;RD.offer=null;RD.ch=rdMaxCh();RD.sky={t:0,at:null,armed:false};RD.cd=RD.dashT=RD.inv=RD.parryT=RD.parryCd=RD.blockT=0;RD.dashEnd=false;RD.sold=false;RD.stock=null;
+  RD.go=false;RD.offer=null;RD.ch=rdMaxCh();RD.sky={t:0,at:null,armed:false};RD.cd=RD.dashT=RD.inv=RD.parryT=RD.parryCd=RD.blockT=0;RD.dashEnd=false;RD.stock=null;RD.shield=30*rdN('plate');
   P.p=[R.start[0],.06,R.start[1]];RD.safe=P.p.slice();P.v=[0,0,0];P.yaw=0;P.pitch=0;P.wr=null;P.slide=0;P.prot=1;panel('');
 }
 function rdRoom(i){
@@ -207,6 +211,7 @@ function rdRoom(i){
   if(s.k==='boss')rdArena();
   if(s.k==='market'){rdStall();rdOfferOmens()}
   banner(`Room ${i+1} of ${RD.seq.length} · ${s.k==='market'?'Market':RDMAPS[s.m][0]}`);
+  rdOrbPlace(i);
 }
 // A floor spot in the room's outline, clear of geometry, on the same nav area as the player and near enough to be found soon.
 function rdSpot(fly){
@@ -369,7 +374,7 @@ function rdDash(){
 }
 // Player timers, from updatePlayer.
 function rdTimers(dt){
-  RD.inv-=dt;RD.lance-=dt;RD.parryT-=dt;RD.parryCd-=dt;RD.blockT-=dt;RD.buff-=dt;
+  RD.inv-=dt;RD.lance-=dt;RD.parryT-=dt;RD.parryCd-=dt;RD.blockT-=dt;RD.buff-=dt;rdTonicTick(dt);
   const max=rdMaxCh();if(RD.ch>=max)RD.cd=0;else{if(RD.cd<=0)RD.cd=2.6;RD.cd-=dt;if(RD.cd<=0){RD.ch++;RD.cd=RD.ch<max?2.6:0}}
   const n=rdN('buckle');P.dmgMul=n&&RD.buff>0?1.35+.15*(n-1):1;
 }
@@ -378,8 +383,8 @@ function rdMove(dt){
   if(RD.dashT>0){P.v[0]=RD.dir[0]*22;P.v[2]=RD.dir[1]*22;RD.dashT-=dt;RD.dashEnd=true}
   else if(RD.dashEnd){RD.dashEnd=false;const s=hyp(P.v[0],P.v[2]);const c=9.2*rdHaste();if(s>c){P.v[0]*=c/s;P.v[2]*=c/s}}
 }
-// Takes the ability keys: Shift dashes, grapple and grenade pass through, everything else is off.
-function rdKey(k){if(!rdOn())return false;if(k==='stim')rdDash();return k!=='grapple'&&k!=='smoke'}
+// Takes the ability keys: Shift dashes, V drinks the tonic, grapple and grenade pass through, everything else is off.
+function rdKey(k){if(!rdOn())return false;if(k==='stim')rdDash();else if(k==='titan')rdTonic();return k!=='grapple'&&k!=='smoke'}
 
 /* relics */
 function rdArea(p,r,dmg,label,col){
@@ -401,6 +406,7 @@ function rdRelicPanel(){
 function rdPick(n){
   if(!rdOn()||!RD.offer||P.dead||!P.inMatch)return false;
   if(RD.offer[0].om){rdPickOmen(n);return true}
+  if(RD.offer[0].shop){rdBuy(n);return true}
   if(RD.offer[0].arm){rdPickArm(n);return true}
   if(RD.offer[0].strain){rdPickStrain(n);return true}
   const r=RD.offer[n];if(!r)return true;
@@ -422,7 +428,7 @@ function rdDoor([x,z,turn],kind){
 function rdDoors(){const fight=RD.seq[RD.room].k==='fight',k=fight?['weapon',RD.rng()<.5?'relic':'heal']:['relic','heal'];if(RD.rng()<.5)k.reverse();const d=rdRoomNow().doors;rdDoor(d[0],k[0]);rdDoor(d[1],k[1]);rdSecretDoor()}
 function rdCleared(){
   clearProjs();P.hp=Math.min(P.maxHp,P.hp+(P.maxHp-P.hp)*.15);
-  if(RD.room===RD.seq.length-1){RD.phase='done';P.result='win';P.endT=1.6;banner('Rift cleared');return}
+  if(RD.room===RD.seq.length-1){RD.phase='done';P.result='win';P.endT=1.6;rdSettle(true);banner('Rift cleared');return}
   if(RD.room===0)rdOfferOmens();else{RD.phase='doors';rdDoors();banner('Room clear · pick a door')}
   tone(400,900,.3,.14,'triangle');
   if(RD.om.elite)rdRare('Rare relic');
@@ -441,7 +447,7 @@ function rdTick(dt){
   for(let i=RD.sparks.length-1;i>=0;i--){const s=RD.sparks[i];s.t-=dt;s.g.rotation.y+=dt*9;if(s.t<=0){scene.remove(s.g);freeGeo(s.g);RD.sparks.splice(i,1);rdArea(s.p,3.5,65*s.n,'Phase Anklet',0xb27bff)}}
   if(RD.go){rdRoom(RD.room+1);return}
   if(RD.trap){rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdTrapTick(dt);return}
-  rdHazards(dt);rdSecretTick(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
+  rdHazards(dt);rdSecretTick(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdOrbTick(dt);const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
   if(RD.phase==='fight'){
     rdFeed();
     if(RD.queue.length||bots.some(b=>b.rd&&(b.alive||b.dyingT>0)))return;
@@ -464,6 +470,6 @@ function rdHud(){
     let a=Math.atan2(x,y);if(!front&&Math.hypot(x,y)<.5)a=Math.PI;
     const el=rdArrows.children[n++]||rdArrows.appendChild(document.createElement('i'));el.style.display='block';el.style.transform=`rotate(${a}rad)`}
   for(let i=n;i<rdArrows.children.length;i++)rdArrows.children[i].style.display='none';
-  rdBossHud();
+  rdBossHud();rdPurseHud();
   if(!P.dead&&perf()-P.lastHurt>.5)$('hurt').style.opacity=clamp(.55-P.hp/P.maxHp,0,.4);
 }

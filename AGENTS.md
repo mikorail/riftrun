@@ -89,6 +89,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `descent-omens.js` | Rift Descent omens: offer, rules, enemy queue (14 alive at most), lightning |
 | `descent-status.js` | Rift Descent elements: status effects, armor, crits, combos, poison strains, bursts |
 | `descent-traps.js` | Descent secret stage: the hidden ledge, the third door, the trap gauntlet |
+| `descent-meta.js` | Scrap and the market, field tonic, souls (`S.rd`), unlocks |
 | `boot.js` | Starts everything. Must stay last |
 
 ## Rules
@@ -165,6 +166,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 - `frozen()` is true during the buy phase. New player actions should check it.
 - Online play is planned in `ONLINE.md`. Until then, prefer `foesOf(own)`/`hitsPlayer(own)` over new direct checks on `P`.
 - Map layouts use the seeded `srand()`. Using `Math.random()` there would change the map every load.
+- Rift Descent meta (`descent-meta.js`): `S.rd` holds banked souls, the dropped pile (`drop.room` indexes `RD.seq`) and unlock ranks. Unlocks are copied to `RD.up` when a run starts; use `rdBaseHp()` and `rdMaxCh()`, not 120 or 2. `rdSettle` runs once per run, on a win or a death. Leaving a run banks nothing. Shield damage with `rdPlate`.
 - Rift Descent weapons live in `RDW` (`descent-arsenal.js`), never in `ARCH` or `MELEES`. A new one needs an entry there, a model branch in `rdArmModel`, and for a gun a branch in `rdFire`. Its `LO` entry is `{rd:id}` and `RD.mel` holds the melee. Neither is saved.
 - Rift Descent omens: spawn enemies with `rdSpawn` then `rdFeed` (keeps 14 alive at most), use `rdMaxCh()` for dash charges and `rdGive` for relics. Size anything on the Warden by `b.rd.k`, which Triple crown sets.
 - Escape any user-typed or weapon name with `esc()` before putting it in HTML.

@@ -32,6 +32,7 @@ function damagePlayer(dmg,src,tdmg){
   // Saber and riot shield stop what comes from the front during a swing.
   // Rift Descent shortens that block to the window rdParry opens.
   if(!P.titan&&(rdOn()?RD.blockT>0:P.melT>0&&(MELEES[P.melIdx]||MELEES[0]).parry)&&src&&src.p){const dx=src.p[0]-P.p[0],dz=src.p[2]-P.p[2],L=hyp(dx,dz)||1;if((-dx*Math.sin(P.yaw)-dz*Math.cos(P.yaw))/L>.3){tone(1600,900,.08,.14,'triangle');return}}
+  if(rdOn())dmg=rdPlate(dmg);
   if(P.titan){if(P.shT>0){tone(900,1200,.05,.06,'sine');return}TITAN.hp-=tdmg!==undefined?tdmg:dmg*2.4;if(TITAN.hp<=0)titanDestroyed();}
   else if(P.veh&&(P.veh.spec.enclosed||Math.random()<.5)){damageVehicle(P.veh,tdmg!==undefined?tdmg:dmg*(P.veh.spec.enclosed?1.8:1.5),src)}
   else{P.hp-=dmg*(pcls().arm||1)*Math.pow(.92,perk('arm'))*(BOMB.on&&P.vest?.7:1);P.lastHurt=perf();SFX.hurt();$('hurt').style.opacity=clamp((P.maxHp-P.hp)/P.maxHp+.25,0,.9);if(P.hp<=0){playerDie(src);}}
@@ -45,7 +46,7 @@ function playerDie(src){
   {const mo=modeOf(),fin=()=>{P.endT=1.3};
    if(mo.id==='loot'){P.lives--;if(P.lives<=0){P.result='lose';fin()}}
    else if(mo.id==='br'){P.result='lose';P.place=bots.filter(b=>b.alive).length+1;fin()}
-   else if(mo.id==='ext'||mo.id==='descent'){P.result='lose';fin()}}
+   else if(mo.id==='ext'||mo.id==='descent'){P.result='lose';fin();if(mo.id==='descent')rdSettle(false)}}
   $('deadby').textContent='by '+(src?src.name:modeOf().id==='br'?'the storm':'the arena');$('dead').style.display='block';
   checkEnd();
 }

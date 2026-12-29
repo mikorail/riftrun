@@ -6,6 +6,7 @@ Detailed briefs for other agents are in [tasks/README.md](tasks/README.md). That
 
 Written but not yet played:
 
+- Descent market and souls (T43): prices, drop rates, tonic timing, soul reclaim, an old save from your own browser
 - Gamepad (T50): a real controller, stick feel, aim assist, sound after a pad-only start, a full match on the pad
 - Secret trap stage (T54): finding the ledges, trap fairness and tells, dark shaft walls, jumping the beam, eject HP
 - Descent elements (T55): status readability, armor bar, venom strains, burst chaos, ricochet feel, fight length
@@ -67,6 +68,7 @@ Written but not yet played:
 
 ## Done
 
+- Rift Descent market, field tonic, souls and unlocks (checked by script, not played)
 - Gamepad support, including menu navigation (checked with a fake pad, no real controller tried)
 - Rift Descent secret trap stage (checked by script, not played)
 - Rift Descent elements: burn, freeze, poison strains, bleed, shock, armor, bursts and ricochet (checked by script, not played)

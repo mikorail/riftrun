@@ -346,6 +346,7 @@ function updateHUD(dt){
   for(const a of abEls){let f=0,on=false;
     if(a.k==='eject'){f=0}else if(a.k==='dash'){f=P.dashCh>0?0:cd.dash/dashCD();a.el.querySelector('span').textContent='Dash ×'+P.dashCh}
     else if(a.k==='rddash'){f=RD.ch>0?0:RD.cd/2.6;a.el.querySelector('span').textContent='Dash ×'+RD.ch}
+    else if(a.k==='rdtonic'){f=RD.tonic?0:1;on=RD.heal>0;a.el.querySelector('span').textContent='Tonic ×'+RD.tonic}
     else if(a.k==='core'){f=P.coreT>0?0:1-TITAN.core/100;on=P.coreT>0||TITAN.core>=100}
     else{f=Math.max(0,cd[a.k])/CD[a.k]}
     if(a.k==='grapple')on=!!P.grap;if(a.k==='time')on=P.tbT>0;if(a.k==='stim')on=P.stimT>0;if(a.k==='phase')on=P.phT>0;if(a.k==='portal')on=PORTALS.length>0;

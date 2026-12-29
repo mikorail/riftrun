@@ -82,13 +82,16 @@ function rdHazards(dt){
 function rdStall(){
   const g=new THREE.Group(),wood=new THREE.MeshLambertMaterial({color:0x4a3428}),cloth=new THREE.MeshLambertMaterial({color:0x2a5a66});
   bx(g,5,1,1.4,0,.5,0,wood);for(const s of [-1,1])bx(g,.2,3,.2,s*2.4,1.5,0,wood);bx(g,5.6,.3,2.4,0,3.1,0,cloth);
-  const tag=nameTag('ARMOURY',0x9fe0ff);tag.position.y=4.3;tag.scale.set(3.6,.9,1);g.add(tag);
+  const tag=nameTag('MARKET',0x9fe0ff);tag.position.y=4.3;tag.scale.set(3.6,.9,1);g.add(tag);
   const [x,z]=rdRoomNow().stall;g.position.set(x,0,z);scene.add(g);
-  // Three weapons on the counter. No currency yet (T43), so one is free.
-  RD.stock=rdStock();RD.stock.forEach((o,i)=>{const m=rdArmModel(o.id,null,true),box=new THREE.Box3();m.userData.arm=1;
+  // the gun for sale in the middle of the counter, the relics as gems beside it
+  RD.stock=rdShopStock();
+  for(const o of RD.stock)if(o.shop==='gun'){const m=rdArmModel(o.id,null,true),box=new THREE.Box3();m.userData.arm=1;
     // stood on end and scaled to one size, so a kunai reads as well as a lance
     m.rotation.x=Math.PI/2;m.updateMatrixWorld(true);box.setFromObject(m);const k=1.6/(box.max.y-box.min.y),c=box.getCenter(new V3());
-    m.scale.setScalar(k);m.position.set((i-1)*1.6-c.x*k,1.95-c.y*k,-c.z*k);g.add(m)});
+    m.scale.setScalar(k);m.position.set(-c.x*k,1.95-c.y*k,-c.z*k);g.add(m)}
+  for(const gx of [-2,-1.55,-1.1]){const m=new THREE.Mesh(RDT_GEO.gem,RDT_MAT.gem);m.scale.setScalar(.5);m.position.set(gx,1.2,.2);g.add(m)}
+  cy(g,.16,.2,.45,1.6,1.23,.2,new THREE.MeshLambertMaterial({color:0x46d07a,emissive:0x0e3a22}));
   RD.fx.push({k:'stall',g});
 }
 
@@ -106,7 +109,7 @@ function rdRollGuns(){
 }
 // Volatile: the kill bursts once.
 function rdDead(b,dt){
-  if(!b.rd.counted){b.rd.counted=true;rdOmenDead(b);rdDeathBurst(b)}
+  if(!b.rd.counted){b.rd.counted=true;rdLoot(b);rdOmenDead(b);rdDeathBurst(b)}
   if(b.rd.vol){b.rd.vol=false;rdArea([b.p[0],b.p[1]+1,b.p[2]],4,45,'Volatile',0xff8a5a)}
   if(b.rd.die)b.rd.die(b,dt);
 }

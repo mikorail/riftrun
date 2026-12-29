@@ -266,7 +266,7 @@ function rdArmsClear(){
   for(const b of RDW_NEEDLED)rdUnpin(b);RDW_NEEDLED.length=0;RDW_FLUNG.length=0;RD.charge=-1;RD.lance=0;
 }
 
-/* getting one: the weapon door and the market stall */
+/* getting one: the weapon door. The market sells them too (descent-meta.js) */
 function rdStock(){
   const held=[RD.mel,...WEAP.map(w=>w.rd)],pool=Object.keys(RDW).filter(k=>!held.includes(k));
   const els=Object.keys(RD_ELEM);
@@ -285,16 +285,9 @@ function rdEquip(id,el){
   const name=el?`${RD_ELEM[el]} ${W.n}`:W.n;banner(W.melee?`${name} · ${kb('KeyZ').replace(/<\/?kbd>/g,'')} to swing`:name);
 }
 function rdPickArm(n){
-  const stall=RD.phase==='doors',o=RD.offer[n];
-  if(o){RD.offer=null;panel('');rdEquip(o.id,o.el);if(stall){RD.sold=true;rdStallEmpty()}
-    if(o.el==='blight'&&!Object.keys(RD.strain).length)rdOfferStrain(stall?'doors':'go');else if(!stall)RD.go=true}
-  else if(n===3&&!stall){RD.offer=null;panel('');RD.go=true}
+  const o=RD.offer[n];
+  if(o){RD.offer=null;panel('');rdEquip(o.id,o.el);
+    if(o.el==='blight'&&!Object.keys(RD.strain).length)rdOfferStrain('go');else RD.go=true}
+  else if(n===3){RD.offer=null;panel('');RD.go=true}
 }
 function rdStallEmpty(){const s=RD.fx.find(o=>o.k==='stall');if(!s)return;for(const m of s.g.children.slice())if(m.userData.arm){s.g.remove(m);freeGeo(m)}}
-// Stand at the counter to choose. Walking off closes the list.
-function rdStallTick(){
-  const s=RD.seq[RD.room];if(!s||s.k!=='market'||RD.sold||RD.phase!=='doors'||!RD.stock)return;
-  const [x,z]=rdRoomNow().stall,near=hyp(P.p[0]-x,P.p[2]-z)<4&&P.p[1]<2;
-  if(near&&(!RD.offer||RD.stallWi!==P.wi)){RD.offer=RD.stock;RD.stallWi=P.wi;rdArmPanel('Armoury · take one, free','')}
-  else if(!near&&RD.offer===RD.stock){RD.offer=null;panel('')}
-}

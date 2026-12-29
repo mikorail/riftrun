@@ -14,7 +14,7 @@ const RD_CAP=14,RD_CROWN=.72,RD_SKYT=2,RD_SKYWARN=.6;
 const RD_ZAPMARK=new THREE.MeshBasicMaterial({color:0x9a7cff,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}),RD_ZAP=new THREE.MeshBasicMaterial({color:0xd9ccff});
 const rdOmenEl=document.createElement('div');rdOmenEl.id='rdomens';$('hud').appendChild(rdOmenEl);
 
-const rdMaxCh=()=>RD.om.lowg?3:2;
+const rdMaxCh=()=>(RD.om.lowg?3:2)+(RD.up?RD.up.dash:0);
 const rdHaste=()=>RD.om.sky?1.25:1;
 const rdEspd=E=>(RD.om.blood?1.25:1)*(E.elite==='swift'?1.35:1);
 const rdGrav=()=>{if(RD.om.lowg)GRAV*=.55};
@@ -36,7 +36,7 @@ function rdPickOmen(n){
 }
 function rdTakeOmen(id){
   RD.om[id]=true;rdOmenHud();
-  if(id==='glass'){P.maxHp=60;P.hp=Math.min(P.hp,P.maxHp)}
+  if(id==='glass'){P.maxHp=Math.round(rdBaseHp()/2);P.hp=Math.min(P.hp,P.maxHp)}
   else if(id==='lowg'){rdGrav();RD.ch++}
   else if(id==='elite')RD.eliteN=(RD.rng()*2)|0;
   banner(RD_OMENS.find(o=>o.id===id).n);tone(220,660,.5,.18,'sawtooth');

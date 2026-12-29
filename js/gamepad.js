@@ -9,7 +9,7 @@ const PAD_KEYS=[
   ['X','Reload, pick up, plant, defuse, repair, vehicle'],['Y','Next weapon'],
   ['LB','Grapple, Titan core'],['RB','Grenade, arc smoke'],
   ['LB+RB','Titan: call, board, hijack'],['D-Up','Stim, dash, panel up'],
-  ['D-Down','Phase shift, panel down'],['D-Left','Arc mine'],
+  ['D-Down','Phase shift, panel down, Descent tonic'],['D-Left','Arc mine'],
   ['D-Right','Harpoon'],['L3','Holo decoy, Rift Descent dash'],
   ['R3','Melee, parry, rip battery'],['Back','Map (hold)'],
   ['Back+D-Up','Time bend'],['Back+D-Down','Pulse blade'],
@@ -215,13 +215,13 @@ function pollPad(dt){
     _padLastN=pn;
     if(rise(0)&&_padArm<=0){pressAction('Digit'+(_padSel+1));pn=_padPanelCount();_padSel=clamp(_padSel,0,Math.max(0,pn-1))}
     if(fall(0))_padSetKey('Space',false);
-    for(const [bi,kc,alt] of PAD_DPAD)if(fall(bi)){_padSetKey(kc,false);_padSetKey(alt,false)}
+    for(const [bi,kc,alt] of PAD_DPAD)if(fall(bi)){_padSetKey(kc,false);_padSetKey(alt,false);if(bi===13)_padSetKey('KeyV',false)}
     _padSyncPanel(pn);
   }else{
     if(_padLastN>0)_padSyncPanel(0);
     _padLastN=0;
     if(rise(0)){_padSetKey('Space',true);pressAction('Space')}else if(fall(0))_padSetKey('Space',false);
-    for(const [bi,kc,alt] of PAD_DPAD){if(rise(bi)){const k=cur[8]?alt:kc;_padSetKey(k,true);pressAction(k)}else if(fall(bi)){_padSetKey(kc,false);_padSetKey(alt,false)}}
+    for(const [bi,kc,alt] of PAD_DPAD){if(rise(bi)){const k=bi===13&&rdOn()?'KeyV':cur[8]?alt:kc;_padSetKey(k,true);pressAction(k)}else if(fall(bi)){_padSetKey(kc,false);_padSetKey(alt,false);if(bi===13)_padSetKey('KeyV',false)}}
   }
 
   // B: slide or crouch; X: what T, U or R would do here; Y: next weapon.
