@@ -50,7 +50,7 @@ function rdLungeAI(b,dt){
     else if(!E.hit&&near&&ld<L.reach&&RD.inv<=0){E.hit=true;damagePlayer(L.dmg*E.dmg,b);P.v[0]+=E.dir[0]*8;P.v[2]+=E.dir[1]*8;P.v[1]+=3;P.shake=Math.max(P.shake,.3);rdLungeEnd(E);E.cd=L.cd}
   }
   E.glow.visible=E.tell>0||E.lunge>0;
-  if(E.type==='swarmer'){b.mesh.position.y=b.p[1]+Math.abs(Math.sin(RD.t*11+b.i))*(b.ground?.12:0);return}
+  if(E.type==='swarmer'){rdSwarmAnim(b,dt);return}
   const sy=Math.sin(b.yaw),cy=Math.cos(b.yaw);
   animateHuman(b.mesh,{spd:hyp(b.v[0],b.v[2])*.4,fwd:b.v[0]*-sy+b.v[2]*-cy,right:b.v[0]*cy-b.v[2]*sy,ground:b.ground,vy:b.v[1],aim:0,recoil:b.recoilT,flinch:b.flinchT,flinchX:b.hitFx,flinchZ:b.hitFz,stun:busy,dist:d},dt);
 }
@@ -112,15 +112,6 @@ function rdCorpse(b){
 }
 
 /* meshes and foes */
-function rdSwarmMesh(){
-  const g=new THREE.Group();
-  rdAdd(g,new THREE.SphereGeometry(.55,10,8),RD_SPORE,0,.85,.1).scale.set(1,.8,1.3);
-  rdAdd(g,new THREE.SphereGeometry(.34,8,6),RD_HIDE,0,1.3,-.55);
-  for(const s of [-1,1]){rdAdd(g,new THREE.SphereGeometry(.09,6,5),RD_BELLY,s*.15,1.4,-.86);
-    for(const z of [-.45,.05,.55])rdAdd(g,new THREE.CylinderGeometry(.05,.08,1.1,5),RD_HIDE,s*.62,.45,z).rotation.z=s*.7}
-  for(let i=0;i<4;i++)rdAdd(g,new THREE.ConeGeometry(.1,.5,5),RD_BELLY,0,1.35-i*.06,-.15+i*.25).rotation.x=.4;
-  return g;
-}
 Object.assign(RD_FOE,{
   lancer:{n:'Shard Lancer',kind:'rusher',gear:'',body:'soldier',hp:70,sc:1.05,spd:9,ai:rdLungeAI,dress(m){
     rdAdd(m,new THREE.ConeGeometry(.09,2.4,6),RD_ICE,.45,1.25,-.8).rotation.x=-Math.PI/2;
@@ -133,7 +124,7 @@ Object.assign(RD_FOE,{
   mortar:{n:'Spore Mortar',kind:'demo',gear:'demo',body:'heavy',hp:120,sc:1.15,spd:2.8,ai:rdLobberAI,fire:rdSporeThrow,dress(m){
     for(const [x,y,r] of [[0,1.75,.4],[-.3,1.45,.24],[.32,1.5,.2]])rdAdd(m,new THREE.SphereGeometry(r,8,6),RD_SPORE,x,y,.4);
     rdAdd(m,new THREE.CylinderGeometry(.16,.24,.7,8),RD_HIDE,0,2.15,.4)}},
-  swarmer:{n:'Swarmer',kind:'rusher',body:'soldier',hp:24,sc:.62,spd:6.6,bare:1,build:rdSwarmMesh,ai:rdLungeAI,souls:2,scrap:6},
+  swarmer:{n:'Swarmer',kind:'rusher',body:'soldier',hp:24,sc:.62,spd:6.6,bare:1,build:rdSwarmMesh,ai:rdLungeAI,souls:2,scrap:6,dress(m,rd){rd.die=rdSwarmDie}},
 });
 
 /* ---------- bosses. Both reuse the Warden's phase floors, stagger bar, armor and death. ---------- */

@@ -69,7 +69,7 @@ function rdEchoEnter(){
   RD.echo={t:2.4,dots:{},ring:null,r:RD_ECHORING[0],ringT:0,tick:0,line:null};
   banner('The Hall of Echoes · it is learning you');tone(110,440,2,.16,'sine');
 }
-RD_FINALES.push({id:'echo',sign:'THE ECHO',col:0xcfe9ff,ready:()=>true,enter:rdEchoEnter});
+RD_FINALES.push({id:'echo',sign:'ECHO · FINAL',col:0xcfe9ff,ready:()=>true,enter:rdEchoEnter});
 
 /* what it copies */
 function rdEchoStyle(w){

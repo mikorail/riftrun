@@ -6,6 +6,8 @@ Detailed briefs for other agents are in [tasks/README.md](tasks/README.md). That
 
 Written but not yet played:
 
+- Descent training drill: is the dash and parry lesson clear, is the bolt timing learnable, does the orb get in the way
+- Swarmer redo: do the four creatures read well in a fight, frame rate with 14 alive
 - Neon and Signal Tyrant (T59): the blackout parries, disc bounces, reaching the new decks, secret stage now missing when a run has no Cinder, backwards sign text in mirrored rooms
 - Events (T58): is Blackout too dark, the hitch when its lights change, catching the Courier, winning a melee-only Wager
 - Echo finale (T57): fairness of the copied guns and the last parry duel; shield orbs count in the kill feed
@@ -77,6 +79,7 @@ Written but not yet played:
 
 ## Done
 
+- Descent training drill and parry button, four new Swarmer bodies, and fixes from two code reviews (boss grapple stun, secret stage heal, speedrun gun slot, short stairs, open secret alcoves, event doors and stall, and smaller relic and shield bugs)
 - Rift Descent Neon biome (T59): Signal Tyrant and Signal Key; a run takes 3 of the 4 biomes
 - Rift Descent events (T58): Rival Pilot, Courier, Wager, Blackout, Wandering Tinker, one per biome
 - Rift Descent finale (T57): the Echo copies your gun and movement; the run is won only by beating it

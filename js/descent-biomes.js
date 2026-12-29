@@ -87,7 +87,7 @@ LAYOUTS.rdf1=()=>{const R=RDROOM.rdf1,rand=srng(7103);rdShell(R,rand);
 LAYOUTS.rdf2=()=>{const R=RDROOM.rdf2,rand=srng(7207);rdShell(R,rand);
   rdCrystal(0,0,16,1.6);
   for(const s of [-1,1]){rdDeck(...[s*36,s*28].sort((a,b)=>a-b),-10,10,3);rdStairs(s*32,16,0,-1,0,3,6);rdStairs(s*32,-16,0,1,0,3,6);
-    rdDeck(...[s*36,s*34].sort((a,b)=>a-b),-4,6,6);rdStairs(s*31,-10,0,1,3,6,3.8)}
+    rdDeck(...[s*36,s*30].sort((a,b)=>a-b),-4,6,6);rdStairs(s*31,-10,0,1,3,6,3.8)}
   rdDeck(-28,-20,28,36,3);rdStairs(-14,32,-1,0,0,3,5.8);rdDeck(20,28,-36,-28,3);rdStairs(14,-32,1,0,0,3,5.8);
   for(const [x,z] of [[-20,-20],[20,20],[-20,18],[20,-18]])rdPillar(x,z,6+rand()*3,2.2);
   rdClutter(R,rand,22,rdKeep(R,[0,0],[0,18],[0,-18],[-18,0],[18,0],[-32,18],[32,18],[-32,-18],[32,-18],[-12,32],[12,-32]));
@@ -117,7 +117,7 @@ LAYOUTS.rdfboss=()=>{const R=RDROOM.rdfboss,rand=srng(7411);rdShell(R,rand);
 // Sunk Chapel: a long nave into a wide crossing with galleries.
 LAYOUTS.rdm1=()=>{const R=RDROOM.rdm1,rand=srng(8101);rdShell(R,rand);
   addBox(0,0,-19,6,15,6,pc(1),'brick');rdDecal(0,15,-19,7,.6,7,pc(3));_pcon(0,15.6,-19,Math.PI/4,4.4,7,4,0,3.5,0,pc(0),'planks');rdMush(0,9,-15.8,3);
-  rdDeck(-38,-28,-36,-12,3);rdStairs(-22,-22,-1,0,0,3,6);rdDeck(-38,-34,-36,-24,6);rdStairs(-33,-18,0,-1,3,6,3.8);
+  rdDeck(-38,-28,-36,-12,3);rdStairs(-22,-22,-1,0,0,3,6);rdDeck(-38,-31,-36,-24,6);rdStairs(-33,-18,0,-1,3,6,3.8);
   rdDeck(28,38,-36,-12,3);rdStairs(22,-22,1,0,0,3,6);
   rdDeck(-28,-22,2,12,2.5);rdStairs(-25,17,0,-1,0,2.5,5);
   rdDeck(16,24,20,28,3);rdStairs(20,14,0,1,0,3,6);

@@ -139,7 +139,7 @@ function shootRay(o,d,dmg,headMul,wname,mz,x){x=x||{};
         hitSet.add(next.b);
         spawnArc(from,next.p,0x8cf4ff,.2,.28);burst(next.p,0x88f4ff,4,3.2,.24);
         const cdmg=dmg*muls[c]*(P.dmgMul||1);
-        damageBot(next.b,cdmg,'p',false,wname,undefined,(x.t?x.t*muls[c]:cdmg*.5*titMul('p')));
+        damageBot(next.b,cdmg,'p',false,wname,rdOn()?'chain':undefined,(x.t?x.t*muls[c]:cdmg*.5*titMul('p')));
         from=next.p;
       }
     }
@@ -214,8 +214,8 @@ function shot(){
     else for(let i=0;i<w.pellets;i++)shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,w.fall0?{fall0:w.fall0,fall1:w.fall1,fallMin:w.fallMin,t:w.tdmg}:w.tdmg?{t:w.tdmg}:undefined);
   };
   send(s);
+  if(rdOn()&&rdSplit())send(s+.04); // Split Chamber, before Twin-Tap's discount
   if(w.trait==='twin'){P.dmgMul*=.4;send(s+.025)} // Rift Descent Twin-Tap: a free, weaker second round
-  if(rdOn()&&rdSplit())send(s+.04); // Split Chamber
   if(mm>1||w.trait==='twin')P.dmgMul=mul; // the split round keeps this shot's multipliers
   if(hasPat){
     const jv=rnd(-.12,.12)*w.rvert*ak,jh=rnd(-.1,.1)*Math.abs(w.rhoriz)*ak;

@@ -213,7 +213,7 @@ function rdBadge(b){
     const c=document.createElement('canvas');c.width=256;c.height=64;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
     sp.userData.ownMap=true;const k=b.boss?2.4:1;sp.scale.set(2*k,.5*k,1);sp.position.y=E.badgeY||(b.boss?6.9:E.type==='drone'?2.45:3.05);b.mesh.add(sp);I=E.info={sp,c,key:''};
   }
-  I.sp.visible=!!key;if(!key||I.key===key)return;I.key=key;
+  I.sp.visible=!!key&&!(RD.ev&&RD.ev.live&&RD.ev.ev.kind==='blackout'||RD.boss&&RD.boss.rd.dark);if(!key||I.key===key)return;I.key=key;
   const g=I.c.getContext('2d');g.clearRect(0,0,256,64);g.font='700 19px "Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';
   const w=Math.min(50,256/Math.max(1,chips.length));
   chips.forEach(([t,col],i)=>{const x=128-chips.length*w/2+i*w;g.fillStyle=col;g.fillRect(x+1,4,w-2,28);g.fillStyle='#0b1216';g.fillText(t,x+w/2,19,w-4)});

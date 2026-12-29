@@ -87,7 +87,7 @@ function rdBuy(n){
   rdShopPanel();
 }
 function rdStallTick(){
-  const s=RD.seq[RD.room];if(!s||s.k!=='market'||RD.phase!=='doors'||!RD.stock)return;
+  const s=RD.seq[RD.room];if(!s||s.k!=='market'||RD.phase!=='doors'||!RD.stock||RD.ev&&RD.ev.live)return;
   const [x,z]=rdRoomNow().stall,near=hyp(P.p[0]-x,P.p[2]-z)<4&&P.p[1]<2;
   if(near&&(!RD.offer||RD.offer===RD.stock&&RD.stallWi!==P.wi)){RD.offer=RD.stock;RD.stallWi=P.wi;rdShopPanel()}
   else if(!near&&RD.offer===RD.stock){RD.offer=null;panel('')}

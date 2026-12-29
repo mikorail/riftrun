@@ -79,7 +79,7 @@ RDMAPS.push(['Trap Gauntlet','forge','rdtrap',65,64,'descent']); // index 4; boo
 Object.assign(LAYN,{rdtrap:'Rift Descent'});
 
 function rdTrapEnter(){
-  RD.sec.used=true;RD.mod=null;rdLoad(rdMap(4));RD.phase='trap';rdOmenHud();rdTrapBuild();
+  RD.sec.used=true;RD.sec.hp=P.hp;RD.mod=null;rdLoad(rdMap(4));RD.phase='trap';rdOmenHud();rdTrapBuild();
   banner('Secret stage · the pad behind you leaves');
 }
 function rdTrapBuild(){
@@ -136,7 +136,7 @@ function rdTrapLeave(msg){banner(msg);RD.trap.done=true;RD.go=true}
 // A trap never kills: at 1 HP it throws you out instead.
 function rdTrapHit(){
   const T=RD.trap;T.hits++;P.hp=Math.max(1,P.hp-rdPlate(15));P.lastHurt=perf();SFX.hurt();$('hurt').style.opacity=.6;P.shake=.4;
-  if(P.hp<=1){P.hp=Math.round(P.maxHp*.35);rdTrapLeave('Thrown out of the secret stage');return} // 1 HP into the next fight would end the run anyway
+  if(P.hp<=1){P.hp=Math.min(RD.sec.hp,Math.round(P.maxHp*.35));rdTrapLeave('Thrown out of the secret stage');return} // 1 HP into the next fight would end the run anyway
   const [x,z,yaw]=RDT.cps[T.cp];releaseGrapple();P.p=[x,.06,z];P.v=[0,0,0];P.yaw=yaw;P.pitch=0;P.wr=null;P.slide=0;
   RD.ch=rdMaxCh();RD.cd=RD.dashT=0;RD.dashEnd=false;rdTrapReset();banner('Caught · 15 HP · back to the checkpoint');
 }

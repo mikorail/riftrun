@@ -101,7 +101,7 @@ function rdSpeedMenu(){
   rdSpeedEl.innerHTML=`<b>Speedrun</b><button class="opt unlock" data-a="on" aria-pressed="${!!RDSR.on}"><span>Timed run</span><em>${RDSR.on?'On':'Off'}</em></button>`+
     (RDSR.on?`<div class="rdseed"><label for="rdcode">Seed code</label><input id="rdcode" maxlength="8" spellcheck="false" autocomplete="off" value="${RDSR.code}"><button class="opt" data-a="new">New</button></div>`+
       `<p id="rdbest">${rdBestLine()}</p>`+
-      `<p>Same code, same rooms, drops and shop stock. No health or dash unlocks, all modules, no souls. Hold ${kb('Backspace')} (Back+Y on a controller) to restart.</p>`:'');
+      `<p>Same code, same rooms, drops and shop stock. No health, dash or gun slot unlocks, all modules, no souls. Hold ${kb('Backspace')} (Back+Y on a controller) to restart.</p>`:'');
 }
 rdSpeedEl.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;

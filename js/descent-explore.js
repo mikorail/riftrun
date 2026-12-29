@@ -124,6 +124,7 @@ function rdExplorePlace(s){
   const keep=b=>(X.boxes.push(b),b);
   const cache=(got,x,y,z,label,take)=>{if(!s[got])X.caches.push({...rdCache(g,x,y,z,label),got,take})};
   if(s.k==='hub'){
+    for(const z of [21,-21]){keep(rdSolid(g,24,9,z,12,.6,10,RD_BARS));g.children[g.children.length-1].castShadow=false} // no grappling in over the walls
     if(!s.crack){
       X.crack={box:keep(rdSolid(g,19,0,21,2,9,6,RD_CRACK)),g:new THREE.Group()};g.add(X.crack.g);
       // zigzags on the face you can see

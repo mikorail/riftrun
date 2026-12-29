@@ -90,6 +90,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `descent-status.js` | Rift Descent elements: status effects, armor, crits, combos, poison strains, bursts |
 | `descent-traps.js` | Descent secret stage: the hidden ledge, the third door, the trap gauntlet |
 | `descent-biomes.js` | Descent Frost and Mire rooms, `RD_BIOMES` and the rolled run order, room modifiers, mirroring |
+| `descent-swarm.js` | Descent Swarmer bodies: four creatures and hides, their scuttle, attack and death animation |
 | `descent-mobs.js` | Lancer, Bulwark, Mortar, Swarmer, Glass Matriarch, Bog Leviathan, `RD_BOSSES`, relics from T44 |
 | `descent-meta.js` | Scrap and the market, field tonic, souls (`S.rd`), unlocks |
 | `descent-explore.js` | Descent biome hub: hub and vault rooms, doors between rooms, Rift Key, secrets, hub map |
@@ -101,6 +102,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `descent-events.js` | Descent events: Rival Pilot, Courier, Wager, Blackout, Tinker, one per biome |
 | `descent-neon.js` | Descent Neon theme, rooms, arena, hub and vault, `RD_BIOMES.neon` |
 | `descent-tyrant.js` | Pulse Striker, Null Jammer, Prism Walker, bouncing discs, the Signal Tyrant |
+| `descent-teach.js` | Descent training drill in the hub (`S.rd.learned`) and the parry prompt in boss duels |
 | `boot.js` | Starts everything. Must stay last |
 
 ## Rules

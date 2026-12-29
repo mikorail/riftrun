@@ -151,7 +151,7 @@ function rdRival(){
     {ai:rdRivalAI,cut:rdRivalCut,kit:kit.map(r=>r.id),cd:1.5,dashCD:2.5,dash:0,dd:[0,0],guardCD:4,guard:0,power:1,ledger:0,vol:0,shots:0,burst:0,age:0,rush:0});
   const E=b.rd;E.last=b.hp;E.plate=E.kit.includes('plate')?b.hpMax*.25:0;
   E.gems=E.kit.map((id,i)=>rdAdd(b.mesh,new THREE.OctahedronGeometry(.14),rdEvMat(i?'courier':'rival'),i?.6:-.6,2.1,0));
-  E.shell=rdAdd(b.mesh,new THREE.IcosahedronGeometry(1.15,1),new THREE.MeshBasicMaterial({color:0x9fe8ff,wireframe:true}),0,1.1,0);E.shell.visible=false;
+  E.buckle=rdAdd(b.mesh,new THREE.IcosahedronGeometry(1.15,1),new THREE.MeshBasicMaterial({color:0x9fe8ff,wireframe:true}),0,1.1,0);E.buckle.visible=false;
   banner(`It carries ${kit.map(r=>r.n).join(' and ')}`);
 }
 // From rdHurt, after armor.
@@ -215,7 +215,7 @@ function rdRivalAI(b,dt){
   }
   E.last=b.hp;
   const sp=RD_FOE.rival.spd*rdEspd(E)*(b.slowT>0?1-(b.slowS||.45):1)*(E.rush>0?1.3:1)*(has('tape')?1.2:1);
-  E.shell.visible=E.guard>0;E.glow.visible=E.tell>0;E.gems.forEach((g,i)=>{g.rotation.y+=dt*3;g.position.y=2.1+Math.sin(E.age*3+i*3)*.08});
+  E.buckle.visible=E.guard>0;E.glow.visible=E.tell>0;E.gems.forEach((g,i)=>{g.rotation.y+=dt*3;g.position.y=2.1+Math.sin(E.age*3+i*3)*.08});
   rdEventMove(b,dt,wx,wz,sp,see?Math.atan2(P.p[1]-b.p[1]-.4,d):0);
 }
 

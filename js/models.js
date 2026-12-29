@@ -29,7 +29,7 @@ function applyLoadout(){const m=modeOf();P.wi=0;
   else if(m.id==='br')setLO([{spec:CAT[55],item:null,rar:0}]);
   else if(m.id==='loot')setLO([{spec:CAT[55],item:null,rar:0},{spec:CAT[0],item:null,rar:0}]);
   else if(m.id==='descent'){const sig=pcls().sig,l=S.load.slice(0,4);if(sig)l[0]=sig; // two guns, three with the unlock: melee and gauntlet slots are skipped
-    setLO(l.map((id,i)=>[id,!(i===0&&sig)&&S.dual[i]]).filter(([id])=>!isMeleeId(id)&&!isGauntletId(id)).concat([['c0'],['c11'],['c22']]).slice(0,2+S.rd.up.slot).map(([id,d])=>loFromId(id,d)))}
+    setLO(l.map((id,i)=>[id,!(i===0&&sig)&&S.dual[i]]).filter(([id])=>!isMeleeId(id)&&!isGauntletId(id)).concat([['c0'],['c11'],['c22']]).slice(0,2+(typeof RDSR!=='undefined'&&RDSR.on?0:S.rd.up.slot)).map(([id,d])=>loFromId(id,d)))}
   else if(m.id==='bomb')setLO((P.prim?[P.prim,'c55']:['c55']).map(id=>loFromId(id)));
   else{const l=(DAILY_RUN?DAILY_RUN.load:S.load).slice(0,4),sig=pcls().sig;if(sig)l[0]=sig;setLO(l.map((id,i)=>loFromId(id,!DAILY_RUN&&!(i===0&&sig)&&S.dual[i])))}}
 const rope=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(),new V3()]),new THREE.LineBasicMaterial({color:0x1d2326}));rope.visible=false;rope.frustumCulled=false;scene.add(rope);

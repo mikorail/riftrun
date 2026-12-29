@@ -207,7 +207,7 @@ function rdShots(dt){
     const s=RDW_SHOTS[i];s.t+=dt;s.v[1]-=s.g_*dt;
     let dead=s.t>s.life,stuck=false;
     if(s.k==='recall'){const to=[P.p[0],P.p[1]+1.1,P.p[2]],q=to.map((v,a)=>v-s.p[a]),L=hyp(...q)||1;s.v=q.map(v=>v/L*46);
-      if(L<1.3){dead=true;WEAP.forEach((w,j)=>{if(w.rd==='kunai')P.ammo[j]=Math.min(w.mag,P.ammo[j]+1)})}}
+      if(L<1.3){dead=true;WEAP.forEach((w,j)=>{if(w.rd==='kunai')P.ammo[j]=Math.min(w.mag,P.ammo[j]+1);if(j===P.wi)P.reloadT=0})}}
     const sp=hyp(...s.v)||1,d=s.v.map(v=>v/sp),L=sp*dt;
     if(s.k==='wave'){ // passes through everyone once, stops at walls
       for(const b of foesOf('p'))if(!s.seen.has(b)&&hyp(b.p[0]-s.p[0],b.p[2]-s.p[2])<2+b.r&&s.p[1]>b.p[1]-1.5&&s.p[1]<b.p[1]+b.h+1.5){s.seen.add(b);burst([b.p[0],b.p[1]+1.2,b.p[2]],0xbfe4ff,12,6,.4);damageBot(b,s.dmg,'p',false,s.name)}

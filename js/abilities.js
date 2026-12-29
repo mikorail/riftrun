@@ -18,7 +18,7 @@ function useAbility(k){
     const o=eyePos(),d=viewDir();const wh=rayWorld(o,d,75);let best=wh?wh.t:75,hb=null;
     for(const b of bots){if(!b.alive)continue;const t=rayBox(o,d,bodyBox(b),best);if(t>=0&&t<best){best=t;hb=b}}
     if(hb&&hb.tit){if(!isFoe(hb)||P.grap&&P.grap.b===hb){if(P.grap)releaseGrapple();return}const side=dual?P.grapSide:1;if(dual)P.grapSide=-P.grapSide;P.grap={pt:[hb.p[0],hb.p[1]+5.5*(TCLASS[hb.tit.cls].sc||1),hb.p[2]],t:0,b:hb,side,id:++P.grapId};P.wr=null;rope.visible=true;SFX.grap();return}
-    if(hb){if(P.grap)P.grap=null;const dx=P.p[0]-hb.p[0],dz=P.p[2]-hb.p[2],L=hyp(dx,dz)||1;hb.v=[dx/L*20,7,dz/L*20];hb.stun=.9;damageBot(hb,15,'p',false,'Grapple');cd.grapple=cdOf('grapple');rope.visible=false;SFX.grap();tracer(muzzleWorld(),[hb.p[0],hb.p[1]+1,hb.p[2]],0x222222);return}
+    if(hb){if(P.grap)P.grap=null;const dx=P.p[0]-hb.p[0],dz=P.p[2]-hb.p[2],L=hyp(dx,dz)||1;if(!(hb.rd&&hb.boss)){hb.v=[dx/L*20,7,dz/L*20];hb.stun=.9}damageBot(hb,15,'p',false,'Grapple');cd.grapple=cdOf('grapple');rope.visible=false;SFX.grap();tracer(muzzleWorld(),[hb.p[0],hb.p[1]+1,hb.p[2]],0x222222);return}
     if(!wh||wh.b.sky){if(P.grap)releaseGrapple();return}
     const pt=[o[0]+d[0]*wh.t,o[1]+d[1]*wh.t,o[2]+d[2]*wh.t];
     if(P.grap&&hyp(pt[0]-P.grap.pt[0],pt[1]-P.grap.pt[1],pt[2]-P.grap.pt[2])<2.5){releaseGrapple();return}

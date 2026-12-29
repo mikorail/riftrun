@@ -156,7 +156,7 @@ function rdTyrantSpot(r,level){
     const a=from+(i?Math.ceil(i/2)*.57*(i%2?1:-1):0),x=P.p[0]+Math.sin(a)*k,z=P.p[2]+Math.cos(a)*k,y=level?groundAt(x,z,P.p[1]+1,.5):0;
     if(rdIn(x,z,1.5)&&!hitsAt(1.2,4.6,x,y+.06,z)&&(!level||Math.abs(y-P.p[1])<2.5)&&los([x,y+2.5,z],[P.p[0],P.p[1]+1.2,P.p[2]]))return [x,y+.06,z];
   }
-  return level?[P.p[0],P.p[1]+.06,P.p[2]]:[0,.06,0];
+  return level?rdTyrantSpot(r,false):[0,.06,0]; // no room on the player's level: take the floor, never their own spot
 }
 function rdBlink(b,p){
   burst([b.p[0],b.p[1]+2,b.p[2]],RD_CYAN,18,7,.4);b.p=p.slice();b.v=[0,0,0];
