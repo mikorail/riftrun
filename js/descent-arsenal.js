@@ -160,7 +160,7 @@ function rdPud(p){
 // Coverage shows as splats on the body. A full coat finishes a normal enemy, and takes a slice off an elite or a boss.
 function rdCoat(b,n){
   const E=b.rd;if(!b.alive)return;E.coat=Math.min(1,(E.coat||0)+n);E.coatT=6;
-  const big=E.type==='warden',splats=E.splats||(E.splats=[]);
+  const big=b.boss,splats=E.splats||(E.splats=[]);
   while(splats.length<Math.ceil(E.coat*RDW_MAXSPLATS)){const s=new THREE.Mesh(RDW_GEO.splat,RDW_MAT.paint),a=Math.random()*6.283;
     const r=big?1.15:E.type==='drone'?.45:.32,y=big?.6+Math.random()*4.6:E.type==='drone'?.55+Math.random()*.55:.35+Math.random()*1.55;
     s.scale.set((big?2.6:1)*(.7+Math.random()*.9),(big?2.6:1)*(.6+Math.random()*.8),.35);

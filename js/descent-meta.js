@@ -11,9 +11,10 @@ function rdMetaStart(){Object.assign(RD,{up:{...S.rd.up},scrap:0,souls:0,tonic:R
 
 /* drops, once per enemy death */
 function rdLoot(b){
-  const elite=b.rd.elite,grunt=b.rd.type==='grunt';
-  RD.scrap+=b.boss?220:elite?55:grunt?12:20;
-  RD.souls+=b.boss?120:elite?20:grunt?3:6;
+  const elite=b.rd.elite,grunt=b.rd.type==='grunt',F=RD_FOE[b.rd.type]||{},v=rdN('vulture');
+  RD.scrap+=Math.round((b.boss?220:elite?55:F.scrap||(grunt?12:20))*(1+.25*v));
+  RD.souls+=b.boss?120:elite?20:F.souls||(grunt?3:6);
+  if(v)RD.rush=2;
 }
 
 /* souls. A win banks them all. A death banks a share and leaves the rest at this room depth, replacing any older pile. */
@@ -49,7 +50,9 @@ function rdTonic(){
 }
 function rdTonicTick(dt){if(RD.heal>0){const h=Math.min(RD.heal,RD_TONIC_HP*dt);RD.heal-=h;P.hp=Math.min(P.maxHp,P.hp+h)}}
 // Impact Plating soaks damage first.
-function rdPlate(dmg){const a=Math.min(RD.shield,dmg);if(a>0){RD.shield-=a;tone(1100,700,.07,.08,'triangle')}return dmg-a}
+function rdPlate(dmg){
+  if(dmg>0&&rdN('ledger')&&!(RD.ledgerCd>0)){RD.ledgerCd=6;RD.leech=3;RD.ledgerHit=true}
+  const a=Math.min(RD.shield,dmg);if(a>0){RD.shield-=a;tone(1100,700,.07,.08,'triangle')}return dmg-a}
 
 /* market: stand at the counter and buy with number keys. Walking off closes the list. */
 function rdShopStock(){

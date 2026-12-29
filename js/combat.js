@@ -215,7 +215,8 @@ function shot(){
   };
   send(s);
   if(w.trait==='twin'){P.dmgMul*=.4;send(s+.025)} // Rift Descent Twin-Tap: a free, weaker second round
-  if(mm>1||w.trait==='twin')P.dmgMul=mul;
+  if(rdOn()&&rdSplit())send(s+.04); // Split Chamber
+  if(mm>1||w.trait==='twin')P.dmgMul=mul; // the split round keeps this shot's multipliers
   if(hasPat){
     const jv=rnd(-.12,.12)*w.rvert*ak,jh=rnd(-.1,.1)*Math.abs(w.rhoriz)*ak;
     P.kick=oy>0?Math.max(0,oy+jv):Math.max(P.kick,w.rvert*ak*.65+Math.abs(jv));

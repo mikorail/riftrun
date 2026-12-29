@@ -45,11 +45,11 @@ function rdLobberAI(b,dt){
   if(busy)E.warn=0;
   else if(live){
     rdTurn(b,Math.atan2(-dx,-dz),5,dt);
-    if(E.warn>0){E.warn-=dt*rdAtk(b);if(E.warn<=0){rdMortar(b);E.cd=2.8+RD.rng()}}
+    if(E.warn>0){E.warn-=dt*rdAtk(b);if(E.warn<=0){(RD_FOE[E.type].fire||rdMortar)(b);E.cd=2.8+RD.rng()}}
     else{E.cd-=dt*rdAtk(b);if(E.cd<=0&&d<40){E.warn=.6;tone(180,90,.3,.14,'sawtooth')}
       const f=d>24?1:d<13?-1:0;if(f){wx=dx/d*f;wz=dz/d*f}}
   }
-  const sp=RD_FOE.lobber.spd*rdEspd(E)*(b.slowT>0?1-(b.slowS||.45):1);
+  const sp=RD_FOE[E.type].spd*rdEspd(E)*(b.slowT>0?1-(b.slowS||.45):1);
   if(b.susT>0){b.v[0]=0;b.v[2]=0}else if(b.ground&&b.stun<=0){b.v[0]+=(wx*sp-b.v[0])*Math.min(1,dt*8);b.v[2]+=(wz*sp-b.v[2])*Math.min(1,dt*8)}
   b.v[1]-=GRAV*dt;const r=moveEntity(b,dt);
   if((r.hx||r.hz)&&b.ground&&b.jumpCD<=0){b.v[1]=9;b.jumpCD=.5}
@@ -74,9 +74,9 @@ function rdHazards(dt){
   for(const o of RD.fx.slice()){
     if(o.k==='stall')continue;
     if(o.k==='mortar'){o.t+=dt;const k=Math.min(1,o.t/1.2);o.g.position.set(o.from[0]+(o.to[0]-o.from[0])*k,o.from[1]+(o.to[1]-o.from[1])*k+Math.sin(k*Math.PI)*7,o.from[2]+(o.to[2]-o.from[2])*k);
-      if(k>=1){const p=o.to;rdDrop(o);rdPuddle(p);burst([p[0],p[1]+.4,p[2]],0xff5a1a,16,7,.5);SFX.boomlet();if(hyp(P.p[0]-p[0],P.p[2]-p[2])<2.5&&Math.abs(P.p[1]-p[1])<2)damagePlayer(18*o.own.rd.dmg,o.own)}}
-    else{o.t-=dt;if(o.t<=0){rdDrop(o);continue}
-      if(o.k==='puddle'){o.tick-=dt;if(o.tick<=0){o.tick=.5;if(hyp(P.p[0]-o.p[0],P.p[2]-o.p[2])<2.3&&Math.abs(P.p[1]-o.p[1])<.5)damagePlayer(5,null)}}}
+      if(k>=1){const p=o.to;rdDrop(o);(o.land||rdPuddle)(p);burst([p[0],p[1]+.4,p[2]],0xff5a1a,16,7,.5);SFX.boomlet();if(hyp(P.p[0]-p[0],P.p[2]-p[2])<2.5&&Math.abs(P.p[1]-p[1])<2)damagePlayer(18*o.own.rd.dmg,o.own)}}
+    else{o.t-=dt;if(o.t<=0){rdDrop(o);if(o.end)o.end();continue}
+      if(o.k==='puddle'){o.tick-=dt;if(o.tick<=0){o.tick=.5;if(hyp(P.p[0]-o.p[0],P.p[2]-o.p[2])<(o.r||2.3)&&Math.abs(P.p[1]-o.p[1])<(o.h||.5))damagePlayer(o.dmg||5,null)}}}
   }
 }
 function rdStall(){
@@ -109,7 +109,7 @@ function rdRollGuns(){
 }
 // Volatile: the kill bursts once.
 function rdDead(b,dt){
-  if(!b.rd.counted){b.rd.counted=true;rdLoot(b);rdOmenDead(b);rdDeathBurst(b)}
+  if(!b.rd.counted){b.rd.counted=true;if(!b.rd.prop){rdLoot(b);rdOmenDead(b);rdDeathBurst(b);rdCorpse(b)}}
   if(b.rd.vol){b.rd.vol=false;rdArea([b.p[0],b.p[1]+1,b.p[2]],4,45,'Volatile',0xff8a5a)}
   if(b.rd.die)b.rd.die(b,dt);
 }

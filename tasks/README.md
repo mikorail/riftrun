@@ -51,8 +51,8 @@ Claude writes the briefs and reviews the results. Implementing agents (Antigravi
 | [T55](T55-descent-elements.md) | Rift Descent elements, status effects, ricochet | T53 | M | done |
 | [T54](T54-descent-trap-stage.md) | Rift Descent secret stage: trap gauntlet | T51 | M | done |
 | [T43](T43-descent-meta.md) | Rift Descent step 3: market and souls | T42, T49 | M | done |
-| [T44](T44-descent-biomes.md) | Rift Descent step 4: Frost and Mire | T43 | L | in progress |
-| [T45](T45-descent-explore.md) | Rift Descent step 5: keys and secrets | T44 | L | waiting |
+| [T44](T44-descent-biomes.md) | Rift Descent step 4: Frost and Mire | T43 | L | done |
+| [T45](T45-descent-explore.md) | Rift Descent step 5: keys and secrets | T44 | L | in progress |
 | [T46](T46-descent-shrines.md) | Rift Descent step 6: price shrines | T43 | S | waiting |
 | [T47](T47-descent-modules.md) | Rift Descent step 7: modules and gates | T45 | M | waiting |
 | [T48](T48-descent-speedrun.md) | Rift Descent step 8: speedrun | T44 | M | waiting |

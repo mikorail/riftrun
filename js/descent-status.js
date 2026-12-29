@@ -53,7 +53,7 @@ function rdApply(b,s,n,force){
     if(x.n>=1&&!rdElite(b)&&!(E.frozen>0)&&!(E.fimm>0)){E.frozen=2;b.stun=Math.max(b.stun,2);b.v[0]=b.v[2]=0;tone(1800,900,.2,.12,'triangle')}
   }
   if(s==='poison'){
-    if(RD.strain.dizzy&&!b.boss&&!(E.dizzyCd>0)){E.dizzyCd=10;const el=rdElite(b);b.stun=Math.max(b.stun,el?1:.7);if(!el)E.turn=3}
+    if(RD.strain.dizzy&&!b.boss&&!E.prop&&!(E.dizzyCd>0)){E.dizzyCd=10;const el=rdElite(b);b.stun=Math.max(b.stun,el?1:.7);if(!el)E.turn=3}
     if(RD.strain.lethal&&x.n>=RDS_MAX.poison&&!rdElite(b))E.lethal=1;
   }
   if(!(E.shcd>0)&&st.burn.n>0){if(st.chill.n>0)E.shatter=1;else if(st.poison.n>0)E.toxic=1}
@@ -79,6 +79,10 @@ function rdHit(b,dmg,wname,tag,head){
   const luck=src.noHead&&RD.rng()<.15,crit=head||luck;
   if(luck){dmg*=1.5;burst(rdMid(b,1.5),0xffffff,6,6,.25)}
   if(src.w&&src.w.trait==='exec'&&b.hp<b.hpMax*.3)dmg*=1.5;
+  // Skyline Sight: a shot from the air can crit
+  const air=!crit&&!!src.w&&!src.blade&&!P.ground&&rdN('sight')>0&&RD.rng()<rdCap('sight',.6,.5);
+  if(air){dmg*=1.5;burst(rdMid(b,1.5),0xffffff,6,6,.25)}
+  if((crit||air)&&rdN('prism'))RD.splinters.push([b,dmg*rdCap('prism',.8,.6)]); // thrown next frame, so nothing recurses
   const s=RDS_OF[src.el];
   const core=rdN('cinder'),hot=core>0&&RD.rng()<.6*(1-1/(1+.5*core)); // Cinder Core
   if(s)rdApply(b,s,s==='chill'?clamp(dmg/120,.2,.5):hot&&s==='burn'?2:1);
@@ -125,13 +129,13 @@ function rdStatus(b,dt){
   E.tick-=dt;if(E.tick>0)return;E.tick+=.5;
   const full=RD.strain.lethal&&st.poison.n>=RDS_MAX.poison&&rdElite(b),moving=hyp(b.v[0],b.v[2])>1.5;
   for(const [k,amt,name,col] of [['burn',4*st.burn.n,'Flare',0xff5a1a],['poison',2*st.poison.n*(full?2:1),'Poison',0x7fe04a],['bleed',2.5*st.bleed.n*(moving?2:1),'Bleed',0xd81e3c]]){
-    if(!(amt>0))continue;burst(rdMid(b,1.3),col,3+st[k].n,3,.35);damageBot(b,amt,'p',false,name,'auto');if(!b.alive)return}
+    if(!(amt>0))continue;burst(rdMid(b,1.3),col,3+st[k].n,3,.35);rdSiphon();damageBot(b,amt,'p',false,name,'auto');if(!b.alive)return}
   if(st.chill.n>0)burst(rdMid(b,1.3),0x8ef4ff,4,2,.35);
   if(st.shock.n>0)spawnArc(rdMid(b,.4),rdMid(b,1.7),0x9a7cff,.2,.5);
 }
 
 /* Dizzy: a turned enemy goes for its own side, which hits back. Returns nothing the normal AI needs. */
-const rdRanged=b=>b.rd.type==='grunt'||b.rd.type==='drone'||b.rd.type==='lobber';
+const rdRanged=b=>b.rd.type==='grunt'||b.rd.type==='drone'||b.rd.type==='lobber'||b.rd.type==='mortar';
 const rdProxy=b=>({name:b.name,hostile:true,p:b.p,team:-9}); // passes the team check in damageBot, and takes no kill credit
 function rdStrike(b,o,dmg,col){
   const from=rdMid(b,1.3),to=rdMid(o,1.2);tracer(from,to,col);burst(to,col,8,5,.3);b.recoilT=1;tone(420,160,.1,.1,'sawtooth');
@@ -139,7 +143,7 @@ function rdStrike(b,o,dmg,col){
 }
 function rdTurnedAI(b,dt){
   const E=b.rd,fly=b.rd.type==='drone';E.turn-=dt;E.tell=E.burst=E.lunge=E.warn=0;E.glow.visible=false;
-  let o=null,d=1e9;for(const x of bots)if(x!==b&&x.alive&&x.rd&&!(x.rd.turn>0)){const l=hyp(x.p[0]-b.p[0],x.p[2]-b.p[2]);if(l<d){d=l;o=x}}
+  let o=null,d=1e9;for(const x of bots)if(x!==b&&x.alive&&x.rd&&!x.rd.prop&&!(x.phT>0)&&!(x.rd.turn>0)){const l=hyp(x.p[0]-b.p[0],x.p[2]-b.p[2]);if(l<d){d=l;o=x}}
   let wx=0,wz=0;
   if(o){
     const range=rdRanged(b)?14:1.9+o.r,see=los(rdMid(b,1.3),rdMid(o,1.2));
@@ -207,7 +211,7 @@ function rdBadge(b){
   if(!I){
     if(!key)return;
     const c=document.createElement('canvas');c.width=256;c.height=64;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
-    sp.userData.ownMap=true;const k=b.boss?2.4:1;sp.scale.set(2*k,.5*k,1);sp.position.y=b.boss?6.9:E.type==='drone'?2.45:3.05;b.mesh.add(sp);I=E.info={sp,c,key:''};
+    sp.userData.ownMap=true;const k=b.boss?2.4:1;sp.scale.set(2*k,.5*k,1);sp.position.y=E.badgeY||(b.boss?6.9:E.type==='drone'?2.45:3.05);b.mesh.add(sp);I=E.info={sp,c,key:''};
   }
   I.sp.visible=!!key;if(!key||I.key===key)return;I.key=key;
   const g=I.c.getContext('2d');g.clearRect(0,0,256,64);g.font='700 19px "Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';
@@ -223,8 +227,14 @@ function rdIce(b){
 }
 
 /* per frame, from rdTick */
+function rdSplinters(){
+  for(const [src,dmg] of RD.splinters.splice(0)){
+    const from=rdMid(src);let n=0;
+    for(const o of foesOf('p'))if(o!==src&&o.rd&&n<2&&bdist(o,from)<7&&los(from,rdMid(o))){n++;tracer(from,rdMid(o),0xbfe8ff);damageBot(o,dmg,'p',false,'Glass Prism','chain')}
+  }
+}
 function rdStatusTick(dt){
-  rdZaps();
+  rdZaps();rdSplinters();
   for(let i=RDS.clouds.length-1;i>=0;i--){const q=RDS.clouds[i];q.t-=dt;q.tick-=dt;
     if(q.t<=0){scene.remove(q.m);RDS.clouds.splice(i,1);continue}
     if(q.tick>0)continue;q.tick=.5;burst(q.p,0x7fe04a,10,3,.6);

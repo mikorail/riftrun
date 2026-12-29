@@ -91,7 +91,7 @@ function rdWardenMesh(){
 }
 function rdWarden(){
   const mesh=rdWardenMesh(),u=mesh.userData,sk=SHOOTERS.find(s=>s.b==='heavy')||SHOOTERS[0];
-  const b=rdFoe('warden','Furnace Warden','heavy',sk,mesh,[0,.06,-8],4200,2.6,{glow:u.glow,ai:rdWardenAI,die:rdWardenDie,ph:1,act:'',t:0,n:0,cd:2.5,open:0,bar:0,leap:null,swung:0});
+  const b=rdFoe('warden','Furnace Warden','heavy',sk,mesh,[0,.06,-8],Math.round(4200*(1+.3*RD.bi)),2.6,{glow:u.glow,ai:rdWardenAI,die:rdWardenDie,ph:1,act:'',t:0,n:0,cd:2.5,open:0,bar:0,leap:null,swung:0});
   b.boss=1;b.r=1.17;b.h=4.4;RD.boss=b;banner('Furnace Warden');noise(.9,160,.6,.6);tone(110,55,.9,.25,'sawtooth');
   return b;
 }
@@ -99,7 +99,9 @@ function rdWarden(){
 function rdVents(b){const s=Math.sin(b.yaw),c=Math.cos(b.yaw),q=b.rd.k||1;return [-1,1].map(k=>{const x=b.p[0]+(s*1.3+c*k*.55)*q,z=b.p[2]+(c*1.3-s*k*.55)*q;return {min:[x-.4*q,b.p[1]+2.6*q,z-.4*q],max:[x+.4*q,b.p[1]+3.6*q,z+.4*q]}})}
 // hb is what the ray already hit. A vent may sit just inside the axis-aligned body box, hence the slack.
 function rdWeak(o,d,best,hb){
-  const b=RD.boss;if(!b||!b.alive||b.rd.ph!==2||hb&&hb!==b)return null;
+  const b=RD.boss;if(!b||!b.alive)return null;
+  if(b.rd.type!=='warden')return b.rd.weak?b.rd.weak(b,o,d,best,hb):null;
+  if(b.rd.ph!==2||hb&&hb!==b)return null;
   const dx=b.p[0]-o[0],dz=b.p[2]-o[2];if((Math.sin(b.yaw)*dx+Math.cos(b.yaw)*dz)/(hyp(dx,dz)||1)>-.25)return null;
   for(const v of rdVents(b)){const t=rayBox(o,d,v,hb?best+1.6:best);if(t>=0){burst([o[0]+d[0]*t,o[1]+d[1]*t,o[2]+d[2]*t],0x9fe8ff,5,4,.25);return {b,t,mul:2}}}
   return null;
@@ -109,6 +111,7 @@ const rdFloor=b=>b.hpMax*(b.rd.ph===1?.66:b.rd.ph===2?.33:0);
 function rdBossHurt(b,dmg,wname,tag,kind){
   const E=b.rd,parried=wname==='Parried bolt';
   if(E.open>0)dmg*=1.6;
+  if(E.onHurt)E.onHurt(b,dmg,wname); // before the floor, so a parried shot still counts there
   if(parried)dmg*=3;
   // A phase can't be skipped: damage stops at 66% and 33% until the next one has begun.
   const floor=rdFloor(b);
@@ -146,13 +149,13 @@ function rdStep(b,dx,dz){
 }
 function rdSlag(b){
   const k=b.rd.k||1,o=[b.p[0]-Math.sin(b.yaw)*1.8*k,3*k,b.p[2]-Math.cos(b.yaw)*1.8*k],q=[P.p[0]-o[0],P.p[1]+1.1-o[1],P.p[2]-o[2]],L=hyp(...q)||1;
-  launch('rbolt',b,o,q.map(v=>v/L),{dmg:12,t:40,name:'Slag shot'});b.recoilT=1;tone(330,140,.18,.16,'sawtooth');
+  launch('rbolt',b,o,q.map(v=>v/L),{dmg:12*rdBossDmg(),t:40,name:'Slag shot'});b.recoilT=1;tone(330,140,.18,.16,'sawtooth');
 }
 function rdCleave(b,d,front){
   noise(.35,220,.8,.6);P.shake=Math.max(P.shake,.45);burst([b.p[0]-Math.sin(b.yaw)*4,.6,b.p[2]-Math.cos(b.yaw)*4],0xff8a5a,20,9,.5);
   if(P.dead||d>7.5*(b.rd.k||1)||front<.26||Math.abs(P.p[1]-b.p[1])>3.5)return;
   if(RD.parryT>0){P.hp=Math.min(P.maxHp,P.hp+8);rdFill(b,120);rdParried()}
-  else if(RD.inv<=0){damagePlayer(35,b);P.v[0]-=Math.sin(b.yaw)*14;P.v[2]-=Math.cos(b.yaw)*14;P.v[1]+=6}
+  else if(RD.inv<=0){damagePlayer(35*rdBossDmg(),b);P.v[0]-=Math.sin(b.yaw)*14;P.v[2]-=Math.cos(b.yaw)*14;P.v[1]+=6}
 }
 function rdChargeEnd(E){E.lunge=0;E.act='rec';E.t=1.1}
 function rdWardenAI(b,dt){
@@ -179,7 +182,7 @@ function rdWardenAI(b,dt){
         const lx=P.p[0]-b.p[0],lz=P.p[2]-b.p[2],ld=hyp(lx,lz);
         if(!E.hit&&Math.abs(P.p[1]-b.p[1])<3){
           if(RD.parryT>0&&ld<3.2){E.hit=true;rdChargeEnd(E);P.hp=Math.min(P.maxHp,P.hp+8);rdFill(b,120);rdParried()}
-          else if(ld<2&&RD.inv<=0){E.hit=true;damagePlayer(30,b);P.v[0]+=E.dir[0]*16;P.v[2]+=E.dir[1]*16;P.v[1]+=6}
+          else if(ld<2&&RD.inv<=0){E.hit=true;damagePlayer(30*rdBossDmg(),b);P.v[0]+=E.dir[0]*16;P.v[2]+=E.dir[1]*16;P.v[1]+=6}
         }
       }
       if(E.act==='charge'&&E.lunge<=0)rdChargeEnd(E);

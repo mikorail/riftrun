@@ -3,7 +3,7 @@ const RD_OMENS=[
   {id:'swarm',n:'Swarm',d:'Twice as many enemies with half health',w:'Relic doors give two picks',ic:'holo'},
   {id:'glass',n:'Glass',d:'Your max health is halved',w:'+60% damage',ic:'dmg'},
   {id:'elite',n:'Elite blood',d:'Half of all enemies are elites: bigger, double health, one trait',w:'A rare relic on each clear',ic:'arm'},
-  {id:'crown',n:'Triple crown',d:'The Warden comes three times, smaller, one after another',w:'A boss relic for each one',ic:'core'},
+  {id:'crown',n:'Triple crown',d:'Every boss comes three times, smaller, one after another',w:'A boss relic for each one',ic:'core'},
   {id:'sky',n:'Restless sky',d:'Stand still in a fight and lightning strikes the ring',w:'+25% move and fire speed',ic:'emp'},
   {id:'blood',n:'Blood moon',d:'Enemies are faster. Kills heal you',w:'Relics count twice, heal doors give 80',ic:'life'},
   {id:'lowg',n:'Low gravity',d:'Everyone floats',w:'Extra dash charge',ic:'grav'},
@@ -19,12 +19,11 @@ const rdHaste=()=>RD.om.sky?1.25:1;
 const rdEspd=E=>(RD.om.blood?1.25:1)*(E.elite==='swift'?1.35:1);
 const rdGrav=()=>{if(RD.om.lowg)GRAV*=.55};
 function rdOmenReset(){RD.om={};RD.queue=[];RD.picks=0;RD.eliteN=0;RD.sky={t:0,at:null,armed:false};rdOmenHud()}
-function rdOmenHud(){rdOmenEl.innerHTML=[...RD_OMENS.filter(o=>RD.om[o.id]),...RD_STRAINS.filter(o=>RD.strain[o.id]),...RD_BURSTS.filter(o=>RD.burst[o.id])].map(o=>`<span>${uiIcon(o.ic,'mic')}${o.n}</span>`).join('')}
+function rdOmenHud(){rdOmenEl.innerHTML=[...RD_OMENS.filter(o=>RD.om[o.id]),...RD_STRAINS.filter(o=>RD.strain[o.id]),...RD_BURSTS.filter(o=>RD.burst[o.id])].map(o=>`<span>${uiIcon(o.ic,'mic')}${o.n}</span>`).join('')+(RD.mod?`<span>${uiIcon('grav','mic')}Room: ${RD_MODS[RD.mod]}</span>`:'')}
 
 /* offer: after the first room, and on reaching the market */
 function rdOfferOmens(){
-  // At the market only the boss is left, so Elite blood's reward would arrive after the run.
-  const market=RD.seq[RD.room].k==='market',pool=RD_OMENS.filter(o=>!RD.om[o.id]&&!(market&&o.id==='elite'));
+  const pool=RD_OMENS.filter(o=>!RD.om[o.id]);
   RD.offer=[0,1,2].map(()=>({om:pool.splice((RD.rng()*pool.length)|0,1)[0]}));RD.phase='omen';RD.armT=.6; // a late weapon-switch press must not pick one
   panel('<h4 class="phead">Take an omen?</h4>'+RD.offer.map(({om},i)=>`<div class="prow"><kbd>${i+1}</kbd>${uiIcon(om.ic,'pic')}<span><b>${om.n}</b><small>${om.d}</small><small class="rdwin">${om.w}</small></span></div>`).join('')+'<div class="prow"><kbd>4</kbd><span><b>Skip</b></span></div>');
 }
@@ -58,10 +57,10 @@ function rdWave(types){for(const t of types)for(let i=RD.om.swarm?2:1;i>0;i--)rd
 function rdEliteRoll(){if(!RD.om.elite||!(RD.eliteN++&1))return null;const k=Object.keys(RD_TRAITS);return k[(RD.rng()*k.length)|0]}
 // Triple crown: a smaller Warden. Everything sized off the body follows E.k.
 function rdCrown(b){
-  const k=RD_CROWN,n=RD.wave+1;b.rd.k=k;b.sc*=k;b.r*=k;b.h*=k;b.hp=b.hpMax=1600;b.mesh.scale.setScalar(k);b.name=`Furnace Warden ${n}/3`;
+  const k=RD_CROWN,n=RD.wave+1,first=b.name;b.rd.k=k;b.sc*=k;b.r*=k;b.h*=k;b.hp=b.hpMax=Math.round(b.hpMax*.38);b.mesh.scale.setScalar(k);b.name=`${first} ${n}/3`;
   // The player may be standing where the last one fell.
   if(hyp(P.p[0]-b.p[0],P.p[2]-b.p[2])<12){b.p=[0,.06,P.p[2]<0?12:-12];b.mesh.position.set(...b.p)}
-  banner(`Warden ${n} of 3`);
+  banner(`${first} ${n} of 3`);
 }
 function rdOmenDead(b){
   if(RD.om.blood&&!P.dead)P.hp=Math.min(P.maxHp,P.hp+6);

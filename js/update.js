@@ -18,7 +18,7 @@ function updatePlayer(dt){
   if(P.veh){updatePlayerVehicle(dt);return}
   const T=P.titan,sus=P.susT>0;const wish=frozen()||sus?[0,0]:moveWish();if(frozen()||sus)P.jumpBuf=0;if(sus){P.slide=0;P.wr=null;if(P.grap)releaseGrapple()}const stim=P.stimT>0?1.45:1;
   const crouch=!T&&keys.KeyC;
-  const speed=(T?tcls().spd*(coreOn(3)?1.25:coreOn(5)?1.35:1):(crouch&&P.slide<=0?4.2:9.2)*stim*(pcls().spd||1)*(1+.06*perk('spd')))*(rdOn()?rdHaste():1)*(P.slowT>0?1-(P.slowS||.45):1);
+  const speed=(T?tcls().spd*(coreOn(3)?1.25:coreOn(5)?1.35:1):(crouch&&P.slide<=0?4.2:9.2)*stim*(pcls().spd||1)*(1+.06*perk('spd')))*(rdOn()?rdSpeed():1)*(P.slowT>0?1-(P.slowS||.45):1);
   const hs=hyp(P.v[0],P.v[2]);
   // grapple
   if(P.grap&&P.grap.b){const b=P.grap.b;if(!b.alive||!b.tit)releaseGrapple();else{const sc=TCLASS[b.tit.cls].sc||1;P.grap.pt=[b.p[0],b.p[1]+5.5*sc,b.p[2]];if(hyp(b.p[0]-P.p[0],b.p[1]+4*sc-P.p[1],b.p[2]-P.p[2])<5)startRodeo(b)}}

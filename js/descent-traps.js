@@ -17,10 +17,11 @@ const rdtBox=(g,w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,
 const rdtNear=(x,z)=>hyp(P.p[0]-x,P.p[2]-z)<18;
 
 /* the secret: reach the ledge in one of the two fight rooms */
-function rdSecretRoll(){RD.sec={i:RD.rng()<.5?0:1,found:false,o:null}}
+// The ledges are in the Cinder rooms, wherever that biome fell in the order.
+function rdSecretRoll(){RD.sec={i:RD.seq.findIndex(s=>s.bio==='cinder')+(RD.rng()<.5?0:1),found:false,o:null}}
 function rdSecretPlace(i){
   if(!RD.sec||i!==RD.sec.i||RD.sec.found)return;
-  const [x,y,z,w,d]=RD_LEDGES[RD.seq[i].m],g=new THREE.Group();
+  const [lx,y,z,w,d]=RD_LEDGES[RD.seq[i].m],x=RD.mod==='mirror'?-lx:lx,g=new THREE.Group();
   rdtBox(g,w,.5,d,x,y-.25,z,RDT_MAT.iron);for(const s of [-1,1])rdtBox(g,w,.06,.12,x,y,z+s*(d/2-.06),RDT_MAT.gem);
   const gem=new THREE.Mesh(RDT_GEO.gem,RDT_MAT.gem);gem.position.set(x,y+1.1,z);g.add(gem);scene.add(g);
   const box={min:[x-w/2,y-.5,z-d/2],max:[x+w/2,y,z+d/2],col:0x3a3f4a,surf:''};solids.push(box);
@@ -78,7 +79,7 @@ RDMAPS.push(['Trap Gauntlet','forge','rdtrap',65,64,'descent']); // index 4; boo
 Object.assign(LAYN,{rdtrap:'Rift Descent'});
 
 function rdTrapEnter(){
-  rdLoad(rdMap(4));RD.phase='trap';rdTrapBuild();
+  RD.mod=null;rdLoad(rdMap(4));RD.phase='trap';rdOmenHud();rdTrapBuild();
   banner('Secret stage · the pad behind you leaves');
 }
 function rdTrapBuild(){
