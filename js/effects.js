@@ -140,12 +140,12 @@ function muzzleKindOf(w){
   if(!w)return 'rifle';
   if(w.quiet)return 'supp';
   const id=ARCH[w.arch]?ARCH[w.arch].id:'ar';
-  if(id==='shotgun'||id==='autosg'||id==='sawnoff')return 'shotgun';
+  if(id==='shotgun'||id==='autosg'||id==='sawnoff'||id==='slugsg')return 'shotgun';
   if(id==='sniper'||id==='sniperL'||id==='dmr')return 'sniper';
-  if(id==='smg'||id==='compact'||id==='pistol')return 'smg';
+  if(id==='smg'||id==='compact'||id==='pistol'||id==='autopistol')return 'smg';
   if(id==='at'||id==='chain'||id==='launcher'||id==='minegun')return 'launcher';
-  if(id==='flame')return 'titan_flame';
-  if(id==='lightning'||id==='ice')return 'titan_rail';
+  if(id==='flame'||id==='laser')return 'titan_flame';
+  if(id==='lightning'||id==='ice'||id==='railgun')return 'titan_rail';
   return 'rifle';
 }
 function applyWeaponFlash(gunMesh,w){
@@ -449,7 +449,7 @@ const _fxM4=new THREE.Matrix4(),_fxQ=new THREE.Quaternion(),_fxE=new THREE.Euler
 function ejectCasing(w){
   if(reducedMotion()||!w||w.proj)return;
   const id=ARCH[w.arch]?ARCH[w.arch].id:'ar';
-  if(id==='revolver'||id==='bow'||id==='spear'||id==='at'||id==='chain'||id==='sawnoff'||id==='flame'||id==='lightning'||id==='ice'||id==='crossbow'||id==='launcher'||id==='minegun')return;
+  if(id==='revolver'||id==='bow'||id==='spear'||id==='at'||id==='chain'||id==='sawnoff'||id==='flame'||id==='lightning'||id==='ice'||id==='crossbow'||id==='launcher'||id==='minegun'||id==='railgun'||id==='laser')return;
   const idx=_shN<FX_MAX_SHELL?_shN++:0;
   const q=_shPool[idx];
   const orig=camera.localToWorld(new V3(.24,-.16,-.44));
@@ -462,7 +462,7 @@ function ejectCasing(w){
   q.vy=(typeof P!=='undefined'?P.v[1]*.3:0)+rt.y*rs+up.y*us+fw.y*fs;
   q.vz=(typeof P!=='undefined'?P.v[2]*.4:0)+rt.z*rs+up.z*us+fw.z*fs;
   q.rx=rnd(0,6);q.ry=rnd(0,6);q.rz=rnd(0,6);q.vrx=rnd(-18,18);q.vry=rnd(-18,18);
-  q.t=1.6;q.b=0;q.col=id==='shotgun'||id==='autosg'?0xd43b2c:0xe2b84a;
+  q.t=1.6;q.b=0;q.col=id==='shotgun'||id==='autosg'||id==='slugsg'?0xd43b2c:0xe2b84a;
 }
 function _stepShells(dt){
   let i=0;
@@ -855,6 +855,20 @@ function _buildProjData(type){
     cy(glow,.14,.14,.03,6,0,.09,0,0xff942e);
     sp(glow,.065,0,.10,0,0xffd066);
     for(let i=0;i<3;i++){const a=i*Math.PI*2/3;bx(solid,.045,.045,.11,Math.cos(a)*.19,.03,Math.sin(a)*.19,0x1d2328,0,-a,0)}
+  }else if(type==='ac20'){
+    // 30mm autocannon shell with bright amber-gold tracer tail (+Z forward for lookAt)
+    cy(solid,.048,.052,.28,8,0,0,.06,0x3a4046,Math.PI/2,0,0);
+    cy(glow,.012,.048,.16,8,0,0,.26,0xffe07a,Math.PI/2,0,0);
+    cy(glow,.036,.042,.26,8,0,0,-.18,0xff9838,Math.PI/2,0,0);
+  }else if(type==='hmg'){
+    // High-velocity 12.7mm heavy MG tracer slug (+Z forward for lookAt)
+    cy(glow,.024,.03,.42,6,0,0,0,0xffdc78,Math.PI/2,0,0);
+    cy(glow,.008,.024,.1,6,0,0,.24,0xfff6cc,Math.PI/2,0,0);
+  }else if(type==='wbolt'){
+    // Skywraith rift plasma bolt: bright cyan lance core + magenta swept fins (+Z forward for lookAt)
+    cy(glow,.01,.08,.48,6,0,0,.06,0x48f0ff,Math.PI/2,0,0);
+    sp(glow,.09,0,0,.04,0xffffff);
+    for(let i=0;i<3;i++){const a=i*Math.PI*2/3;bx(glow,.024,.13,.24,Math.cos(a)*.07,Math.sin(a)*.07,-.10,0xff42b8,0,0,a)}
   }else{
     // rocket / bazooka / cluster / shell
     const big=type==='cluster'||type==='shell',scR=type==='bazooka'?.82:big?1.18:1;

@@ -817,8 +817,8 @@ function buildGun(spec,item,sk,arms,dual,handMode){
   }else{
     // All firearms + bazooka + chain gun + T19 new guns
     const pist=!!A.pistol,rl=A.rl,bl=A.bl*spec.bl,z0=.15,rf=z0-rl;
-    const rh=A.id==='at'?.15:A.id==='lmg'||A.id==='minigun'?.155:A.id==='flame'?.145:A.id==='autosg'||A.id==='launcher'||A.id==='minegun'?.138:A.id==='chain'?.14:A.id==='energy'||A.id==='lightning'||A.id==='ice'?.126:A.id==='compact'?.115:pist?.105:.122;
-    const rw=A.id==='at'||A.id==='minigun'?.15:A.id==='lmg'||A.id==='flame'||A.id==='minegun'?.115:A.id==='chain'?.115:A.id==='autosg'||A.id==='sawnoff'||A.id==='launcher'?.102:A.id==='energy'||A.id==='lightning'||A.id==='ice'?.094:A.id==='compact'?.074:pist?.072:.086;
+    const rh=A.id==='at'?.15:A.id==='lmg'||A.id==='minigun'?.155:A.id==='flame'?.145:A.id==='railgun'?.14:A.id==='autosg'||A.id==='launcher'||A.id==='minegun'?.138:A.id==='chain'?.14:A.id==='energy'||A.id==='lightning'||A.id==='ice'||A.id==='laser'?.126:A.id==='compact'?.115:pist?.105:.122;
+    const rw=A.id==='at'||A.id==='minigun'?.15:A.id==='lmg'||A.id==='flame'||A.id==='minegun'?.115:A.id==='chain'||A.id==='railgun'?.115:A.id==='autosg'||A.id==='sawnoff'||A.id==='launcher'?.102:A.id==='energy'||A.id==='lightning'||A.id==='ice'||A.id==='laser'?.094:A.id==='compact'?.074:pist?.072:.086;
     const top=rh/2;
     const isWood=mk===4;
     mz=rf-bl;
@@ -1029,6 +1029,48 @@ function buildGun(spec,item,sk,arms,dual,handMode){
       boltRest=[0,.01,rf-.02];
       B.box(bDst,.09,.018,.04,0,arms?0:boltRest[1],arms?0:boltRest[2],mt);
       mz-=.04;
+    }else if(A.id==='railgun'){
+      relType='mag';aimZ=-.48;
+      // Heavy twin-rail electromagnetic accelerator with glowing cyan core channel & induction ribs
+      B.chamf(body,rw,rh,rl,0,0,z0-rl/2,colBody,0,0,0,.018);
+      B.chamf(hw,.054,.02,rl*.94,0,top+.01,z0-rl/2,dk,0,0,0,.004);
+      // Twin upper & lower magnetic rails with visible open core gap
+      for(const s of [-1,1]){
+        B.chamf(hw,.068,.034,bl+.08,0,.014+s*.036,rf-bl/2-.02,dk,0,0,0,.006);
+        B.box(hw,.074,.010,bl*.92,0,.014+s*.024,rf-bl/2,mt);
+        B.box(glow,.014,.012,bl+.02,s*.022,.014,rf-bl/2,0x48f2ff);
+      }
+      B.cyl(glow,.012,.012,bl+.04,0,.014,rf-bl/2,0xd8ffff,'z',8);
+      // Induction coils & copper capacitor banks along receiver/rails
+      for(let k=0;k<5;k++){
+        const cz=rf-.05-k*(bl*.18);
+        B.chamf(hw,.094,.098,.024,0,.014,cz,k%2?0xb87333:dk2,0,0,0,.005);
+        B.box(glow,.098,.012,.012,0,.014,cz,0x7ae8ff);
+      }
+      for(const s of [-1,1])B.cyl(glow,.016,.016,rl*.48,s*(rw/2+.012),.012,z0-rl*.5,0x48f2ff,'z',8);
+      boltRest=[0,.014,rf-bl*.22];
+      for(const s of [-1,1])B.chamf(bDst,.014,.052,.14,s*(rw/2+.014),arms?0:boltRest[1],arms?0:boltRest[2],acc,0,0,0,.004);
+      mz-=.06;
+    }else if(A.id==='laser'){
+      relType='energy';aimZ=-.46;
+      // Sleek precision optical laser rifle: dorsal heatsink fins, crimson prism core & focusing lens nose
+      B.chamf(body,rw,rh,rl,0,0,z0-rl/2,colBody,0,0,0,.018);
+      B.chamf(body,rw*.82,.030,bl*.72,0,top+.004,rf-bl*.36,colBody,0,0,0,.008);
+      B.chamf(hw,rw*.88,.082,bl*.74,0,-.006,rf-bl*.37,dk,0,0,0,.01);
+      // Crimson-magenta glowing optical emitter core & focusing prism lens
+      B.cyl(glow,.018,.018,bl+.05,0,.012,rf-bl/2,0xff385c,'z',10);
+      B.cyl(glow,.024,.014,.065,0,.012,mz-.03,0xff8aa0,'z',8);
+      B.ring(glow,.028,.0045,0,.012,mz-.015,0xff385c,'z',12);
+      // Dorsal radiator heatsink fins & side optical conduits
+      for(let k=0;k<6;k++)B.box(hw,rw+.018,.014,.014,0,.028,rf-.03-k*(bl*.13),mt);
+      for(const s of [-1,1])B.box(glow,.008,.014,rl*.58,s*(rw/2+.006),.008,z0-rl*.5,0xff385c);
+      B.chamf(hw,.048,.018,rl*.9,0,top+.01,z0-rl/2,dk,0,0,0,.004);
+      // Underslung battery cell pack
+      B.chamf(hw,.058,.068,.15,0,-top-.03,z0-rl*.52,dk,0,0,0,.009);
+      B.box(glow,.062,.014,.10,0,-top-.03,z0-rl*.52,0xff385c);
+      boltRest=[0,.012,rf-bl*.26];
+      for(const s of [-1,1])B.chamf(bDst,.012,.042,.12,s*(rw/2+.01),arms?0:boltRest[1],arms?0:boltRest[2],acc,0,0,0,.004);
+      mz-=.06;
     }else{
       // Core bevelled receiver tailored per firearm archetype
       B.chamf(body,rw,rh,rl,0,0,z0-rl/2,colBody,0,0,0,pist?.012:.016);
@@ -1061,12 +1103,12 @@ function buildGun(spec,item,sk,arms,dual,handMode){
         // Side ejection port
         B.box(hw,.008,.026,.068,rw/2+.001,.018,z0-rl*.38,0x0b0d10);
         // Reciprocating bolt / charging handle / pump
-        if(A.id==='shotgun'){
+        if(A.id==='shotgun'||A.id==='slugsg'){
           // Ribbed pump forend slides back/forward along under-barrel tube!
           boltRest=[0,-.042,rf-.14];
           const py=arms?0:boltRest[1],pz=arms?0:boltRest[2];
-          B.cyl(bDst,.044,.044,.18,0,py,pz,isWood?0x6e4120:acc,'z',12);
-          for(let k=0;k<5;k++)B.cyl(bDst,.048,.048,.012,0,py,pz+.06-k*.03,dk,'z',12);
+          B.cyl(bDst,.044,.044,.18,0,py,pz,A.id==='slugsg'?dk2:isWood?0x6e4120:acc,'z',12);
+          for(let k=0;k<5;k++)B.cyl(bDst,.048,.048,.012,0,py,pz+.06-k*.03,A.id==='slugsg'?acc:dk,'z',12);
         }else if(A.id==='sniper'||A.id==='sniperL'){
           // Prominent side sniper bolt handle + bolt carrier
           boltRest=[0,.022,z0-.08];
@@ -1120,12 +1162,20 @@ function buildGun(spec,item,sk,arms,dual,handMode){
         B.chamf(hw,rw*.88,.092,hl,0,.002,rf-hl/2,dk,0,0,0,.012);
         B.box(hw,.046,.016,hl,0,top+.006,rf-hl/2,dk2);
         for(let k=0;k<4;k++)B.box(hw,rw*.94,.016,.042,0,.006,rf-.05-k*.075,0x0b0e11);
+      }else if(A.id==='slugsg'){
+        // Heavy tactical ventilated heat shield over rifled barrel
+        const hl=Math.min(bl*.72,.38);
+        B.chamf(hw,.064,.042,hl,0,.032,rf-hl/2,dk,0,0,0,.008);
+        for(let k=0;k<5;k++)B.box(hw,.068,.014,.026,0,.034,rf-.05-k*.065,0x0b0e11);
+      }else if(A.id==='autopistol'){
+        // Extended stick magazine base (ported compensator added in muzzle block when muzzle==='none')
+        B.chamf(mDst,.042,.085,.054,0,-top-.168,z0-.034,dk,-.32,0,0,.005);
       }
       // Barrel with visible hollow bore
-      const br=A.id==='shotgun'?.029:A.id==='autosg'?.028:A.id==='sniper'?.023:A.id==='sniperL'?.019:pist?.019:.018;
+      const br=A.id==='shotgun'||A.id==='slugsg'?.029:A.id==='autosg'?.028:A.id==='sniper'?.023:A.id==='sniperL'?.019:pist?.019:.018;
       const by=pist?.026:.014;
       B.barrel(hw,br,bl+.02,0,by,rf-bl/2,mt,0x050607,12);
-      if(!pist&&A.id!=='shotgun'&&A.id!=='autosg')B.cyl(hw,.008,.008,bl*.62,0,by+.024,rf-bl*.31,dk2,'z',6); // gas tube
+      if(!pist&&A.id!=='shotgun'&&A.id!=='slugsg'&&A.id!=='autosg')B.cyl(hw,.008,.008,bl*.62,0,by+.024,rf-bl*.31,dk2,'z',6); // gas tube
       // Standard vented handguard for rifles/LMGs
       if(A.hg&&A.id!=='dmr'&&A.id!=='autosg'){
         const hl=Math.min(bl*.75,.33);
@@ -1144,6 +1194,14 @@ function buildGun(spec,item,sk,arms,dual,handMode){
         B.cyl(hw,.038,.038,.024,0,by,mz-.018,mt,'z',12);
         for(let k=0;k<3;k++)B.ring(hw,.035,.003,0,by,mz-.06-k*.055,dk2,'z',12);
         mz-=.24;
+      }else if(A.id==='slugsg'){
+        B.chamf(hw,.066,.056,.07,0,by,mz-.032,dk2,0,0,0,.008);
+        B.cyl(hw,br*.74,br*.74,.012,0,by,mz-.064,0x050607,'z',10);
+        mz-=.068;
+      }else if(A.id==='autopistol'){
+        B.chamf(hw,rw*.86,.064,.075,0,.016,mz-.032,dk2,0,0,0,.008);
+        for(let k=0;k<2;k++)B.box(hw,rw*.92,.018,.014,0,.034,mz-.018-k*.024,0x0a0c0f);
+        mz-=.072;
       }else if(!pist&&A.id!=='shotgun'&&A.id!=='autosg'){
         B.barrel(hw,br+.009,.052,0,by,mz-.022,dk,0x050607,10);
         for(let k=0;k<4;k++){const an=k*Math.PI/2;B.box(hw,.007,.007,.03,Math.cos(an)*(br+.008),by+Math.sin(an)*(br+.008),mz-.024,0x090b0d)}
@@ -1199,8 +1257,8 @@ function buildGun(spec,item,sk,arms,dual,handMode){
         }else if(A.id==='minigun'){
           addGlovedHand(B,lHand,false,0,top+.052,z0-rl*.52,sk,'gun');
         }else{
-          const lhZ=A.id==='shotgun'?rf-.14:A.id==='sniper'||A.id==='sniperL'?rf-.06:A.id==='chain'?rf+.02:A.id==='smg'?rf-.05:A.id==='energy'||A.id==='lightning'||A.id==='ice'?rf-.10:rf-Math.min(bl*.45,.15);
-          const lhY=A.id==='shotgun'?-.076:A.id==='dmr'?-.050:A.id==='autosg'?-.056:A.id==='smg'?-.058:A.id==='sniper'||A.id==='sniperL'?-.056:A.id==='chain'?-.068:A.id==='energy'||A.id==='lightning'||A.id==='ice'?-top-.012:-top-.008;
+          const lhZ=A.id==='shotgun'||A.id==='slugsg'?rf-.14:A.id==='sniper'||A.id==='sniperL'||A.id==='railgun'?rf-.06:A.id==='chain'?rf+.02:A.id==='smg'?rf-.05:A.id==='energy'||A.id==='lightning'||A.id==='ice'||A.id==='laser'?rf-.10:rf-Math.min(bl*.45,.15);
+          const lhY=A.id==='shotgun'||A.id==='slugsg'?-.076:A.id==='dmr'?-.050:A.id==='autosg'?-.056:A.id==='smg'?-.058:A.id==='sniper'||A.id==='sniperL'||A.id==='railgun'?-.056:A.id==='chain'?-.068:A.id==='energy'||A.id==='lightning'||A.id==='ice'||A.id==='laser'?-top-.012:-top-.008;
           addGlovedHand(B,lHand,false,0,lhY,lhZ,sk,'gun');
         }
       }

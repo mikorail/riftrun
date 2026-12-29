@@ -24,6 +24,11 @@ const PROJ={
  grenade:{sp:34,g:18,r:4.5,dmg:105,t:320,s:[.16,.16,.34],c:0x6c7a38,n:'Grenade launcher'},
  bolt:{sp:112,g:5.5,hit:1,s:[.035,.035,.65],c:0x8ea0ae,n:'Crossbow'},
  pmine:{sp:38,g:12,stick:1,arm:.75,trig:2.3,r:4.2,dmg:88,t:240,maxOwn:6,s:[.28,.12,.28],c:0xff942e,n:'Mine gun'},
+ ac20:{sp:125,g:1.2,r:2.8,dmg:48,t:115,s:[.1,.1,.55],c:0xffd26a,n:'30mm Autocannon'},
+ rbolt:{sp:18,hit:1,s:[.2,.2,.5],c:0xffd000,n:'Rift bolt'},
+ rbolt2:{sp:18,hit:1,pad:.35,s:[.2,.2,.5],c:0x5ff2ff,n:'Parried bolt'},
+ hmg:{sp:155,g:.8,hit:1,s:[.05,.05,.45],c:0xffd878,n:'12.7mm Heavy MG'},
+ wbolt:{sp:52,g:.4,hit:1,dmg:20,t:65,s:[.14,.14,.52],c:0x48f0ff,n:'Skywraith'},
 };
 // Who can hurt whom. own is 'p' for the player or a bot.
 const sameSide=(own,b)=>own==='p'?!!modeOf().team&&b.team===0:own===b||!!modeOf().team&&own.team===b.team;
@@ -44,12 +49,12 @@ function throwProj(type){const d=viewDir(),o=eyePos();let p=[o[0]+d[0]*.8,o[1]+d
 function clearProjs(){while(TIES.length)dropTie(TIES.length-1);for(const q of projs){scene.remove(q.m);freeGeo(q.m)}projs.length=0;FIRES.length=0;RAIN.length=0;for(const s of smokes){scene.remove(s.grp);s.mat.dispose()}smokes.length=0}
 
 function blast(p,r,dmg,own,tdmg,label,self){
-  explosion(p,r*.6);SFX.boom();
-  for(const b of foesOf(own)){const d=bdist(b,p);if(d<r){const k=1-d/r*.6;damageBot(b,dmg*k,own,false,label,undefined,tdmg*k*titMul(own))}}
+  explosion(p,r*.6);if(r<3.5)SFX.boomlet();else SFX.boom();
+  for(const b of foesOf(own)){const d=bdist(b,p);if(d<r){const k=1-d/r*.6;damageBot(b,dmg*k,b.tit&&own&&own.hostile?null:own,false,label,undefined,tdmg*k*titMul(own))}}
   const d=pdist(p);
   if(d<r&&hitsPlayer(own)&&!(P.veh&&P.veh.spec.enclosed)){const k=1-d/r*.6;damagePlayer(dmg*k*botScale(),own,tdmg*k)}
   for(const v of VEHICLES){if(!v.alive)continue;const vd=Math.max(0,hyp(v.p[0]-p[0],v.p[1]+v.spec.h*.5-p[1],v.p[2]-p[2])-v.spec.r);if(vd<r){const k=1-vd/r*.6;damageVehicle(v,(tdmg||dmg*1.8)*k,own)}}
-  for(const ho of HOSTILES){if(!ho.alive)continue;const hd=Math.max(0,hyp(ho.p[0]-p[0],ho.p[1]+.7-p[1],ho.p[2]-p[2])-ho.r);if(hd<r){const k=1-hd/r*.6;damageHostile(ho,dmg*k,own,false,label)}}
+  for(const ho of HOSTILES){if(!ho.alive)continue;const hd=Math.max(0,hyp(ho.p[0]-p[0],ho.p[1]+ho.h*.55-p[1],ho.p[2]-p[2])-ho.r);if(hd<r){const k=1-hd/r*.6;damageHostile(ho,dmg*k,own,false,label)}}
   // Your own pilot explosives throw you: rocket jumps, at a small health cost.
   if(self&&own==='p'&&!P.titan&&!P.dead&&P.inMatch&&d<r){const k=1-d/r,dx=P.p[0]-p[0],dy=P.p[1]+1.2-p[1],dz=P.p[2]-p[2],L=hyp(dx,dy,dz)||1;P.v[0]+=dx/L*15*k;P.v[1]+=Math.abs(dy)/L*9*k+5*k;P.v[2]+=dz/L*15*k;P.ground=false;damagePlayer(dmg*.25*k,null)}
   if(hitsEmpty(own)&&edist(p)<r)hurtEmpty(tdmg*.7,own);
@@ -68,7 +73,7 @@ function gravAt(p,own){
     P.susT=Math.max(P.susT||0,D);P.v[0]=0;P.v[2]=0;P.slide=0;P.wr=null;releaseGrapple();banner('Suspended');
   }
   if(TITAN.state==='ready'&&(own==='p'||hitsEmpty(own))&&edist(p)<R)TITAN.susT=Math.max(TITAN.susT||0,D);
-  for(const ho of HOSTILES)if(ho.alive&&hyp(ho.p[0]-p[0],ho.p[1]+.7-p[1],ho.p[2]-p[2])<R){ho.susT=Math.max(ho.susT||0,D);ho.v[0]=0;ho.v[2]=0}
+  for(const ho of HOSTILES)if(ho.alive&&hyp(ho.p[0]-p[0],ho.p[1]+ho.h*.55-p[1],ho.p[2]-p[2])<R){ho.susT=Math.max(ho.susT||0,D);ho.v[0]=0;ho.v[2]=0;if(ho.spec.fly)ho.v[1]=0}
 }
 function deploySmoke(p,electric,own){
   const grp=new THREE.Group();const mat=new THREE.SpriteMaterial({map:FX_TEX.smoke||SOFT,color:electric?0x9ad8ff:0xe4e2dc,transparent:true,opacity:0,depthWrite:false});
@@ -111,7 +116,7 @@ function updateFires(dt){for(let i=FIRES.length-1;i>=0;i--){const f=FIRES[i];f.t
   if(hitsPlayer(f.own)&&on(P.p,P.titan?3.2:2.2))damagePlayer(15*botScale(),f.own,60)}}
 
 function updateProjs(dt0){
-  for(let i=projs.length-1;i>=0;i--){const q=projs[i];if(!q)continue;const Q=q.Q,dt=q.own!=='p'&&P.tbT>0?dt0*.25:dt0;q.t+=dt;let dead=q.t>(Q.stick?(q.type==='pmine'?35:26):5);
+  for(let i=projs.length-1;i>=0;i--){const q=projs[i];if(!q)continue;if(q.type==='rbolt'&&q.own!=='p')rdDeflect(q,dt0);const Q=q.Q,dt=q.own!=='p'&&P.tbT>0?dt0*.25:dt0;q.t+=dt;let dead=q.t>(Q.stick?(q.type==='pmine'?35:26):5);
     if(q.type==='wave'){for(const a of [0,2])q.p[a]+=q.v[a]*dt;
       if(Math.random()<dt*(reducedMotion()?8:22))spawnArc([q.p[0]+rnd(-1.3,1.3),q.p[1]+.2,q.p[2]+rnd(-1.3,1.3)],[q.p[0]+rnd(-1.3,1.3),q.p[1]+1.1,q.p[2]+rnd(-1.3,1.3)],0x8cf4ff,.18,.3);
       if(q.t>1.3||pointSolid([q.p[0],q.p[1]+1.4,q.p[2]]))dead=true;
@@ -123,29 +128,30 @@ function updateProjs(dt0){
         if(Q.bounce&&!reducedMotion()){q.m.rotation.x+=dt*7;q.m.rotation.z+=dt*5}}
       if(Q.fuse&&q.t>Q.fuse){dead=true;if(q.type==='smoke')deploySmoke([q.p[0],Math.max(0,q.p[1]-1),q.p[2]],false,q.own);else if(q.type==='flash')flashAt(q.p,q.own);else if(q.type==='emp')empAt(q.p,q.own);else if(q.type==='grav')gravAt(q.p,q.own);else blast(q.p,Q.r,Q.dmg,q.own,Q.t,Q.n,true)}
       if(q.type==='pulse'&&q.stuck){q.pt-=dt;if(q.pt<=0){q.pt=1.6;q.pulses++;for(const b of bots)if(b.alive&&hyp(b.p[0]-q.p[0],b.p[1]-q.p[1],b.p[2]-q.p[2])<32)b.revealT=1.8;pulseRing(q.p);tone(1200,1300,.15,.08,'sine')}if(q.pulses>=4)dead=true}
-      if(q.type==='mine'&&q.stuck){q.pt-=dt;if(q.pt<=0){const near=foesOf(q.own).some(b=>bdist(b,q.p)<(b.tit?3:2.6))||HOSTILES.some(ho=>ho.alive&&hyp(ho.p[0]-q.p[0],ho.p[1]+.7-q.p[1],ho.p[2]-q.p[2])<2.8)||hitsPlayer(q.own)&&pdist(q.p)<(P.titan?3:2.6);
+      if(q.type==='mine'&&q.stuck){q.pt-=dt;if(q.pt<=0){const near=foesOf(q.own).some(b=>bdist(b,q.p)<(b.tit?3:2.6))||HOSTILES.some(ho=>ho.alive&&hyp(ho.p[0]-q.p[0],ho.p[1]+ho.h*.55-q.p[1],ho.p[2]-q.p[2])<2.8)||hitsPlayer(q.own)&&pdist(q.p)<(P.titan?3:2.6);
         if(near){dead=true;for(const b of foesOf(q.own))if(bdist(b,q.p)<Q.r){b.stun=1.6;silenceBot(b,4)}if(hitsPlayer(q.own)&&pdist(q.p)<Q.r)silencePlayer(4);blast(q.p,Q.r,Q.dmg,q.own,Q.t,Q.n);spawnEmpArcs(q.p,Q.r)}}}
-      if(q.type==='pmine'&&q.stuck){q.pt-=dt;if(q.pt<=0){const tr=Q.trig||2.3,near=foesOf(q.own).some(b=>bdist(b,q.p)<(b.tit?tr+.8:tr))||HOSTILES.some(ho=>ho.alive&&hyp(ho.p[0]-q.p[0],ho.p[1]+.7-q.p[1],ho.p[2]-q.p[2])<tr+.4)||hitsPlayer(q.own)&&pdist(q.p)<(P.titan?tr+.8:tr);
+      if(q.type==='pmine'&&q.stuck){q.pt-=dt;if(q.pt<=0){const tr=Q.trig||2.3,near=foesOf(q.own).some(b=>bdist(b,q.p)<(b.tit?tr+.8:tr))||HOSTILES.some(ho=>ho.alive&&hyp(ho.p[0]-q.p[0],ho.p[1]+ho.h*.55-q.p[1],ho.p[2]-q.p[2])<tr+.4)||hitsPlayer(q.own)&&pdist(q.p)<(P.titan?tr+.8:tr);
         if(near){dead=true;const x=q.w;blast(q.p,Q.r,x.dmg||Q.dmg,q.own,x.t||Q.t,x.name||Q.n,false)}}}
     }else{ // flies straight until it meets something
-      q.v[1]-=(Q.g||0)*dt;const sp=hyp(...q.v)||1,d=q.v.map(v=>v/sp),L=sp*dt,w=rayWorld(q.p,d,L);let best=w?w.t:L,hb=null,head=false,hp=false,htur=null,hveh=null,hhost=null;const pad=Q.hit?0:.7;
+      q.v[1]-=(Q.g||0)*dt;const sp=hyp(...q.v)||1,d=q.v.map(v=>v/sp),L=sp*dt,w=rayWorld(q.p,d,L);let best=w?w.t:L,hb=null,head=false,hp=false,htur=null,hveh=null,hhost=null;const pad=Q.pad||(Q.hit?0:.7);
       const grow=b=>({min:b.min.map(v=>v-pad),max:b.max.map(v=>v+pad)});
       for(const b of foesOf(q.own)){let t=rayBox(q.p,d,grow(bodyBox(b)),best);if(t>=0){best=t;hb=b;head=false}t=rayBox(q.p,d,headBox(b),best);if(t>=0&&t<=best){best=t;hb=b;head=true}}
       if(PAYLOAD.on){const ot=q.own==='p'?0:q.own&&q.own.team!==undefined?q.own.team:-9;if(ot!==PAYLOAD.def)for(const tur of PAYLOAD.turrets){if(!tur.alive)continue;const t=rayBox(q.p,d,grow(turretBox(tur)),best);if(t>=0&&t<=best){best=t;htur=tur;hb=null;head=false}}}
       for(const v of VEHICLES){if(!v.alive||(q.own==='p'&&v===P.veh))continue;const t=rayBox(q.p,d,grow(vehBox(v)),best);if(t>=0&&t<=best){best=t;hveh=v;hb=null;htur=null;head=false}}
-      for(const ho of HOSTILES){if(!ho.alive)continue;let t=rayBox(q.p,d,grow(hostileBodyBox(ho)),best);if(t>=0&&t<=best){best=t;hhost=ho;hb=null;htur=null;hveh=null;head=false}t=rayBox(q.p,d,hostileHeadBox(ho),best);if(t>=0&&t<=best){best=t;hhost=ho;hb=null;htur=null;hveh=null;head=true}}
+      for(const ho of HOSTILES){if(!ho.alive||ho===q.own||(q.own&&q.own.hostile))continue;let t=rayBox(q.p,d,grow(hostileBodyBox(ho)),best);if(t>=0&&t<=best){best=t;hhost=ho;hb=null;htur=null;hveh=null;head=false}t=rayBox(q.p,d,hostileHeadBox(ho),best);if(t>=0&&t<=best){best=t;hhost=ho;hb=null;htur=null;hveh=null;head=true}}
       if(hitsPlayer(q.own)){const r=P.titan?1.7:P.veh?P.veh.spec.r:.45,t=rayBox(q.p,d,grow({min:[P.p[0]-r,P.p[1],P.p[2]-r],max:[P.p[0]+r,P.p[1]+(P.veh?P.veh.spec.h:P.h),P.p[2]+r]}),best);if(t>=0){best=t;hp=true;hb=null;htur=null;hveh=null;hhost=null}}
+      const wk=RD.boss&&q.own==='p'&&Q.hit&&rdWeak(q.p,d,best,hb);if(wk){best=wk.t;hb=wk.b;htur=hveh=hhost=null;head=false}
       const em=hitsEmpty(q.own)&&!hp&&!hb&&!htur&&!hveh&&!hhost&&edist(q.p)<1;
       for(let a=0;a<3;a++)q.p[a]+=d[a]*best;
-      if((q.type==='firebolt'||q.type==='frostbolt')&&Math.random()<(reducedMotion()?.3:.75)){
-        spawnPart({x:q.p[0]+rnd(-.08,.08),y:q.p[1]+rnd(-.08,.08),z:q.p[2]+rnd(-.08,.08),vx:rnd(-.6,.6),vy:q.type==='firebolt'?rnd(.4,1.2):rnd(-.4,.4),vz:rnd(-.6,.6),g:0,s0:.28,s1:.05,col:q.type==='firebolt'?0xff8428:0x7ae8ff,life:.22,a:.85,tile:q.type==='firebolt'?4:6,add:true});
+      if((q.type==='firebolt'||q.type==='frostbolt'||q.type==='wbolt')&&Math.random()<(reducedMotion()?.3:.75)){
+        spawnPart({x:q.p[0]+rnd(-.08,.08),y:q.p[1]+rnd(-.08,.08),z:q.p[2]+rnd(-.08,.08),vx:rnd(-.6,.6),vy:q.type==='firebolt'?rnd(.4,1.2):rnd(-.4,.4),vz:rnd(-.6,.6),g:0,s0:.28,s1:.05,col:q.type==='firebolt'?0xff8428:q.type==='wbolt'?0xff42b8:0x7ae8ff,life:.22,a:.85,tile:q.type==='firebolt'?4:6,add:true});
       }
       if(!Q.hit&&Math.random()<(reducedMotion()?.25:.65)){
         spawnPart({x:q.p[0],y:q.p[1],z:q.p[2],vx:rnd(-.4,.4),vy:rnd(.2,.8),vz:rnd(-.4,.4),g:-.5,dr:2,s0:.32,s1:.9,col:0x8e8c88,life:.45,a:.38,tile:0,add:false});
         spawnPart({x:q.p[0],y:q.p[1],z:q.p[2],g:0,s0:.32,s1:.06,col:q.type==='cluster'?0x9fe0ff:0xffa838,life:.14,a:.85,tile:2,add:true});
       }
       if(w||hb||hp||htur||hveh||hhost||em||dead){const x=q.w;
-        if(Q.hit){if(hb){if(q.own==='p'&&pcls().mark)hb.revealT=3;damageBot(hb,x.dmg*(head?(x.head||1)*(dailyTwist()==='head'?2:1):1),q.own,head,x.name||Q.n,undefined,(x.t||x.dmg)*titMul(q.own));if(Q.tie&&hb.alive)addTie(Q.tie,q.own,hb,hb.p);if(Q.burn&&hb.alive)igniteTarget(q.own,hb,Q.burn,8,20,x.name||Q.n);if(Q.slow&&hb.alive)chillTarget(hb,Q.slow)}else if(htur){damageTurret(htur,x.dmg||Q.dmg||40,q.own)}else if(hveh){damageVehicle(hveh,x.t||x.dmg||Q.dmg||40,q.own)}else if(hhost){damageHostile(hhost,(x.dmg||Q.dmg||40)*(head?(x.head||1)*(dailyTwist()==='head'?2:1):1),q.own,head,x.name||Q.n);if(Q.burn&&hhost.alive)igniteTarget(q.own,hhost,Q.burn,8,20,x.name||Q.n);if(Q.slow&&hhost.alive)chillTarget(hhost,Q.slow)}else if(hp){damagePlayer(x.dmg,q.own,x.t);if(Q.tie&&!P.dead&&P.inMatch)addTie(Q.tie,q.own,P,P.p);if(Q.burn&&!P.dead&&P.inMatch)igniteTarget(q.own,P,Q.burn,8,20,x.name||Q.n);if(Q.slow&&!P.dead&&P.inMatch)chillTarget(P,Q.slow)}else if(em)hurtEmpty(x.t||x.dmg,q.own);if(Q.burn)burst(q.p,0xff7a28,7,4.2,.36);else if(Q.slow)burst(q.p,0x7ae8ff,7,4,.4);if(hb&&!hb.tit)burst(q.p,hb.col,4,3,.35);else if(hhost)burst(q.p,hhost.col,4,3,.35);else spawnImpact(q.p,w?w.b:null,d,!!(hb&&hb.tit)||em||!!htur||!!hveh)}
+        if(Q.hit){if(hb){if(q.own==='p'&&pcls().mark)hb.revealT=3;const bAtt=hb.tit&&q.own&&q.own.hostile?null:q.own,bDmg=x.dmg||Q.dmg||20;damageBot(hb,bDmg*(wk?wk.mul:1)*(head?(x.head||1)*(dailyTwist()==='head'?2:1):1),bAtt,head,x.name||Q.n,undefined,(x.t||Q.t||bDmg)*titMul(q.own));if(Q.tie&&hb.alive)addTie(Q.tie,q.own,hb,hb.p);if(Q.burn&&hb.alive)igniteTarget(q.own,hb,Q.burn,8,20,x.name||Q.n);if(Q.slow&&hb.alive)chillTarget(hb,Q.slow)}else if(htur){damageTurret(htur,x.dmg||Q.dmg||40,q.own)}else if(hveh){damageVehicle(hveh,x.t||x.dmg||Q.dmg||40,q.own)}else if(hhost){damageHostile(hhost,(x.dmg||Q.dmg||40)*(head?(x.head||1)*(dailyTwist()==='head'?2:1):1),q.own,head,x.name||Q.n);if(Q.burn&&hhost.alive)igniteTarget(q.own,hhost,Q.burn,8,20,x.name||Q.n);if(Q.slow&&hhost.alive)chillTarget(hhost,Q.slow)}else if(hp){damagePlayer(x.dmg||Q.dmg||20,q.own,x.t!==undefined?x.t:Q.t);if(Q.tie&&!P.dead&&P.inMatch)addTie(Q.tie,q.own,P,P.p);if(Q.burn&&!P.dead&&P.inMatch)igniteTarget(q.own,P,Q.burn,8,20,x.name||Q.n);if(Q.slow&&!P.dead&&P.inMatch)chillTarget(P,Q.slow)}else if(em)hurtEmpty(x.t||x.dmg,q.own);if(Q.burn)burst(q.p,0xff7a28,7,4.2,.36);else if(Q.slow)burst(q.p,0x7ae8ff,7,4,.4);else if(q.type==='wbolt')burst(q.p,0x48f0ff,6,4,.32);if(hb&&!hb.tit)burst(q.p,hb.col,4,3,.35);else if(hhost)burst(q.p,hhost.col,4,3,.35);else spawnImpact(q.p,w?w.b:null,d,!!(hb&&hb.tit)||em||!!htur||!!hveh)}
         else{const at=[q.p[0]-d[0]*.2,q.p[1]-d[1]*.2,q.p[2]-d[2]*.2];blast(at,Q.r,x.dmg||Q.dmg,q.own,x.t||Q.t,x.name||Q.n,q.type==='bazooka'||q.type==='grenade');
           if(Q.split)for(let k=0;k<Q.split;k++){const a=k/Q.split*6.283;launch('bomb',q.own,[at[0],at[1]+.4,at[2]],[Math.cos(a)*.8,1,Math.sin(a)*.8])}}
         dead=true}}

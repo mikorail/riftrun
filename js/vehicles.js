@@ -5,16 +5,20 @@ const VEH={
   tank:{id:'tank',name:'Ironclad',hp:950,spd:11.5,rev:7,acc:12,brake:22,turn:1.25,r:2.2,h:2.6,eye:[0,2.42,0.18],enclosed:true,ram:95,mass:3.5,col:0x5a6852,accent:0x323830,weapon:{name:'120mm Cannon',proj:'shell',cd:2.2,dmg:140,tdmg:420,recoil:.45}},
   bike:{id:'bike',name:'Volt Bike',hp:220,spd:32,rev:9,acc:32,brake:40,turn:3.1,r:0.9,h:1.5,eye:[0,1.46,0.2],enclosed:false,ram:35,mass:0.7,col:0x22c8e6,accent:0x1e242b},
   hover:{id:'hover',name:'Skiff',hp:560,spd:22,rev:15,acc:20,brake:18,turn:2.2,r:2.1,h:2.2,eye:[0,1.62,-0.55],enclosed:true,hover:true,minAlt:2.0,maxAlt:15.0,climb:10,ram:55,mass:2.0,col:0xd4dde4,accent:0x24d4c8},
+  jet:{id:'jet',name:'Kestrel',hp:340,spd:44,minSpd:14,cruise:24,rev:0,acc:28,brake:24,turn:2.0,r:2.0,h:1.8,eye:[0,1.62,-0.78],enclosed:true,air:true,maxAlt:65,climb:16,ram:65,mass:1.4,col:0xc83e2b,accent:0x232930,weapon:{name:'30mm Autocannon',proj:'ac20',fixed:true,cd:0.24,dmg:48,tdmg:115,recoil:.14,sfx:'minigun',twin:1.35}},
+  apc:{id:'apc',name:'Bastion',hp:1450,spd:16.5,rev:8,acc:15,brake:26,turn:1.65,r:2.15,h:2.45,eye:[0,2.68,-0.65],enclosed:true,ram:85,mass:4.0,col:0x4a5562,accent:0x252c34,weapon:{name:'12.7mm Heavy MG',proj:'hmg',fixed:true,arc:.38,cd:0.11,dmg:22,tdmg:38,recoil:.08,sfx:'chain'}},
 };
 const VEH_SPAWNS={
-  valley:[[0,-76,'buggy',0],[84,-18,'tank',1.57],[-82,-22,'bike',-1.57],[0,78,'hover',3.14],[84,78,'buggy',-2.4],[-84,-82,'bike',0.8],[84,-82,'hover',-0.8],[-84,78,'tank',2.4]],
-  blacksite:[[78,0,'buggy',1.57],[0,-66,'tank',0],[-72,0,'bike',-1.57],[86,86,'hover',-2.3],[-76,-76,'buggy',0.8],[0,68,'tank',3.14],[76,-68,'bike',-0.8],[-76,72,'hover',2.3]],
-  sprawl:[[0,-96,'buggy',0],[112,-112,'hover',-0.8],[114,24,'tank',1.57],[112,114,'bike',-2.3],[0,104,'buggy',3.14],[-114,114,'tank',2.3],[-114,-18,'bike',-1.57],[-112,-112,'hover',0.8]],
-  sunspire:[[116,116,'hover',-2.3],[0,-96,'buggy',0],[112,-110,'tank',-0.8],[114,16,'bike',1.57],[0,102,'buggy',3.14],[-112,110,'tank',2.3],[-114,-14,'bike',-1.57],[-112,-110,'hover',0.8]],
-  crossreach:[[-68,-52,'buggy',0],[132,-54,'tank',0],[-130,-118,'hover',0.7],[96,-116,'bike',-0.7],[-126,104,'tank',2.4],[122,108,'buggy',-2.4],[176,42,'hover',-1.57],[-24,122,'bike',3.14]],
-  tundra:[[-112,-76,'buggy',0.6],[16,-106,'bike',0],[112,-112,'hover',-0.8],[118,-16,'tank',1.57],[108,108,'buggy',-2.3],[-114,108,'tank',2.3],[48,-52,'bike',-1.2],[-108,-18,'hover',1.57]],
-  swamp:[[-104,-78,'buggy',0.7],[12,-82,'bike',0],[98,-84,'hover',-0.8],[118,24,'tank',1.57],[86,92,'buggy',-2.3],[-108,84,'hover',2.3],[2,-26,'bike',3.14],[-104,-8,'tank',1.57]],
-  farmland:[[-58,-54,'buggy',0.6],[-108,-96,'tank',0.8],[-10,-114,'bike',0],[-112,18,'hover',1.57],[-104,96,'buggy',2.3],[-12,104,'tank',3.14],[108,-84,'bike',-0.8],[112,86,'hover',-2.3]],
+  valley:[[0,-76,'buggy',0],[84,-18,'tank',1.57],[-82,-22,'bike',-1.57],[0,78,'hover',3.14],[84,78,'buggy',-2.4],[-84,-82,'bike',0.8],[84,-82,'hover',-0.8],[-84,78,'tank',2.4],[-120,-96,'jet',0.6],[118,96,'jet',-2.5],[58,-112,'apc',0],[-64,114,'apc',3.14]],
+  blacksite:[[78,0,'buggy',1.57],[0,-66,'tank',0],[-72,0,'bike',-1.57],[86,86,'hover',-2.3],[-76,-76,'buggy',0.8],[0,68,'tank',3.14],[76,-68,'bike',-0.8],[-76,72,'hover',2.3],[108,-98,'jet',-0.8],[-104,96,'jet',2.3],[42,92,'apc',3.14],[-46,-94,'apc',0]],
+  sprawl:[[0,-96,'buggy',0],[112,-112,'hover',-0.8],[114,24,'tank',1.57],[112,114,'bike',-2.3],[0,104,'buggy',3.14],[-114,114,'tank',2.3],[-114,-18,'bike',-1.57],[-112,-112,'hover',0.8],[152,-148,'jet',-0.8],[-152,148,'jet',2.3],[68,-132,'apc',0],[-72,134,'apc',3.14]],
+  sunspire:[[116,116,'hover',-2.3],[0,-96,'buggy',0],[112,-110,'tank',-0.8],[114,16,'bike',1.57],[0,102,'buggy',3.14],[-112,110,'tank',2.3],[-114,-14,'bike',-1.57],[-112,-110,'hover',0.8],[-148,-142,'jet',0.8],[146,144,'jet',-2.3],[-64,-126,'apc',0],[68,128,'apc',3.14]],
+  crossreach:[[-68,-52,'buggy',0],[132,-54,'tank',0],[-130,-118,'hover',0.7],[96,-116,'bike',-0.7],[-126,104,'tank',2.4],[122,108,'buggy',-2.4],[176,42,'hover',-1.57],[-24,122,'bike',3.14],[192,-162,'jet',-0.8],[-188,156,'jet',2.3],[54,-146,'apc',0],[-58,148,'apc',3.14]],
+  tundra:[[-112,-76,'buggy',0.6],[16,-106,'bike',0],[112,-112,'hover',-0.8],[118,-16,'tank',1.57],[108,108,'buggy',-2.3],[-114,108,'tank',2.3],[48,-52,'bike',-1.2],[-108,-18,'hover',1.57],[146,-142,'jet',-0.8],[-146,142,'jet',2.3],[-56,-124,'apc',0.4],[62,126,'apc',-2.7]],
+  swamp:[[-104,-78,'buggy',0.7],[12,-82,'bike',0],[98,-84,'hover',-0.8],[118,24,'tank',1.57],[86,92,'buggy',-2.3],[-108,84,'hover',2.3],[2,-26,'bike',3.14],[-104,-8,'tank',1.57],[138,-132,'jet',-0.8],[-138,126,'jet',2.3],[-48,-116,'apc',0.3],[52,118,'apc',-2.8]],
+  farmland:[[-58,-54,'buggy',0.6],[-108,-96,'tank',0.8],[-10,-114,'bike',0],[-112,18,'hover',1.57],[-104,96,'buggy',2.3],[-12,104,'tank',3.14],[108,-84,'bike',-0.8],[112,86,'hover',-2.3],[142,-136,'jet',-0.8],[-142,132,'jet',2.3],[48,-126,'apc',0],[-52,126,'apc',3.14]],
+  cinder:[[-56,-68,'buggy',0.5],[82,-82,'tank',-0.7],[-16,44,'bike',3.14],[-94,46,'hover',2.1],[-62,118,'buggy',2.4],[76,66,'tank',-2.4],[152,-68,'bike',-1.2],[-136,-72,'hover',0.8],[142,112,'jet',-2.4],[-132,110,'jet',2.4],[-48,-118,'apc',0],[96,-18,'apc',1.57]],
+  coastal:[[-138,-96,'buggy',0.6],[-126,34,'bike',3.14],[116,-64,'hover',-0.9],[128,118,'tank',-2.2],[-134,114,'buggy',2.3],[-144,-146,'tank',0.8],[162,-104,'bike',-0.6],[112,132,'hover',2.5],[156,-128,'jet',-0.7],[-148,86,'jet',2.2],[-118,-118,'apc',0.8],[118,92,'apc',-2.3]],
 };
 const VEHICLES=[];
 const _vehGeoCache={};
@@ -114,6 +118,68 @@ function buildVehicleMesh(spec){
     }
     bx(grp,.28,.12,.08,0,1.06,-1.18,glowMat);
     bx(grp,.24,.1,.08,0,.92,1.18,tailMat);
+  }else if(spec.id==='jet'){
+    // Kestrel light attack aircraft: needle nose, swept delta wings, twin V-tail, under-wing 30mm pods, rear afterburner
+    parts.push(_vBoxItem(1.15,.68,3.6,0,.96,.1,c0));
+    parts.push(_vBoxItem(.82,.52,1.55,0,.88,-2.25,c0,-.12,0,0));
+    parts.push(_vCylItem(.06,.38,1.15,8,0,.82,-3.42,c1,Math.PI/2,0,0));
+    parts.push(_vBoxItem(.98,.46,1.1,0,1.02,2.15,c1));
+    parts.push(_vBoxItem(.78,.2,1.35,0,1.32,-.45,dk)); // cockpit coaming
+    // Swept attack wings + winglets + twin under-wing 30mm autocannon pods
+    for(const sx of [-1,1]){
+      parts.push(_vBoxItem(2.35,.14,1.65,sx*1.58,.92,.28,c0,0,-sx*.34,sx*.05));
+      parts.push(_vBoxItem(.12,.58,.85,sx*2.68,1.14,.62,c1,0,0,-sx*.18));
+      parts.push(_vBoxItem(.28,.24,1.3,sx*1.35,.72,-.35,c1));
+      parts.push(_vCylItem(.06,.07,1.45,8,sx*1.35,.72,-1.52,dk,Math.PI/2,0,0));
+      // Twin canted V-tail stabilizers
+      parts.push(_vBoxItem(.12,1.18,1.05,sx*.72,1.56,1.82,c0,0,0,-sx*.34));
+      // Ventral side intakes + landing skids
+      parts.push(_vBoxItem(.34,.36,1.25,sx*.72,.78,-.55,dk));
+      parts.push(_vBoxItem(.12,.36,.12,sx*.68,.42,.55,lt));
+      parts.push(_vBoxItem(.14,.1,1.15,sx*.68,.24,.55,dk));
+    }
+    parts.push(_vBoxItem(.12,.38,.12,0,.44,-1.85,lt));
+    parts.push(_vBoxItem(.16,.1,.75,0,.25,-1.85,dk));
+    grp.add(_vMerge(parts));
+    // Rear afterburner exhaust cone (scales with throttle)
+    const burnMat=new THREE.MeshBasicMaterial({color:0xff9638});
+    const burnGeo=new THREE.CylinderGeometry(.28,.08,1.1,10);burnGeo.rotateX(Math.PI/2);
+    const burner=new THREE.Mesh(burnGeo,burnMat);burner.position.set(0,.98,2.95);grp.add(burner);
+    u.burner=burner;
+    bx(grp,.24,.1,.08,-.42,.92,-2.95,glowMat);bx(grp,.24,.1,.08,.42,.92,-2.95,glowMat);
+    bx(grp,.12,.1,.18,-2.72,1.38,.62,tailMat);bx(grp,.12,.1,.18,2.72,1.38,.62,new THREE.MeshBasicMaterial({color:0x38ff8a}));
+  }else if(spec.id==='apc'){
+    // Bastion heavy 8x8 APC: sloped glacis, slab composite armor, rear troop ramp, 8 wheels, low-profile roof pintle MG
+    parts.push(_vBoxItem(2.65,1.28,4.65,0,1.38,.08,c0));
+    parts.push(_vBoxItem(2.45,.86,1.2,0,1.26,-2.52,c0,-.42,0,0));
+    parts.push(_vBoxItem(2.48,.34,3.6,0,2.14,.35,c1));
+    parts.push(_vBoxItem(1.9,.22,.92,0,2.24,-.72,dk)); // front hatch rim
+    parts.push(_vBoxItem(1.75,.18,1.15,0,2.32,.85,dk)); // troop deck hatch
+    parts.push(_vBoxItem(2.1,1.08,.24,0,1.32,2.46,c1,.1,0,0)); // rear boarding ramp
+    for(const sx of [-1.42,1.42]){
+      parts.push(_vBoxItem(.24,.72,4.7,sx,1.28,.05,c1)); // composite side skirts
+      parts.push(_vBoxItem(.12,.22,2.8,sx*1.02,1.72,.25,dk)); // vision slit rail
+    }
+    parts.push(_vBoxItem(2.75,.28,.34,0,.86,-2.98,dk)); // heavy front ramming bumper
+    grp.add(_vMerge(parts));
+    const wMat=mLam(0x181b1f),wg=_vWheelGeo(.52,.42);
+    for(const wz of [-1.65,-.55,.55,1.65]){
+      for(const wx of [-1.44,1.44]){
+        const wm=new THREE.Mesh(wg,wMat);wm.position.set(wx,.52,wz);wm.castShadow=true;grp.add(wm);wheels.push(wm);
+      }
+    }
+    bx(grp,.42,.16,.08,-.88,1.44,-2.94,glowMat);bx(grp,.42,.16,.08,.88,1.44,-2.94,glowMat);
+    bx(grp,.36,.16,.08,-.96,1.48,2.52,tailMat);bx(grp,.36,.16,.08,.96,1.48,2.52,tailMat);
+    // Low-profile forward roof pintle 12.7mm Heavy MG (no tank turret)
+    const gun=new THREE.Group();gun.position.set(0,2.42,-.85);
+    const gp=[
+      _vBoxItem(.34,.28,.62,0,.08,0,dk),
+      _vBoxItem(.68,.24,.1,0,.08,-.36,c1),
+      _vBoxItem(.22,.22,.28,.24,.04,.06,c0),
+      _vCylItem(.055,.065,1.55,8,0,.1,-.98,dk,Math.PI/2,0,0),
+    ];
+    gun.add(_vMerge(gp));grp.add(gun);
+    u.gun=gun;
   }else{
     // Skiff hover transport: wide hull, twin nacelle pods, 4 downward lift thrusters, front console
     parts.push(_vBoxItem(2.6,.52,4.4,0,.78,0,c0));
@@ -223,7 +289,9 @@ function enterVehicle(v){
   const h=$('veh-hint');
   if(h){
     const ex=kb('KeyU');
-    h.innerHTML=v.spec.hover?`${esc(v.spec.name)} · W/A/S/D fly · Space up · C down · ${ex} exit`:
+    h.innerHTML=v.spec.air?`${esc(v.spec.name)} · Mouse fly/aim · W/S throttle · A/D bank · Space/C lift/dive · LMB cannon · ${ex} exit`:
+      v.spec.hover?`${esc(v.spec.name)} · W/A/S/D fly · Space up · C down · ${ex} exit`:
+      v.spec.weapon&&v.spec.weapon.fixed?`${esc(v.spec.name)} · W/S drive · A/D steer · Space brake · LMB heavy MG · ${ex} exit`:
       v.spec.weapon?`${esc(v.spec.name)} · W/S drive · A/D hull · Mouse+LMB cannon · ${ex} exit`:
       `${esc(v.spec.name)} · W/S drive · A/D steer · Space brake · ${ex} exit`;
   }
@@ -246,7 +314,7 @@ function exitVehicle(ejected){
   let chosen=cands[4];
   for(const c of cands){
     const gx=clamp(c[0],3-HALF,HALF-3),gz=clamp(c[2],3-HALF,HALF-3);
-    const gy=v.spec.hover?c[1]:Math.max(c[1],groundAt(gx,gz,c[1]+1.5,.45)+.06);
+    const gy=v.spec.hover||v.spec.air?c[1]:Math.max(c[1],groundAt(gx,gz,c[1]+1.5,.45)+.06);
     if(!hitsAt(.42,1.8,gx,gy,gz)){chosen=[gx,gy,gz];break}
   }
   P.p=chosen.slice();
@@ -284,12 +352,28 @@ function fireVehicleWeapon(v){
   if(!v||!v.alive||!v.spec.weapon||v.fireCD>0||frozen())return;
   const W=v.spec.weapon;
   v.fireCD=W.cd;v.recoil=W.recoil||.4;
-  const cp=Math.cos(v.tPitch),dir=[-cp*Math.sin(v.tYaw),Math.sin(v.tPitch),-cp*Math.cos(v.tYaw)];
-  const orig=[v.p[0]+dir[0]*3.4,v.p[1]+1.9+dir[1]*3.4,v.p[2]+dir[2]*3.4];
-  launch(W.proj,'p',orig,dir,{dmg:W.dmg*(P.dmgMul||1),t:W.tdmg*(P.dmgMul||1),name:W.name});
-  spawnMuzzleFlash(orig,'titan_cannon',dir);
-  burst(orig,0xffb84a,8,5,.35);
-  SFX.boomlet();P.shake=Math.max(P.shake,.38);
+  if(v.spec.air){
+    const cp=Math.cos(v.pitchV),dir=[-cp*Math.sin(v.yaw),Math.sin(v.pitchV),-cp*Math.cos(v.yaw)];
+    v.gunSide=(v.gunSide||1)*-1;
+    const rx=Math.cos(v.yaw)*(W.twin||1.35)*v.gunSide,rz=-Math.sin(v.yaw)*(W.twin||1.35)*v.gunSide;
+    const orig=[v.p[0]+rx+dir[0]*2.4,v.p[1]+.72+dir[1]*2.4,v.p[2]+rz+dir[2]*2.4];
+    launch(W.proj,'p',orig,dir,{dmg:W.dmg*(P.dmgMul||1),t:W.tdmg*(P.dmgMul||1),name:W.name});
+    spawnMuzzleFlash(orig,'rifle',dir);
+    (SFX[W.sfx]||SFX.minigun)();P.shake=Math.max(P.shake,.09);
+  }else if(W.fixed){
+    const cp=Math.cos(v.tPitch),dir=[-cp*Math.sin(v.tYaw),Math.sin(v.tPitch),-cp*Math.cos(v.tYaw)];
+    const orig=[v.p[0]+dir[0]*2.5,v.p[1]+2.48+dir[1]*2.5,v.p[2]+dir[2]*2.5];
+    launch(W.proj,'p',orig,dir,{dmg:W.dmg*(P.dmgMul||1),t:W.tdmg*(P.dmgMul||1),name:W.name});
+    spawnMuzzleFlash(orig,'rifle',dir);
+    (SFX[W.sfx]||SFX.chain)();P.shake=Math.max(P.shake,.06);
+  }else{
+    const cp=Math.cos(v.tPitch),dir=[-cp*Math.sin(v.tYaw),Math.sin(v.tPitch),-cp*Math.cos(v.tYaw)];
+    const orig=[v.p[0]+dir[0]*3.4,v.p[1]+1.9+dir[1]*3.4,v.p[2]+dir[2]*3.4];
+    launch(W.proj,'p',orig,dir,{dmg:W.dmg*(P.dmgMul||1),t:W.tdmg*(P.dmgMul||1),name:W.name});
+    spawnMuzzleFlash(orig,'titan_cannon',dir);
+    burst(orig,0xffb84a,8,5,.35);
+    SFX.boomlet();P.shake=Math.max(P.shake,.38);
+  }
 }
 function _vehRamBots(v,spd){
   if(spd<7||!v.driver)return;
@@ -335,8 +419,40 @@ function updatePlayerVehicle(dt){
     v.spd=hyp(v.v[0],v.v[2]);
     v.lean+=(str*.16-v.lean)*Math.min(1,dt*6);
     v.pitchV+=(-thr*.12-v.pitchV)*Math.min(1,dt*6);
+  }else if(S_.air){
+    // Light attack aircraft: true forward flight with pitch-controlled climb/dive, cruise airspeed, banking turns
+    const g=groundAt(v.p[0],v.p[2],v.p[1]+1.5,v.r);
+    const alt=Math.max(0,v.p[1]-g),airborne=alt>1.8;
+    if(thr>0)v.spd=Math.min(S_.spd,v.spd+S_.acc*dt);
+    else if(thr<0)v.spd=Math.max(airborne?S_.minSpd:0,v.spd-S_.brake*dt);
+    else if(airborne)v.spd+=(S_.cruise-v.spd)*Math.min(1,dt*.9);
+    else v.spd=Math.max(0,v.spd-10*dt);
+    if(up>0&&!airborne)v.spd=Math.max(v.spd,Math.min(S_.cruise,v.spd+S_.acc*dt));
+    if(str)P.yaw+=str*S_.turn*dt;
+    const da=((P.yaw-v.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+    v.yaw=lerpAng(v.yaw,P.yaw,dt*(airborne?4.8:3.5));
+    const tp=airborne?clamp(P.pitch,-.68,.72):Math.max(0,clamp(P.pitch,0,.55));
+    v.pitchV+=(tp-v.pitchV)*Math.min(1,dt*5.5);
+    const leanT=airborne?clamp(str*.48+clamp(da,-.8,.8)*.55,-.68,.68):0;
+    v.lean+=(leanT-v.lean)*Math.min(1,dt*6.5);
+    const cp=Math.cos(v.pitchV),fx=-cp*Math.sin(v.yaw),fy=Math.sin(v.pitchV),fz=-cp*Math.cos(v.yaw);
+    const tvx=fx*v.spd,tvz=fz*v.spd;
+    let tvy=fy*v.spd+up*S_.climb;
+    if(v.p[1]>g+S_.maxAlt)tvy=Math.min(tvy,(g+S_.maxAlt-v.p[1])*3);
+    const k=Math.min(1,dt*5.5);
+    v.v[0]+=(tvx-v.v[0])*k;v.v[2]+=(tvz-v.v[2])*k;
+    if(!airborne&&up<=0&&fy<=.05)v.v[1]-=GRAV*dt;
+    else v.v[1]+=(tvy-v.v[1])*k;
+    const res=moveEntity(v,dt);
+    if(res.hx||res.hz){
+      if(v.spd>14){P.shake=Math.max(P.shake,.26);tone(120,55,.12,.15,'triangle')}
+      v.spd*=.45;
+    }
+    if(v.ground&&v.pitchV<0)v.pitchV*=Math.exp(-dt*8);
+    v.tYaw=v.yaw;v.tPitch=v.pitchV;
+    if(mouseL&&v.fireCD<=0)fireVehicleWeapon(v);
   }else{
-    // Ground vehicles: buggy, bike, tank
+    // Ground vehicles: buggy, bike, tank, apc
     const brk=!frz&&keys.Space;
     if(brk){
       const dec=S_.brake*dt;
@@ -352,7 +468,7 @@ function updatePlayerVehicle(dt){
     const turnScale=S_.id==='tank'?1:(Math.abs(v.spd)>0.4?clamp(Math.abs(v.spd)/8,.35,1)*(v.spd<0?-1:1):0);
     const dyaw=str*S_.turn*turnScale*dt;
     v.yaw+=dyaw;
-    if(!S_.weapon)P.yaw+=dyaw;
+    if(!S_.weapon||S_.weapon.fixed)P.yaw+=dyaw;
     const fx=-Math.sin(v.yaw),fz=-Math.cos(v.yaw);
     v.v[0]=fx*v.spd;v.v[2]=fz*v.spd;
     v.v[1]-=GRAV*dt;
@@ -365,8 +481,14 @@ function updatePlayerVehicle(dt){
     v.lean+=(leanT-v.lean)*Math.min(1,dt*8);
     v.pitchV+=(0-v.pitchV)*Math.min(1,dt*8);
     if(S_.weapon){
-      v.tYaw=lerpAng(v.tYaw,P.yaw,dt*6.5);
-      v.tPitch=clamp(P.pitch,-.22,.45);
+      if(S_.weapon.fixed){
+        const da=((P.yaw-v.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+        v.tYaw=v.yaw+clamp(da,-(S_.weapon.arc||0),S_.weapon.arc||0);
+        v.tPitch=clamp(P.pitch,-.18,.28);
+      }else{
+        v.tYaw=lerpAng(v.tYaw,P.yaw,dt*6.5);
+        v.tPitch=clamp(P.pitch,-.22,.45);
+      }
       if(mouseL&&v.fireCD<=0)fireVehicleWeapon(v);
     }
   }
@@ -408,7 +530,7 @@ function updateVehicles(dt){
         v.v[0]=-Math.sin(v.yaw)*v.spd;v.v[2]=-Math.cos(v.yaw)*v.spd;
         v.v[1]-=GRAV*dt;
         moveEntity(v,dt);
-        v.lean*=Math.exp(-dt*6);
+        v.lean*=Math.exp(-dt*6);v.pitchV*=Math.exp(-dt*5);
       }
       v.p[0]=clamp(v.p[0],v.r+3-HALF,HALF-3-v.r);
       v.p[2]=clamp(v.p[2],v.r+3-HALF,HALF-3-v.r);
@@ -423,6 +545,15 @@ function updateVehicles(dt){
         u.turret.rotation.y=v.tYaw-v.yaw;
         if(u.barrel){u.barrel.rotation.x=v.tPitch;u.barrel.position.z=-1.55+v.recoil}
       }
+      if(u.gun){
+        u.gun.rotation.y=v.tYaw-v.yaw;
+        u.gun.rotation.x=v.tPitch;
+        u.gun.position.z=-.85+v.recoil;
+      }
+      if(u.burner){
+        const sc=v.driver?clamp(.6+v.spd/30,.6,2.0):.25;
+        u.burner.scale.set(1,1,sc);
+      }
       // Low HP smoke FX
       if(v.hp<v.maxHp*.5){
         v.smokeT-=dt;
@@ -435,7 +566,7 @@ function updateVehicles(dt){
   }
 }
 function vehCameraPos(v){
-  const e=v.spec.eye,yaw=v.spec.weapon?v.tYaw:v.yaw;
+  const e=v.spec.eye,yaw=v.spec.weapon&&!v.spec.weapon.fixed?v.tYaw:v.yaw;
   const sy=Math.sin(yaw),cy=Math.cos(yaw);
   return [v.p[0]+cy*e[0]+sy*e[2],v.p[1]+e[1],v.p[2]-sy*e[0]+cy*e[2]];
 }

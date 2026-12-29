@@ -37,6 +37,21 @@ Claude writes the briefs and reviews the results. Implementing agents (Antigravi
 | [T34](T34-farmland-town-map.md) | Farmland, jungle and town map (Heartland) | nothing | L | done |
 | [T35](T35-terrain-elevation.md) | Terrain elevation pass on the 4 new big maps | T29, T32, T33, T34 | L | done |
 | [T36](T36-terrain-elevation-old-maps.md) | Terrain elevation pass on Rift Valley, Blacksite, Neon Sprawl, Sunspire | nothing | L | done |
+| [T37](T37-more-big-maps-2.md) | Two more large maps (volcanic, coastal) | nothing | L | done |
+| [T38](T38-more-guns-2.md) | More gun archetypes (railgun, burst rifle, revolver, auto-shotgun) | nothing | L | done |
+| [T39](T39-more-vehicles.md) | Two more vehicles (attack aircraft, APC) | nothing | L | done |
+| [T40](T40-more-hostiles.md) | Two more roaming hostiles (flying, heavy ground) | nothing | L | done |
+| [T41](T41-rift-descent-step1.md) | Rift Descent step 1: dash, parry, three rooms | nothing | L | done |
+| [T42](T42-descent-boss.md) | Rift Descent step 2: Furnace Warden | T41 | L | done |
+| [T51](T51-descent-room-shapes.md) | Rift Descent rooms: shape, props, height, scale | T42 | M | done |
+| [T49](T49-menu-revamp.md) | Menu revamp (mockup first) | T41 | L | done |
+| [T50](T50-gamepad-fix.md) | Make the gamepad work | T49 | M | ready |
+| [T43](T43-descent-meta.md) | Rift Descent step 3: market and souls | T42, T49 | M | waiting |
+| [T44](T44-descent-biomes.md) | Rift Descent step 4: Frost and Mire | T43 | L | waiting |
+| [T45](T45-descent-explore.md) | Rift Descent step 5: keys and secrets | T44 | L | waiting |
+| [T46](T46-descent-shrines.md) | Rift Descent step 6: price shrines | T43 | S | waiting |
+| [T47](T47-descent-modules.md) | Rift Descent step 7: modules and gates | T45 | M | waiting |
+| [T48](T48-descent-speedrun.md) | Rift Descent step 8: speedrun | T44 | M | waiting |
 | [T16](T16-weapon-feel.md) | Recoil, spray patterns, energy weapon | nothing | L | done |
 | [T17](T17-melee-primary.md) | Melee as a primary weapon | T16 | M | done |
 | [T18](T18-fix-grip.md) | Fix the hand/grip anatomy on held weapons | nothing | S | done |
@@ -61,6 +76,8 @@ Run T16 alone, not with anything else that touches `js/weapons.js` or `js/combat
 T19 (guns), T20 (melee) and T22 (gauntlets) all touch `js/weapons.js`/`js/combat.js`/`js/guns.js` and must run one at a time, not with each other or with T16/T17. T21 (pilot class) and T23 (Titan class) touch `js/classes.js` and don't overlap T19/T20/T22's files, so either can run alongside one of them. T24 and T25 (new maps) touch only map files and are safe alongside any weapon/class task, but not with each other (both touch `js/world.js`) or with anything else editing `js/world.js`. T26 also touches `js/world.js` (its new arena) and `js/abilities.js`/`js/draft.js` (its power), so treat it like T24/T25 for map-file conflicts and like a power/weapon task for the rest. T27 is mostly its own new file (`js/payload.js`) plus `js/modes.js`/`js/bots.js`/`js/hud.js`; avoid running it with T06 (also touches `js/bots.js`) or anything else mid-edit on bot AI. T28 (gravity grenade) touches `js/classes.js`/`js/draft.js`/`js/abilities.js`/`js/player.js`/`js/bots.js`/`js/titan.js`/`js/update.js`/`js/effects.js` — a wide spread that overlaps T26's power-file edits and T27's bot-file edits, so run it alone, not alongside either.
 
 T29 (mega map) touches `js/world.js`/`js/maps-big.js`/`js/props.js` like T24/T25/T26, so don't run it with any of those or anything else mid-edit on `js/world.js`. T30 (vehicles) is mostly its own new file (`js/vehicles.js`) plus `js/world.js` (spawn points), `js/update.js`, `js/input.js`/`js/keys.js`, `js/hud.js` — avoid running it with anything else touching `js/update.js` or `js/world.js` (T29) at the same time. T31 (roaming hostiles) is mostly its own new file (`js/hostiles.js`) plus `js/world.js`/`js/update.js` — same conflicts as T30, so run T29/T30/T31 one at a time, not together. T32, T33 and T34 (tundra, swamp/jungle, farmland+town maps) each touch `js/maps-big.js`/`js/world.js`/`js/props.js` exactly like T24/T29 did, and each must find the current safe `MAPS.push()` append point itself rather than assuming an older task's note still applies — so run T32/T33/T34 one at a time, not with each other or with T29, and not with T30/T31 either while they're still touching `js/world.js`. T35 and T36 (terrain elevation passes) both edit `js/maps-big.js` directly — T35 on the 4 newest maps, T36 on Rift Valley/Blacksite/Neon Sprawl/Sunspire — so run them one at a time, not together, and not alongside T29/T32/T33/T34/T30/T31.
+
+T37 (two more maps) touches `js/world.js`/`js/maps-big.js`/`js/props.js` exactly like T29/T32/T33/T34 — run it alone with respect to any of those or anything else mid-edit on `js/world.js`. T38 (more guns) only touches `js/weapons.js`/`js/audio.js`/`js/badges.js`/`js/guns.js`/`js/combat.js`/`js/hud.js`/`js/effects.js`/`js/bots.js` — same family as T19/T20/T22, so it can run alongside T37 (no file overlap) but not alongside T19/T20/T22 if any of those are somehow still open. T39 (more vehicles) touches `js/vehicles.js` plus `js/world.js`/`js/player.js`/`js/keys.js`/`js/input.js`/`js/combat.js`/`js/projectiles.js`/`js/hud.js`/`js/map.js` — it overlaps T37 on `js/world.js`, so run T39 and T37 one at a time, not together. T40 (more hostiles) touches `js/hostiles.js` plus `js/world.js`/`js/combat.js`/`js/projectiles.js`/`js/update.js`/`js/runs.js`/`js/hud.js` — overlaps both T37 and T39 on `js/world.js`, so run T37/T39/T40 one at a time, not together. T38 has no `js/world.js` overlap, so it's the one task here safe to run alongside whichever of T37/T39/T40 is active.
 
 ## For the implementing agent
 

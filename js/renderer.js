@@ -2,7 +2,8 @@
 const cv=$('c');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.type=THREE.PCFShadowMap; // cheaper than PCFSoftShadowMap, the shadow camera moves every frame
+function applyShadowSetting(){renderer.shadowMap.enabled=!!S.shadows;sun.castShadow=!!S.shadows}
 renderer.autoClear=false;
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xf0dcc0,80,240);
@@ -65,6 +66,7 @@ function paintSky(t,h,b){const pos=skyGeo.attributes.position;const cols=[];cons
 const sunM=new THREE.Mesh(new THREE.SphereGeometry(14,16,8),new THREE.MeshBasicMaterial({color:0xfff4d6,fog:false}));sunM.position.set(250,330,160);scene.add(sunM);
 const hemi=new THREE.HemisphereLight(0xe4f2ff,0xc9a173,0.82);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d8,0.95);sun.position.set(70,110,45);sun.castShadow=true;
+applyShadowSetting();
 {const sc=sun.shadow.camera;sc.left=-95;sc.right=95;sc.top=95;sc.bottom=-95;sc.near=10;sc.far=320}
 sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0006;scene.add(sun);scene.add(sun.target);
 

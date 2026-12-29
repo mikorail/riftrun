@@ -52,7 +52,7 @@ function _gSync(){
 }
 function _gEnsure(){const n=solids.length;if(_gHalf!==HALF||n!==_gN||(n&&(solids[0]!==_g0||solids[n-1]!==_gL)))_gSync()}
 // Per map: half-width in meters, good loot spots, named regions, fixed extraction points.
-let HALF=72,lootPts=[],POIS=[],EXTPTS=[],VEHPTS=[],HOSTPTS=[];
+let HALF=72,lootPts=[],POIS=[],EXTPTS=[],VEHPTS=[],HOSTPTS=[],HAZARDS=[];
 // T vs CT maps also set the two bomb sites and the spawn areas [CT, T].
 let SITES=[],ENDS=[];
 // 'arena', 'big' or 'bomb'
@@ -226,7 +226,7 @@ function loadMap(i){
   scene.remove(worldG);freeGeo(worldG);worldG=new THREE.Group();scene.add(worldG);
   scene.remove(animG);freeGeo(animG);animG=new THREE.Group();scene.add(animG);animItems=[];smallChunks=[];
   decorSpots={corners:[],walls:[],tops:[],gaps:[],ground:[]};
-  solids.length=0;HALF=M[4]||72;lootPts=[];POIS=[];EXTPTS=[];VEHPTS=[];HOSTPTS=[];SITES=[];ENDS=[];
+  solids.length=0;HALF=M[4]||72;lootPts=[];POIS=[];EXTPTS=[];VEHPTS=[];HOSTPTS=[];HAZARDS=[];SITES=[];ENDS=[];
   seed=M[3]*7919+13;
   addBox(0,-1,0,HALF*2.5,1,HALF*2.5,TH.ground);
   {const L=HALF*2+4,h=mapKind(M)==='bomb'?9:isBig()?24:14;for(const s of [-1,1]){addBox(0,0,s*HALF,L,h,4,pc(1));addBox(s*HALF,0,0,4,h,L,pc(1))}}
@@ -242,6 +242,7 @@ function loadMap(i){
   curMap=i;
   if(typeof spawnMapVehicles==='function')spawnMapVehicles();
   if(typeof spawnMapHostiles==='function')spawnMapHostiles();
+  renderer.compile(scene,camera); // build every world shader now, not on first sight of it mid-match
 }
 
 function hitsAt(r,h,x,y,z){
@@ -349,13 +350,15 @@ function groundAt(x,z,maxY,r){
 /* spawn points */
 // Roaming non-humanoid hostile patrol anchors [x, z, type] for large (isBig) maps only.
 const HOSTILE_SPAWNS={
-  valley:[[-62,-62,'stalker'],[66,-64,'stalker'],[-68,66,'stalker'],[68,64,'stalker'],[0,-58,'stalker'],[10,64,'stalker']],
-  blacksite:[[-54,-52,'stalker'],[56,-54,'stalker'],[-56,56,'stalker'],[58,54,'stalker'],[0,56,'stalker']],
-  sprawl:[[-88,-84,'stalker'],[92,-86,'stalker'],[-90,90,'stalker'],[90,88,'stalker'],[0,-82,'stalker'],[0,86,'stalker']],
-  sunspire:[[-86,-86,'stalker'],[88,-84,'stalker'],[-88,88,'stalker'],[86,86,'stalker'],[84,0,'stalker'],[-84,0,'stalker']],
-  crossreach:[[-104,-88,'stalker'],[102,-96,'stalker'],[-98,94,'stalker'],[104,96,'stalker'],[164,16,'stalker'],[-154,18,'stalker']],
-  tundra:[[-86,-56,'stalker'],[84,-86,'stalker'],[-84,84,'stalker'],[88,78,'stalker'],[0,-78,'stalker'],[-18,74,'stalker']],
-  swamp:[[-84,-56,'stalker'],[82,-64,'stalker'],[-86,74,'stalker'],[84,68,'stalker'],[4,-66,'stalker'],[-12,68,'stalker']],
-  farmland:[[-86,-74,'stalker'],[88,-76,'stalker'],[-88,78,'stalker'],[86,76,'stalker'],[0,-88,'stalker'],[8,88,'stalker']],
+  valley:[[-62,-62,'stalker'],[66,-64,'stalker'],[-68,66,'stalker'],[68,64,'stalker'],[0,-58,'stalker'],[10,64,'stalker'],[-95,0,'wraith'],[95,0,'wraith'],[0,-108,'behemoth'],[0,108,'behemoth']],
+  blacksite:[[-54,-52,'stalker'],[56,-54,'stalker'],[-56,56,'stalker'],[58,54,'stalker'],[0,56,'stalker'],[-84,0,'wraith'],[84,0,'wraith'],[0,-88,'behemoth'],[-34,92,'behemoth']],
+  sprawl:[[-88,-84,'stalker'],[92,-86,'stalker'],[-90,90,'stalker'],[90,88,'stalker'],[0,-82,'stalker'],[0,86,'stalker'],[-128,0,'wraith'],[128,0,'wraith'],[-52,-132,'behemoth'],[56,132,'behemoth']],
+  sunspire:[[-86,-86,'stalker'],[88,-84,'stalker'],[-88,88,'stalker'],[86,86,'stalker'],[84,0,'stalker'],[-84,0,'stalker'],[0,-124,'wraith'],[0,124,'wraith'],[-126,-44,'behemoth'],[126,44,'behemoth']],
+  crossreach:[[-104,-88,'stalker'],[102,-96,'stalker'],[-98,94,'stalker'],[104,96,'stalker'],[164,16,'stalker'],[-154,18,'stalker'],[0,-138,'wraith'],[0,138,'wraith'],[-148,-62,'behemoth'],[148,66,'behemoth']],
+  tundra:[[-86,-56,'stalker'],[84,-86,'stalker'],[-84,84,'stalker'],[88,78,'stalker'],[0,-78,'stalker'],[-18,74,'stalker'],[-124,18,'wraith'],[124,-18,'wraith'],[44,-124,'behemoth'],[-58,124,'behemoth']],
+  swamp:[[-84,-56,'stalker'],[82,-64,'stalker'],[-86,74,'stalker'],[84,68,'stalker'],[4,-66,'stalker'],[-12,68,'stalker'],[-118,10,'wraith'],[118,-10,'wraith'],[46,-116,'behemoth'],[-48,116,'behemoth']],
+  farmland:[[-86,-74,'stalker'],[88,-76,'stalker'],[-88,78,'stalker'],[86,76,'stalker'],[0,-88,'stalker'],[8,88,'stalker'],[-126,0,'wraith'],[126,0,'wraith'],[-52,-124,'behemoth'],[54,124,'behemoth']],
+  cinder:[[-64,-92,'stalker'],[86,-86,'stalker'],[-86,86,'stalker'],[72,96,'stalker'],[-22,74,'stalker'],[146,-46,'stalker'],[-122,-18,'wraith'],[116,28,'wraith'],[24,-126,'behemoth'],[-116,118,'behemoth']],
+  coastal:[[-148,-98,'stalker'],[104,-118,'stalker'],[-148,118,'stalker'],[126,118,'stalker'],[-18,16,'stalker'],[172,-104,'stalker'],[0,-92,'wraith'],[58,26,'wraith'],[-118,-14,'behemoth'],[134,-116,'behemoth']],
 };
 

@@ -46,7 +46,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `surfaces.js` | Procedural seamless map surface textures (`surfTex`) and `SIGN_ATLAS` |
 | `props.js` | Map props (`prop`), wall details (`wallDetail`), skyline, drifting clouds (`updateAnim`) |
 | `world.js` | Themes, maps, layouts, collision queries |
-| `maps-big.js` | Large maps (Rift Valley, Blacksite, Neon Sprawl, Sunspire, Crossreach, Permafrost, Mirewood, Heartland), building helpers |
+| `maps-big.js` | Large maps (Rift Valley, Blacksite, Neon Sprawl, Sunspire, Crossreach, Permafrost, Mirewood, Heartland, Cinderfall, Saltbreak), building helpers |
 | `maps-bomb.js` | T vs CT maps, carved from rectangles |
 | `nav.js` | Bot path grid, A*, goals |
 | `physics.js` | `moveEntity` |
@@ -81,6 +81,9 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `preview.js`, `menu.js` | Menu 3D preview, menu tabs, crates |
 | `runs.js` | Loot, storm, waves, extraction |
 | `daily.js` | Daily challenge seed, twists, score and streak |
+| `descent.js` | Rift Descent: run flow, rooms, doors, relics, dash, parry, Grunt and Charger |
+| `descent-foes.js` | Descent Slag Lobber and Vent Drone, hazards, elements and gun traits |
+| `descent-boss.js` | Furnace Warden, its arena (`rdboss`), lava, weak points, stagger |
 | `boot.js` | Starts everything. Must stay last |
 
 ## Rules
@@ -93,7 +96,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 
 ## Recipes
 
-**Weapon type:** append to `ARCH` (include `rvert`, `rhoriz` and `pattern` `[dx,dy]` steps or `[]`; for heat-based energy/fuel weapons set `energy:1`, `heat` and `cool` instead of `mag`/`rel`, plus optional `flame:1`/`lightning:1`; for barrel-heat magazine guns like the mini-gun set `heat`/`cool` alongside `mag`/`rel`, plus optional `spinUp`/`swapT`; optional `ice:1`, `maxR`, `fall0`/`fall1`/`fallMin`, `noZoom:1`, `quiet:1`), add its id to `alts` and `stk` in `weapons.js`, and to `GUNICON` in `badges.js` (with any new silhouette in `ICON`). `sfx` must exist in `SFX`. For a projectile, set `proj` and add it to `PROJ` (plus `_buildProjData` in `effects.js` and `ammoUnit` in `weapons.js`). Each type creates 11 catalog weapons. Any `pistol:1` (non-energy) archetype supports dual-wielding via `S.dual[slot]`.
+**Weapon type:** append to `ARCH` (include `rvert`, `rhoriz` and `pattern` `[dx,dy]` steps or `[]`; for heat-based energy/fuel weapons set `energy:1`, `heat` and `cool` instead of `mag`/`rel`, plus optional `flame:1`/`lightning:1`/`laser:1`; for barrel-heat magazine guns like the mini-gun set `heat`/`cool` alongside `mag`/`rel`, plus optional `spinUp`/`swapT`; for charged piercing hitscan like the railgun set `auto:1`, `spinUp`, `rail:1` and `pierce`; optional `ice:1`, `maxR`, `fall0`/`fall1`/`fallMin`, `noZoom:1`, `quiet:1`), add its id to `alts` and `stk` in `js/weapons.js`, and to `GUNICON` in `badges.js` (with any new silhouette in `ICON`). `sfx` must exist in `SFX`. For a projectile, set `proj` and add it to `PROJ` (plus `_buildProjData` in `effects.js` and `ammoUnit` in `weapons.js`). Each type creates 11 catalog weapons. Any `pistol:1` (non-energy) archetype supports dual-wielding via `S.dual[slot]`.
 
 **Melee weapon:** append to `MELEES` (optional `tdmg` for Titan damage, `arc` for swing cone dot threshold), add its model to `buildBlade`, its icon `me<idx>` to `UI_ICON` (`badges.js`), and its idle/swing pose to `MEL_IDLE`/`poseBladeSwing` (`update.js`).
 
@@ -109,7 +112,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 
 **T vs CT map:** rectangles in `BOMBMAPS`, then append to `MAPS` with half-width 56 and `'bomb'`. Use even numbers within ±54. Make sure all rooms connect and CT reaches both sites first.
 
-**Mode:** append to `MODES`. Set it up in `initModeRun`, run it in `updateModes`, show its numbers in `updateHUD`, and end it through `checkEnd`, `wonMatch` and `endMatch`.
+**Mode:** append to `MODES` and add its id to `MODE_GROUPS` (`modes.js`), or the menu won't list it. Set it up in `initModeRun`, run it in `updateModes`, show its numbers in `updateHUD`, and end it through `checkEnd`, `wonMatch` and `endMatch`.
 
 **Setting:** default in `S` (`core.js`), control in `index.html`, wired with `seg()` or `slider()`.
 
@@ -144,6 +147,10 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 - `S.load` slot ids are `'c...'` (catalog gun), `'u...'` (custom gun), `'m...'` (melee index in `MELEES`, via `isMeleeId()`/`meleeIdx()`/`meleeId()`), or `'g...'` (gauntlet index in `GAUNTLETS`, via `isGauntletId()`/`gauntletIdx()`/`gauntletId()`). Melee loadout slots have `LO[i].melee` and `WEAP[i].melee === true`, and gauntlet slots have `LO[i].gauntlet` and `WEAP[i].gauntlet === true`, both with no `spec`/`arch`.
 - `b.mesh` is hidden while a bot pilots a Titan; the visible mesh is `b.tit.mesh`.
 - Keep reading `P.pc`, not `S.pcls`, during a match: class changes wait for the next one.
+- Rift Descent hooks: `rdOn()` is true in that mode, its enemies are `bots` with `b.rd` (driven by `rdBot`, not `updateBot`), and its rooms are map kind `'descent'`, pushed in `boot.js`. Use `P.maxHp`, not 100, for the player's health cap. Keep the daily challenge's mode and map pools free of it.
+- Descent layouts remove the stock floor, walls and skyline and build their own. Outlines are in `RDROOM` (`descent.js`).
+- Descent boss weak points are extra hitboxes: a new way of shooting must call `rdWeak` when `RD.boss` is set. Element and trait guns are copies made by `rdMod` on `WEAP`, so never write them back to `CAT` or `S.load`.
+- The menu has one `#play` button, one preview canvas `#pv` and one `#matchopts` block. `menu.js` moves them between screens (`placePlay`, `move`), so don't add copies.
 - `panelPick(n)` gets number keys before weapon switching does, for perks and the shop.
 - New powers need an entry in `POWERS` (`draft.js`) and an `allowed()` check, or the draft can't limit them.
 - `frozen()` is true during the buy phase. New player actions should check it.

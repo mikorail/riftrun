@@ -2,7 +2,7 @@
 let locked=false,noLock=false,state='menu';
 const abKey={KeyQ:'grapple',KeyE:'time',KeyF:'smoke',ShiftLeft:'stim',KeyG:'pulse',KeyX:'phase',KeyH:'holo',KeyP:'portal',KeyV:'titan',KeyB:'mine',KeyY:'harpoon'};
 addEventListener('keydown',e=>{
-  if(e.code==='Tab'){e.preventDefault();if(state==='play')showBoard(true);return}
+  if(e.code==='Tab'){if(state==='play'){e.preventDefault();showBoard(true)}return}
   if(state!=='play')return;
   if(e.code==='Escape'&&noLock){pause();return}
   if(e.repeat)return;const c=canon(e.code);keys[c]=true;
@@ -13,9 +13,9 @@ addEventListener('keydown',e=>{
   if(c==='KeyR')startReload();
   if(c==='KeyT')takeLoot();
   if(c==='KeyZ')melee();
-  if(c==='KeyN'&&!P.titan){cycleNade(1);buildAbil();tone(700,800,.04,.06)}
-  if(e.code.startsWith('Digit')){const n=+e.code.slice(5)-1;if(!panelPick(n))switchWeapon(n)}
-  if(abKey[c])useAbility(abKey[c]);
+  if(c==='KeyN'&&!P.titan&&!rdOn()){cycleNade(1);buildAbil();tone(700,800,.04,.06)}
+  if(e.code.startsWith('Digit')){const n=+e.code.slice(5)-1;if(!rdPick(n)&&!panelPick(n))switchWeapon(n)}
+  if(abKey[c]&&!rdKey(abKey[c]))useAbility(abKey[c]);
 });
 addEventListener('keyup',e=>{keys[canon(e.code)]=false;if(e.code==='Tab')showBoard(false)});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseL=mouseR=false});

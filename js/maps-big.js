@@ -9,7 +9,9 @@ THEMES.crossreach={sky:[0x3c7fb8,0xdbe8ec,0xa8bcc0],fog:0xc8d8dc,fogN:120,fogF:4
 THEMES.tundra={sky:[0x386694,0xd6e6f2,0xbecfd9],fog:0xcadbe6,fogN:105,fogF:400,ground:0xe6eef2,road:0x7e8d96,pal:[0xb8c8d4,0x687b8a,0x7c5c42,0xeef5f8,0xe86428,0x3ab8e8,0x344654],hemi:[0xf0f8ff,0x8ea4b4,.86],sun:[0xfff4e6,.88],grav:1,surf:{floor:'snow',wall:'concrete',cover:'metal'}};
 THEMES.swamp={sky:[0x3d7c6c,0xc4dfc2,0x8aae84],fog:0x9fc29c,fogN:72,fogF:315,ground:0x4b633c,road:0x7c6848,pal:[0x6e7a5a,0x4c5c42,0x7a5938,0xc4cab6,0xe89b32,0x2e8e7a,0x48583e],hemi:[0xdff5d8,0x3c5432,.84],sun:[0xfff2cc,.88],grav:1,surf:{floor:'grass',wall:'moss',cover:'planks'}};
 THEMES.farmland={sky:[0x4288c8,0xf2ecd6,0xc8d8a8],fog:0xdce4c8,fogN:110,fogF:410,ground:0x7d9852,road:0xb89c6c,pal:[0xdcccb0,0x8a867c,0x8c6239,0xf0e8d6,0xc44832,0x2f7d52,0xa4543a],hemi:[0xf4f8ff,0x7a8a48,.86],sun:[0xfff4d4,.98],grav:1,surf:{floor:'grass',wall:'plaster',cover:'planks'}};
-Object.assign(LAYN,{valley:'Eight regions',blacksite:'Military complex',sprawl:'Neon metropolis',sunspire:'Desert expanse',crossreach:'Three biomes',tundra:'Frozen tundra',swamp:'Tropical swamp',farmland:'Farmland & town'});
+THEMES.cinder={sky:[0x1c0d0a,0x943416,0x36160e],fog:0x4a2016,fogN:88,fogF:365,ground:0x2d2624,road:0x443b37,pal:[0x3d3533,0x584a44,0x703e2c,0x241f1d,0xff5214,0xffb22c,0x8d8278],hemi:[0xffb894,0x2c1612,.68],sun:[0xffa676,.86],grav:1,glow:1,surf:{floor:'basalt',wall:'basalt',cover:'metal'}};
+THEMES.coastal={sky:[0x1c6ec4,0xbce6fa,0x6eb8df],fog:0xaddaf0,fogN:118,fogF:435,ground:0xd8c69e,road:0xa89b82,pal:[0xebe7dc,0x8d9599,0x7d6246,0xf6f4ee,0xd9563a,0x248ea8,0x4c6e58],hemi:[0xf6fbff,0x6aa0b8,.88],sun:[0xfff8e6,.96],grav:1,surf:{floor:'sand',wall:'stone',cover:'planks'}};
+Object.assign(LAYN,{valley:'Eight regions',blacksite:'Military complex',sprawl:'Neon metropolis',sunspire:'Desert expanse',crossreach:'Three biomes',tundra:'Frozen tundra',swamp:'Tropical swamp',farmland:'Farmland & town',cinder:'Volcanic badlands',coastal:'Coastal archipelago'});
 MAPS.push(['Rift Valley','valley','valley',27,180],['Blacksite','blacksite','blacksite',28,150]);
 const TREEC=[0x3f6b35,0x4f7d3a,0x2f5a3a],TRUNK=0x6a4a30;
 const poi=(n,x,z,r)=>POIS.push({n,x,z,r});
@@ -2659,4 +2661,573 @@ LAYOUTS.farmland=()=>{
   sprinkleFarmland(22,-212,212,-210,210,(x,y,z)=>rock(x,z));
 
   dressFarmland();
+};
+
+/* ---------- T37 volcanic map: Cinderfall (ash badlands, Magma Rift lava river, Caldera Peak, Smelter Works) ---------- */
+// Winding Magma Rift lava river reaches [x0, x1, zNorth, zSouth] cutting diagonally from NW to SE.
+const _CF_LAVA=[
+  [-228,-132,-56,-34],
+  [-132,-62,-44,-14],
+  [-62,24,-22,12],
+  [24,108,4,38],
+  [108,228,28,58],
+];
+function _cfInLava(x,z,pad){
+  const p=pad||0;
+  for(const [x0,x1,zn,zs] of _CF_LAVA)if(x>=x0-p&&x<=x1+p&&z>=zn-p&&z<=zs+p)return true;
+  return false;
+}
+function _cfLavaPool(x0,x1,z0,z1,yTop){
+  const w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,y=yTop||.72;
+  // Solid crust at y = 0.72 (> nav STEP 0.61) prevents spawns & bot pathing into lava while avoiding invisible holes.
+  bigBoxSolid(cx,0,cz,w,y,d,0xff4a10);
+  _pbox(cx,y-.01,cz,0,w,.04,d,0,0,0,0xff4a10,'',0,0,0,true,false);
+  _pbox(cx,y+.016,cz,0,w*.68,.02,d*.36,0,0,0,0xffa824,'',0,0,0,true,false);
+  HAZARDS.push({x0:x0-.2,x1:x1+.2,z0:z0-.2,z1:z1+.2,yMax:y+.55,dmg:12,tdmg:38,name:'Lava',col:0xff5214});
+}
+
+function dressCinder(){
+  const rng=srng(46021);
+  // 1. Scorched ash, charcoal slag & rusted iron-oxide ground patches (staggered non-solid).
+  [
+    [-146,-132,124,116,.08,0x241f1d,'basalt'],[-142,116,136,128,-.06,0x362f2c,'sand'],
+    [134,-122,128,118,.06,0x2e2826,'asphalt'],[128,136,122,116,-.08,0x342c29,'basalt'],
+    [24,-108,96,82,.04,0x26201e,'basalt'],[8,132,108,92,-.04,0x3a322f,'sand'],
+    [-156,22,82,66,.05,0x282220,'basalt'],[168,-26,84,72,-.06,0x322a27,'basalt'],
+  ].forEach(([bx,bz,bw,bd,ry,col,sf],i)=>_pbox(bx,.015+i*.0015,bz,ry,bw,.02,bd,0,0,0,col,sf,0,0,0,false,false));
+
+  // 2. Winding unpaved ash & slag haul roads connecting all 7 regions across the 3 bridges.
+  let cfRoadI=0;
+  const road=(x1,z1,x2,z2,w)=>{
+    const dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz),ry=Math.atan2(dx,dz);
+    _pbox((x1+x2)/2,.068+cfRoadI++*.0011,(z1+z2)/2,ry,w||6.4,.02,L+1.4,0,0,0,TH.road,'asphalt',0,0,0,false,false);
+  };
+  // North volcanic ridge loop: Caldera foothills -> Obsidian Spire -> Smelter Works
+  road(-128,-74,-96,-58,6.4);road(-96,-58,-46,-68,6.4);road(-46,-68,24,-74,6.4);
+  road(24,-74,78,-84,6.4);road(78,-84,126,-92,6.4);road(126,-92,166,-44,6.0);
+  // Central Slag Span corridor: Obsidian Spire -> Slag Span -> South Badlands -> Ashwind
+  road(24,-74,-16,-38,7.2);road(-16,28,-12,86,7.2);road(-12,86,62,118,6.6);road(62,118,124,128,6.6);
+  // West crossing & Scorch Flats loop: Obsidian Arch -> Fissure Gorge -> Scorch Flats -> South Badlands
+  road(-96,-4,-108,44,6.2);road(-108,44,-132,102,6.4);road(-132,102,-68,124,6.4);road(-68,124,-12,86,6.4);
+  // East crossing: Smelter Works -> Cinder Causeway -> Ashwind Outpost
+  road(114,-74,76,-8,6.4);road(76,50,118,108,6.4);
+
+  // 3. Magma Rift bridge dressing: steel truss towers, amber beacons, railings & lava vents along the channel.
+  // Slag Span (central landmark bridge at x = -16, y = 4.5)
+  for(const bz of [-22,12]){
+    for(const sx of [-20.8,-11.2]){
+      _pbox(sx,4.5,bz,0,.8,7.2,.8,0,3.6,0,0x3d3533,'metal');
+    }
+    _pbox(-16,11.5,bz,0,10.8,.8,.8,0,0,0,0x3d3533,'metal');
+    prop.beacon(-16,12.0,bz,0xff7a1c);
+  }
+  smallProps(()=>{
+    for(const sx of [-20.7,-11.3])prop.railing(sx,4.5,-5,Math.PI/2,38,0x703e2c);
+    for(const sx of [-99.7,-92.3])prop.railing(sx,3.5,-29,Math.PI/2,32,0x584a44);
+    for(const sx of [72.3,79.7])prop.railing(sx,3.5,21,Math.PI/2,36,0x703e2c);
+    // Glowing lava cracks along Scorch Flats, Fissure Gorge & Caldera flanks
+    for(const [lx,lz,lt,ll] of [
+      [-148,22,0,28],[-162,92,.4,11],[-108,136,-.5,10],[-72,74,.3,9],
+      [-168,-88,.7,10],[48,-52,-.4,9],[162,-18,.6,10],[68,154,-.3,9],
+    ])prop.lavaCrack(lx,.02,lz,lt,ll);
+  });
+
+  // 4. Caldera Peak summit magma glow, basalt columns & rising volcanic steam/smoke plumes.
+  prop.beacon(-128,6.2,-142,0xff5214);
+  for(let k=0;k<3;k++){
+    const g=new THREE.SphereGeometry(2.6+k*1.1,7,5),m=new THREE.Mesh(g,_cloudMat(k===0?0xff6a24:0x4a3a36));
+    m.position.set(-128,7.2+k*3.8,-128);animG.add(m);
+    animItems.push({t:'smoke',m,x0:-128,y0:7.2,z0:-128,ph:k*.33,sc:1.4});
+  }
+  for(const [bx,bz,bs] of [[-144,-132,1.6],[-112,-130,1.5],[-138,-108,1.3],[-118,-108,1.4]]){
+    const by=groundAt(bx,bz,8,.5);
+    prop.basaltCols(bx,by,bz,(bx+bz)%6,bs);
+  }
+
+  // 5. Obsidian Spire (Center-North) rooftop radar mast, glowing strip accents & floodlights.
+  prop.antenna(24,15.2,-104,0,8.5,true);
+  prop.beacon(24,23.8,-104,0xff5214);
+  smallProps(()=>{
+    prop.floodlight(12,2.0,-92,.6,5.6);prop.floodlight(36,2.0,-92,-.6,5.6);
+    prop.sandbags(24,2.0,-88,0,8,3);
+  });
+
+  // 6. Smelter Works (NE): flare stacks, smoking chimneys, ore conveyor, pipes, digger & warning signs.
+  prop.flareStack(116,0,-134,16);prop.flareStack(164,0,-104,15);
+  prop.chimney(148,0,-138,20,true);
+  prop.conveyor(122,0,-116,0,18,5.5);
+  prop.digger(104,0,-102,.5);
+  smallProps(()=>{
+    prop.pipes(136,4.5,-106,0,14,false);
+    prop.warnSign(118,4.0,-100,0,1,false);prop.warnSign(146,4.0,-100,0,2,false);
+    prop.barrel(108,0,-116,0,0xff5214);prop.barrel(109.2,0,-115.2,0,0x584a44);
+    prop.floodlight(112,0,-96,.4,6.0);prop.floodlight(158,0,-96,-.4,6.0);
+  });
+
+  // 7. Scorch Flats (SW): ruined geothermal drill rig frame, basalt columns, cable drums & barrels.
+  prop.flareStack(-152,0,118,12);
+  prop.digger(-114,0,104,-.6);
+  smallProps(()=>{
+    prop.cableDrum(-142,0,124,.3);prop.barrel(-146,0,112,0,0xff5214);
+    prop.basaltCols(-164,0,136,1.2,1.6);prop.basaltCols(-118,0,148,2.4,1.5);
+    prop.basaltCols(-96,0,92,.8,1.4);
+  });
+
+  // 8. Ashwind Outpost (SE): sat dish, geothermal tanks, floodlights, antenna & camp barriers.
+  prop.satDish(142,1.5,146,-.8,3.0);
+  prop.antenna(124,10.3,128,0,6.5,true);
+  smallProps(()=>{
+    prop.floodlight(110,1.5,118,.7,5.4);prop.floodlight(144,1.5,118,-.7,5.4);
+    prop.sandbags(116,1.5,114,0,7,3);prop.warnSign(124,4.2,120,0,3,false);
+  });
+
+  // 9. Extraction zones.
+  EXTPTS.forEach((e,idx)=>prop.extractZone(e[0],Math.max(e[1],.045),e[2],idx===0));
+
+  // 10. Two instanced visual-only scatter meshes: jagged obsidian shards & glowing ember rocks (2 draw calls).
+  const shards=[],embers=[];
+  for(let k=0;k<280;k++){
+    const x=-216+rng()*432,z=-216+rng()*432;
+    if(_cfInLava(x,z,5)||!boxFree(x,0,z,1.1,1.2,1.1,.5)||EXTPTS.some(e=>hyp(e[0]-x,e[2]-z)<10))continue;
+    const y=groundAt(x,z,7,.5);
+    shards.push({x,y:y+.42,z,ry:rng()*6.28,sx:.6+rng()*.7,sy:.7+rng()*1.1,sz:.6+rng()*.7,col:k%3===0?0x26201e:k%3===1?0x3c3432:0x4e423d});
+  }
+  for(let k=0;k<110;k++){
+    const x=-212+rng()*424,z=-212+rng()*424;
+    if(_cfInLava(x,z,3)||!boxFree(x,0,z,1.0,.8,1.0,.5)||EXTPTS.some(e=>hyp(e[0]-x,e[2]-z)<10))continue;
+    const y=groundAt(x,z,7,.5);
+    embers.push({x,y:y+.18,z,ry:rng()*6.28,sx:.7+rng()*.6,sy:.45+rng()*.35,sz:.7+rng()*.6,col:k%2?0xff5214:0xff9a24});
+  }
+  addInstanced(new THREE.ConeGeometry(.38,.95,5),wmat(0xffffff,'basalt'),shards,true);
+  addInstanced(new THREE.DodecahedronGeometry(.36,0),wmat(0xffffff,'',true),embers,true);
+  dressWallFeet('cinder',46);
+}
+
+LAYOUTS.cinder=()=>{
+  // 5 fixed extraction points in open perimeter clearings well clear of lava channels.
+  EXTPTS.push([-198,.02,-178],[194,.02,-184],[-196,.02,186],[192,.02,184],[6,.02,198]);
+
+  // 1. Winding Magma Rift lava river + solid glowing crust + basalt embankments with bridge gaps.
+  for(const [x0,x1,zn,zs] of _CF_LAVA)_cfLavaPool(x0,x1,zn,zs,.72);
+  // North embankments (height 2.8 m, gaps at Obsidian Arch x=-96, Slag Span x=-16, Cinder Causeway x=76).
+  _crBankSeg(-228,-132,-56,2.8,0x342c2a,'basalt',[]);
+  _crBankSeg(-132,-62,-44,2.8,0x342c2a,'basalt',[[-103,-89]]);
+  _crBankSeg(-62,24,-22,2.8,0x342c2a,'basalt',[[-24,-8]]);
+  _crBankSeg(24,108,4,2.8,0x342c2a,'basalt',[[69,83]]);
+  _crBankSeg(108,228,28,2.8,0x342c2a,'basalt',[]);
+  // South embankments.
+  _crBankSeg(-228,-132,-34,2.8,0x342c2a,'basalt',[]);
+  _crBankSeg(-132,-62,-14,2.8,0x342c2a,'basalt',[[-103,-89]]);
+  _crBankSeg(-62,24,12,2.8,0x342c2a,'basalt',[[-24,-8]]);
+  _crBankSeg(24,108,38,2.8,0x342c2a,'basalt',[[69,83]]);
+  _crBankSeg(108,228,58,2.8,0x342c2a,'basalt',[]);
+  // Stepped basalt bend connectors sealing reach joints cleanly.
+  addBox(-132,0,-50,4,2.8,14,0x342c2a,'basalt');addBox(-132,0,-24,4,2.8,22,0x342c2a,'basalt');
+  addBox(-62,0,-33,4,2.8,24,0x342c2a,'basalt');addBox(-62,0,-1,4,2.8,28,0x342c2a,'basalt');
+  addBox(24,0,-9,4,2.8,28,0x342c2a,'basalt');addBox(24,0,25,4,2.8,28,0x342c2a,'basalt');
+  addBox(108,0,16,4,2.8,26,0x342c2a,'basalt');addBox(108,0,48,4,2.8,22,0x342c2a,'basalt');
+
+  // 2. Three wide, clearly marked bridges over Magma Rift.
+  // 2a. Slag Span (Central named landmark bridge at x = -16, deck y = 4.5, width 10 m).
+  poi('Slag Span',-16,-5,48);
+  addBox(-16,4.1,-5,10.0,.4,40,0x443b37,'metal');
+  addBox(-16,0,-24,12,4.1,3.2,0x3d3533,'basalt');addBox(-16,0,14,12,4.1,3.2,0x3d3533,'basalt');
+  addBox(-16,0,-5,8.2,4.1,3.0,0x3d3533,'basalt');
+  stairsAt(-16,0,-34,0,1,9,9.2,0x584a44,'metal');
+  stairsAt(-16,0,24,0,-1,9,9.2,0x584a44,'metal');
+  for(const bz of [-18,-5,8]){
+    addBox(-20.6,4.5,bz,.6,1.1,6.0,0x584a44,'metal');
+    addBox(-11.4,4.5,bz,.6,1.1,6.0,0x584a44,'metal');
+  }
+  addBox(-18.2,4.5,-11,2.2,1.5,3.0,pc(2),'metal');addBox(-13.8,4.5,4,2.2,1.5,3.0,pc(2),'metal');
+  loot(-16,4.5,-14);loot(-16,4.5,6);
+
+  // 2b. Obsidian Arch (West basalt crossing at x = -96, deck y = 3.5, width 8 m).
+  addBox(-96,3.1,-29,8.0,.4,34,0x3d3533,'basalt');
+  addBox(-96,0,-45,10,3.1,2.8,0x342c2a,'basalt');addBox(-96,0,-13,10,3.1,2.8,0x342c2a,'basalt');
+  stairsAt(-96,0,-53,0,1,7,7.6,0x584a44,'basalt');
+  stairsAt(-96,0,-5,0,-1,7,7.6,0x584a44,'basalt');
+  for(const bz of [-38,-20]){
+    addBox(-99.6,3.5,bz,.6,1.0,5.2,0x584a44,'basalt');
+    addBox(-92.4,3.5,bz,.6,1.0,5.2,0x584a44,'basalt');
+  }
+  loot(-96,3.5,-29);
+
+  // 2c. Cinder Causeway (East-SE steel crossing at x = 76, deck y = 3.5, width 8 m).
+  addBox(76,3.1,21,8.0,.4,38,0x443b37,'metal');
+  addBox(76,0,3,10,3.1,2.8,0x342c2a,'basalt');addBox(76,0,39,10,3.1,2.8,0x342c2a,'basalt');
+  stairsAt(76,0,-5,0,1,7,7.6,0x584a44,'metal');
+  stairsAt(76,0,47,0,-1,7,7.6,0x584a44,'metal');
+  for(const bz of [10,32]){
+    addBox(72.4,3.5,bz,.6,1.0,5.2,0x584a44,'metal');
+    addBox(79.6,3.5,bz,.6,1.0,5.2,0x584a44,'metal');
+  }
+  loot(76,3.5,21);
+
+  // 3. Caldera Peak (NW towering stepped volcanic cone & crater rim landmark, up to y = 6.0 + summit vent).
+  poi('Caldera Peak',-128,-124,68);
+  const cp=terrainPeak(-128,-124,86,78,12,0x3a3230,'basalt',0x26201e,'basalt',0x584a44,'basalt');
+  // Glowing summit magma vent inside the crater rim (solid crust at cp.y + 0.04, low basalt rim blocks around it).
+  _pbox(-128,cp.y+.03,cp.z,0,9,.06,9,0,0,0,0xff4e12,'',0,0,0,true,false);
+  _pbox(-128,cp.y+.06,cp.z,0,5,.04,5,0,0,0,0xffb42a,'',0,0,0,true,false);
+  HAZARDS.push({x0:-132.5,x1:-123.5,z0:cp.z-4.5,z1:cp.z+4.5,yMax:cp.y+.65,dmg:14,tdmg:42,name:'Caldera Vent',col:0xff5214});
+  // Basalt bunker on the lower NW foothill terrace.
+  shell(-164,0,-156,12,10,4.0,0x3d3533,0x241f1d,'basalt','metal','tech');
+  cover(-128,-74);
+
+  // 4. Obsidian Spire (Center-North terraced basalt ridge y = 2.0 + 3-story obsidian watchtower, roof y = 15.2).
+  poi('Obsidian Spire',24,-104,54);
+  tundraHill(24,-104,68,60,4,0x38302e,'basalt');
+  multiStoryAt(24,2.0,-104,12,12,3,0x26201e,0x584a44,'basalt','metal','tech');
+  shell(46,2.0,-106,10,8,3.8,0x3d3533,0x241f1d,'basalt','metal','barracks');
+  cover(8,-90);
+
+  // 5. Smelter Works (NE dense geothermal foundry: 3-story smelter + 2-story control house + y = 8.8 catwalk + silos).
+  poi('Smelter Works',136,-116,64);
+  multiStory(136,-118,14,14,3,0x48403c,0x703e2c,'metal','metal','tech');
+  multiStory(162,-118,12,12,2,0x3d3533,0x584a44,'corrugated','metal','barracks');
+  // Steel catwalk at y = 8.8 linking 2-story control roof to 3-story Floor 2 balcony.
+  addBox(149,8.4,-123,14,.4,3.6,0x584a44,'metal');loot(149,8.8,-123);
+  shell(128,0,-88,18,12,5.0,0x3d3533,0x703e2c,'corrugated','metal','garage');
+  stairsAt(138.6,0,-94,0,1,10,2.6,0x584a44,'metal');loot(128,5.4,-88);
+  for(const sx of [112,122]){
+    bigBoxSolid(sx,0,-124,6.0,14,6.0,0x584a44);
+    prop.silo(sx,0,-124,2.9,15,0x584a44);
+  }
+  truck(144,-92);cover(116,-102);
+
+  // 6. Scorch Flats (SW open ash badlands with rolling volcanic hills, basalt outcrops & ruined rig bunker).
+  poi('Scorch Flats',-134,108,68);
+  terrainHill(-154,132,54,46,4,0x3c3432,'basalt',5.6,5.6,0x2a2422,'basalt');
+  terrainHill(-98,144,44,38,3,0x3a3230,'basalt',5.6,5.6);
+  shell(-136,0,108,14,10,4.2,0x3d3533,0x703e2c,'corrugated','metal','garage');
+  stairsAt(-127.4,0,103,0,1,9,2.4,0x584a44,'metal');loot(-136,4.6,108);
+  rockOutcrop(-168,86,10,8,3,0x2e2826,'basalt');
+  rockOutcrop(-106,82,9,8,2,0x38302e,'basalt');
+  cover(-124,122);truck(-156,106);
+
+  // 7. Ashwind Outpost (SE terraced mining & research camp y = 1.5).
+  poi('Ashwind Outpost',126,134,60);
+  tundraHill(126,134,76,68,3,0x3c3432,'basalt');
+  multiStoryAt(124,1.5,128,12,10,2,0x48403c,0x703e2c,'metal','metal','barracks');
+  shell(148,1.5,134,12,10,4.2,0x3d3533,0x241f1d,'basalt','metal','tech');
+  for(const sz of [146,154]){
+    bigBoxSolid(112,1.5,sz,4.8,6.5,4.8,0x584a44);
+    prop.tank(112,1.5,sz,0,2.3,6.5,0x584a44);
+  }
+  cover(134,116);
+
+  // 8. Fissure Gorge (West-Central bridged canyon) + rolling basalt hills across the open gaps.
+  poi('Fissure Gorge',-148,22,52);
+  terrainGorge(-148,22,54,10,20,6,0x3c3432,'basalt',0x584a44,'metal');
+  terrainHill(6,128,58,48,5,0x3c3432,'basalt',5.6,5.4,0x282220,'basalt');
+  terrainHill(168,-26,52,44,4,0x38302e,'basalt',5.6,5.4,0x2a2422,'basalt');
+  terrainHill(-44,-154,50,42,4,0x3a3230,'basalt',5.6,5.4);
+  terrainHill(64,-176,46,38,3,0x3c3432,'basalt',5.6,5.4);
+  terrainHill(64,178,48,38,3,0x3a3230,'basalt',5.6,5.4);
+  terrainHill(-192,-12,38,40,3,0x362e2c,'basalt',5.4,5.4);
+
+  // 9. Scattered charred dead trees & jagged basalt boulders across clear volcanic ground.
+  const sprinkleCinder=(n,fn)=>{
+    let k=0;
+    for(let t=0;t<n*14&&k<n;t++){
+      const x=(srand()*2-1)*214,z=(srand()*2-1)*214;
+      if(_cfInLava(x,z,8)||!boxFree(x,0,z,4.8,16,4.8,1.2)||EXTPTS.some(e=>hyp(e[0]-x,e[2]-z)<11))continue;
+      fn(x,z);k++;
+    }
+  };
+  sprinkleCinder(34,deadTreeSolid);
+  sprinkleCinder(42,rock);
+
+  dressCinder();
+};
+
+/* ---------- T37 coastal archipelago map: Saltbreak (jagged islands, Beacon Cliffs lighthouse, Sea-Stack Bridge, docks) ---------- */
+// Winding turquoise ocean straits & outer coastal bays [x0, x1, z0, z1] (non-solid shallow/open coastal water).
+const _SB_WATER=[
+  [-82,-46,-138,86],    // West-Center Strait
+  [42,74,-64,114],      // East-Center Strait
+  [-82,46,-132,-52],    // North-Center Channel (between North Watch Islet & Sea-Stack Citadel)
+  [-232,232,-232,-200], // Northern open sea edge
+  [-68,74,46,232],      // South Sound
+  [-232,-62,48,88],     // West Inlet (between Breakwater Docks & Smuggler's Cove)
+  [68,232,-46,66],      // East Sound (between Beacon Cliffs & Reef Atoll)
+];
+function _sbInWater(x,z,pad){
+  const p=pad||0;
+  for(const [x0,x1,z0,z1] of _SB_WATER)if(x>=x0-p&&x<=x1+p&&z>=z0-p&&z<=z1+p)return true;
+  return false;
+}
+// Wide, clearly marked coastal bridge/causeway with 0.5 m approach ramps, support pilings & low side curbs.
+function _sbBridge(x1,z1,x2,z2,y,w,col,sf){
+  const dx=x2-x1,dz=z2-z1,horiz=Math.abs(dx)>=Math.abs(dz);
+  const L=horiz?Math.abs(dx):Math.abs(dz),mx=(x1+x2)/2,mz=(z1+z2)/2;
+  const c=col||0xb8b2a4,s=sf||'stone',steps=Math.max(1,Math.round(y*2)),deckL=Math.max(4,L-steps*2);
+  if(horiz){
+    addBox(mx,y-.4,mz,deckL,.4,w,c,s);
+    stairsAt(mx-deckL/2-steps,0,mz,1,0,steps,w-.4,c,s);
+    stairsAt(mx+deckL/2+steps,0,mz,-1,0,steps,w-.4,c,s);
+    for(const t of [-.38,0,.38])addBox(mx+t*deckL,0,mz,2.2,y-.4,w-.6,0x7c8488,'stone');
+    for(const sz of [-w/2+.3,w/2-.3])for(const t of [-.32,.32])addBox(mx+t*deckL,y,mz+sz,deckL*.28,.9,.5,0xebe7dc,'stone');
+  }else{
+    addBox(mx,y-.4,mz,w,.4,deckL,c,s);
+    stairsAt(mx,0,mz-deckL/2-steps,0,1,steps,w-.4,c,s);
+    stairsAt(mx,0,mz+deckL/2+steps,0,-1,steps,w-.4,c,s);
+    for(const t of [-.38,0,.38])addBox(mx,0,mz+t*deckL,w-.6,y-.4,2.2,0x7c8488,'stone');
+    for(const sx of [-w/2+.3,w/2-.3])for(const t of [-.32,.32])addBox(mx+sx,y,mz+t*deckL,.5,.9,deckL*.28,0xebe7dc,'stone');
+  }
+}
+
+function dressCoastal(){
+  const rng=srng(47031);
+  // 1. Irregular island interiors: coastal grass, weathered limestone & cobble plaza tints (staggered non-solid).
+  [
+    // Breakwater Docks (West/NW mainland)
+    [-158,-96,134,158,.06,0x6e8c54,'grass'],[-164,-12,126,102,-.05,0xa4a096,'cobble'],
+    [-112,-46,66,118,.03,0x94989a,'concrete'],
+    // Beacon Cliffs (NE highland island)
+    [138,-128,136,128,-.06,0x6c8a52,'grass'],[146,-132,76,68,.08,0xb8b4a6,'stone'],
+    // Sea-Stack Citadel (Center island)
+    [-2,-4,74,80,.05,0x708a56,'grass'],[-2,-4,48,52,-.04,0xa8a498,'cobble'],
+    // Smuggler's Cove (SW island)
+    [-148,154,132,116,.07,0x749258,'grass'],[-142,116,96,52,-.05,0xdccaa2,'sand'],
+    // Reef Atoll (SE island)
+    [148,144,132,124,-.06,0x6e8c54,'grass'],[142,102,88,52,.04,0xdccaa2,'sand'],
+    // North Watch Islet & mid-channel shoals
+    [-12,-162,56,48,.06,0x6c8854,'grass'],[4,132,26,24,-.05,0xdccaa2,'sand'],
+  ].forEach(([bx,bz,bw,bd,ry,col,sf],i)=>_pbox(bx,.015+i*.0015,bz,ry,bw,.02,bd,0,0,0,col,sf,0,0,0,false,false));
+
+  // 2. Single merged non-overlapping animated turquoise ocean across all straits & channels.
+  _waterUnion(_SB_WATER,.12,0x1a7ca8,.55);
+
+  // 3. Winding coastal cobble & dirt island roads linking every bridgehead and landmark.
+  let sbRoadI=0;
+  const road=(x1,z1,x2,z2,w,col,sf)=>{
+    const dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz),ry=Math.atan2(dx,dz);
+    _pbox((x1+x2)/2,.072+sbRoadI++*.0011,(z1+z2)/2,ry,w||6.2,.02,L+1.4,0,0,0,col||TH.road,sf||'cobble',0,0,0,false,false);
+  };
+  // Breakwater Docks waterfront road & northern headland curve
+  road(-188,-168,-146,-154,6.2);road(-146,-154,-92,-162,6.2);
+  road(-146,-154,-138,-82,6.4);road(-138,-82,-124,-14,6.8);road(-124,-14,-90,-10,6.8);
+  road(-124,-14,-134,38,6.4);
+  // Sea-Stack Citadel ring road
+  road(-38,-10,32,-24,6.4);
+  // Beacon Cliffs highland road
+  road(56,-162,104,-146,6.0);road(84,-24,116,-62,6.4);road(116,-62,136,-54,6.2);
+  road(116,-62,144,-108,6.0);
+  // Smuggler's Cove beach track
+  road(-134,98,-138,142,5.8,0xc8b488,'sand');road(-138,142,-78,132,5.8,0xc8b488,'sand');
+  // Reef Atoll coastal loop
+  road(136,76,128,128,6.0);road(128,128,82,132,6.0);road(128,128,186,178,5.8);
+
+  // 4. Saltbreak Lighthouse landmark atop Beacon Cliffs summit (146, 6.0, -142): red-and-white striped tower + rotating beacon!
+  const lx=146,ly=6.0,lz=-142;
+  _pcyl(lx,ly,lz,0,3.4,4.2,3.6,12,0,1.8,0,0xebe7dc,'stone');
+  _pcyl(lx,ly+3.6,lz,0,2.9,3.4,3.4,12,0,1.7,0,0xd94832,'plaster');
+  _pcyl(lx,ly+7.0,lz,0,2.5,2.9,3.4,12,0,1.7,0,0xf6f4ee,'plaster');
+  _pcyl(lx,ly+10.4,lz,0,2.1,2.5,3.2,12,0,1.6,0,0xd94832,'plaster');
+  _pcyl(lx,ly+13.6,lz,0,2.7,2.7,.5,12,0,.25,0,0x2e363c,'metal');
+  _pcyl(lx,ly+14.1,lz,0,1.8,1.8,2.4,10,0,1.2,0,0xfff2a8,'',0,0,0,true,false);
+  _pcon(lx,ly+16.5,lz,0,2.3,2.4,10,0,1.2,0,0xd94832,'roof');
+  prop.beacon(lx,ly+14.2,lz,0xffe478);
+
+  // 5. Dramatic rocky sea-stack pillars flanking the Sea-Stack Bridge & outer straits.
+  for(const [sx,sz,sr,sh] of [
+    [56,-38,4.6,14.5],[58,-10,5.2,16.0],[46,16,3.8,11.0],[66,-44,3.6,10.5],
+    [-64,-34,4.0,11.5],[-62,24,4.4,12.5],[24,-94,4.2,13.0],[-44,-92,3.8,11.0],
+    [118,12,4.4,12.0],[156,6,4.0,11.0],[-22,94,3.6,10.5],[38,176,4.2,12.0],
+  ]){
+    _pcon(sx,0,sz,(sx+sz)%6,sr,sh,7,0,sh/2,0,0x7e8482,'stone');
+    _pcon(sx+sr*.3,0,sz-sr*.2,(sx*3)%6,sr*.62,sh*.64,6,0,sh*.32,0,0x90948e,'stone');
+  }
+
+  // 6. Bridge edge railings, harbor lanterns & channel marker buoys (making every water crossing unmistakable).
+  smallProps(()=>{
+    // Harbor Span railings (x=-86..-42, z=-10, y=2.5)
+    for(const sz of [-14.0,-6.0])prop.railing(-64,2.5,sz,0,34,0xebe7dc);
+    // Sea-Stack Bridge railings (x=36..80, z=-24, y=3.0)
+    for(const sz of [-28.3,-19.7])prop.railing(58,3.0,sz,0,32,0xd9563a);
+    // North Causeways railings (z=-162, y=2.0)
+    for(const sz of [-165.6,-158.4]){prop.railing(-64,2.0,sz,0,36,0xebe7dc);prop.railing(36,2.0,sz,0,28,0xebe7dc)}
+    // Cove Timber Bridge railings (x=-134, z=42..94, y=2.5)
+    for(const sx of [-137.8,-130.2])prop.railing(sx,2.5,68,Math.PI/2,42,0x7d6246);
+    // Atoll Causeway railings (x=136, z=-52..72, y=2.5)
+    for(const sx of [132.2,139.8]){prop.railing(sx,2.5,-22,Math.PI/2,44,0xebe7dc);prop.railing(sx,2.5,42,Math.PI/2,44,0xebe7dc)}
+    // South Ferry Bridge railings (z=132, y=2.5)
+    for(const sz of [128.2,135.8]){prop.railing(-38,2.5,sz,0,54,0xebe7dc);prop.railing(46,2.5,sz,0,50,0xebe7dc)}
+    // Bridgehead street lamps / harbor beacons
+    for(const [bx,bz] of [
+      [-84,-14],[-44,-14],[38,-28],[78,-28],[-84,-166],[52,-166],
+      [-138,44],[-138,92],[132,-50],[132,70],[-72,128],[76,128],
+    ])prop.streetLamp(bx,0,bz,0,5.6);
+    // Floating red/yellow channel buoys in the turquoise straits
+    for(const [bx,bz,col] of [
+      [-64,-78,0xd9563a],[-64,44,0xffd24a],[58,-48,0xd9563a],[58,56,0xffd24a],
+      [-168,68,0xd9563a],[98,26,0xffd24a],[182,12,0xd9563a],[-32,172,0xffd24a],
+      [34,88,0xd9563a],[-14,-88,0xffd24a],
+    ])prop.buoy(bx,.06,bz,(bx+bz)%6,col);
+  });
+
+  // 7. Breakwater Docks harbor dressing: gantry crane, mooring bollards, rope coils, netting, awnings & shop signs.
+  prop.gantry(-104,0,-24,0,18,12,0xd9563a);
+  smallProps(()=>{
+    for(const [rx,rz] of [[-86,-38],[-86,-22],[-86,8],[-86,26],[-112,38],[-154,38]])prop.ropeCoil(rx,0,rz,(rx+rz)%6);
+    prop.awning(-132,3.8,-44,0,5.6,0x248ea8,0xf6f4ee);
+    prop.awning(-118,3.8,-64,-Math.PI/2,5.6,0xd9563a,0xf6f4ee);
+    prop.shopSign(-132,4.6,-44,0,0,false);
+    prop.netting(-100,0,16,Math.PI/2,3.4,2.2);
+    prop.floodlight(-98,0,-36,.5,5.8);prop.floodlight(-98,0,22,-.5,5.8);
+  });
+
+  // 8. Sea-Stack Citadel, Smuggler's Cove, Reef Atoll & North Watch Islet dressing.
+  prop.banner(-2,10.2,2.6,0,2.2,4.4,0x248ea8);
+  prop.banner(-2,10.2,-10.6,Math.PI,2.2,4.4,0xd9563a);
+  prop.satDish(162,8.8,162,-.6,3.0);
+  prop.antenna(-12,10.0,-162,0,6.5,true);
+  prop.campfire(-148,0,126);
+  smallProps(()=>{
+    prop.porch(-158,0,136,0,5.0,0x7d6246);
+    prop.porch(-126,0,148,Math.PI,5.0,0x7d6246);
+    prop.ropeCoil(-138,0,104,.4);prop.ropeCoil(128,0,84,-.6);
+    prop.netting(-162,0,142,.2,3.2,2.2);
+    prop.railing(143.3,3.0,128,Math.PI/2,10,0x7d6246);
+    prop.railing(148.7,3.0,128,Math.PI/2,10,0x7d6246);
+    prop.railing(-12,4.5,-165.8,0,7.6,0x7d6246);
+    prop.railing(-15.8,4.5,-162,Math.PI/2,7.6,0x7d6246);
+    prop.railing(-8.2,4.5,-162,Math.PI/2,7.6,0x7d6246);
+  });
+
+  // 9. Extraction zones.
+  EXTPTS.forEach((e,idx)=>prop.extractZone(e[0],Math.max(e[1],.045),e[2],idx===0));
+
+  // 10. Two instanced visual-only scatter meshes: coastal sea-oats/reeds & limestone beach pebbles (2 draw calls).
+  const scrub=[],pebbles=[];
+  for(let k=0;k<220;k++){
+    const x=-216+rng()*432,z=-216+rng()*432;
+    if(_sbInWater(x,z,4)||!boxFree(x,0,z,1.0,.9,1.0,.5)||EXTPTS.some(e=>hyp(e[0]-x,e[2]-z)<10))continue;
+    const y=groundAt(x,z,7,.5);
+    scrub.push({x,y:y+.32,z,ry:rng()*6.28,sx:.8+rng()*.6,sy:.7+rng()*.6,sz:.8+rng()*.6,col:k%3===0?0x5e824c:k%3===1?0x769454:0xa29c5c});
+  }
+  for(let k=0;k<180;k++){
+    const x=-216+rng()*432,z=-216+rng()*432;
+    if(_sbInWater(x,z,2)||!boxFree(x,0,z,.9,.7,.9,.5)||EXTPTS.some(e=>hyp(e[0]-x,e[2]-z)<9))continue;
+    const y=groundAt(x,z,7,.5);
+    pebbles.push({x,y:y+.18,z,ry:rng()*6.28,sx:.8+rng()*.9,sy:.4+rng()*.4,sz:.8+rng()*.9,col:k%3===0?0xb8b4a6:k%3===1?0x989c9a:0xd4cbb6});
+  }
+  addInstanced(new THREE.ConeGeometry(.34,.68,5),wmat(0xffffff,'grass'),scrub,true);
+  addInstanced(new THREE.DodecahedronGeometry(.42,0),wmat(0xffffff,'stone'),pebbles,true);
+  dressWallFeet('coastal',47);
+}
+
+LAYOUTS.coastal=()=>{
+  // 5 fixed extraction points on dry coastal clearings across the archipelago.
+  EXTPTS.push([-196,.02,-172],[196,.02,-174],[-188,.02,194],[194,.02,188],[-12,.02,-162]);
+
+  // 1. Seven wide, clearly marked bridges & causeways connecting all islands into a full multi-route network.
+  // 1a. Harbor Span (Breakwater Docks <-> Sea-Stack Citadel, y = 2.5, width 8.4 m).
+  _sbBridge(-86,-10,-42,-10,2.5,8.4,0xb8b2a4,'stone');
+  loot(-64,2.5,-10);
+  // 1b. Sea-Stack Bridge (Named landmark: Sea-Stack Citadel <-> Beacon Cliffs, y = 3.0, width 9.0 m).
+  poi('Sea-Stack Bridge',58,-24,42);
+  _sbBridge(36,-24,80,-24,3.0,9.0,0xc4beb0,'stone');
+  addBox(54,3.0,-26.5,2.4,1.3,2.0,pc(4),'metal');addBox(62,3.0,-21.5,2.4,1.3,2.0,pc(5),'metal');
+  loot(58,3.0,-24);
+  // 1c. North Causeways (Breakwater Docks <-> North Watch Islet <-> Beacon Cliffs, y = 2.0, width 7.6 m).
+  _sbBridge(-86,-162,-42,-162,2.0,7.6,0xa8a498,'stone');
+  _sbBridge(18,-162,54,-162,2.0,7.6,0xa8a498,'stone');
+  // 1d. Cove Timber Bridge (Breakwater Docks <-> Smuggler's Cove, y = 2.5, width 8.0 m).
+  _sbBridge(-134,42,-134,94,2.5,8.0,0x8a6a44,'planks');
+  loot(-134,2.5,68);
+  // 1e. Atoll Causeway (Beacon Cliffs <-> Reef Atoll via mid-sound rocky islet at [136, 10], y = 2.5, width 8.0 m).
+  tundraHill(136,10,26,28,3,0x8d9599,'stone');
+  _sbBridge(136,-52,136,-2,2.5,8.0,0xb8b2a4,'stone');
+  _sbBridge(136,22,136,72,2.5,8.0,0xb8b2a4,'stone');
+  loot(136,1.5,10);
+  // 1f. South Ferry Bridge (Smuggler's Cove <-> Reef Atoll via mid-sound sandy shoal at [4, 132], y = 2.5, width 8.0 m).
+  _sbBridge(-74,132,-8,132,2.5,8.0,0x8a6a44,'planks');
+  _sbBridge(16,132,78,132,2.5,8.0,0x8a6a44,'planks');
+  shell(4,0,132,10,8,3.6,0xebe7dc,0xd9563a,'planks','roof','house');
+
+  // 2. Breakwater Docks (West/NW mainland harbor: docks, warehouses, containers & NW headland bluff).
+  poi('Breakwater Docks',-144,-54,76);
+  multiStory(-132,-52,14,12,2,0xebe7dc,0xd9563a,'plaster','roof','house');
+  multiStory(-118,-72,12,10,2,0xd8d2c4,0x248ea8,'stone','roof','tech');
+  shell(-112,0,-24,18,12,5.2,0x8d9599,0x248ea8,'corrugated','metal','garage');
+  stairsAt(-101.4,0,-30,0,1,11,2.6,0x7d6246,'metal');loot(-112,5.6,-24);
+  shell(-126,0,14,14,10,4.2,0xebe7dc,0xd9563a,'plaster','roof','house');
+  // Shipping containers along the harbor quay.
+  for(const [cx,cz,cw,cd,col] of [
+    [-96,-34,3.2,8.2,0xd9563a],[-96,-18,3.2,8.2,0x248ea8],[-96,12,3.2,8.2,0x4c6e58],
+    [-108,24,8.2,3.2,0xd9563a],[-146,-18,3.2,8.2,0x248ea8],
+  ]){
+    bigBoxSolid(cx,0,cz,cw,2.8,cd,col);
+    prop.container(cx,0,cz,0,cw,2.8,cd,col);
+  }
+  // Wooden pier jutting east into the harbor strait + NW rocky headland hill.
+  addBox(-84,0,18,16,.4,6.4,0x7d6246,'planks');loot(-78,.4,18);
+  terrainHill(-176,-116,58,52,5,0x8d9599,'stone',5.6,5.6,0x6e8c54,'grass');
+  terrainHill(-176,12,46,42,4,0x8d9599,'stone',5.6,5.6,0x6e8c54,'grass');
+  truck(-128,-4);cover(-104,-4);
+
+  // 3. Beacon Cliffs (NE highland island: towering sea cliffs + Saltbreak Lighthouse landmark + keeper's house).
+  poi('Beacon Cliffs',144,-126,72);
+  const bc=terrainPeak(146,-136,84,76,12,0x989c94,'stone',0xb8b4a6,'stone',0x7d6246,'planks');
+  // Solid lighthouse base column on the summit (visual tower in dressCoastal).
+  bigBoxSolid(146,bc.y,-142,7.2,17,7.2,0xebe7dc);
+  multiStory(112,-102,12,10,2,0xf6f4ee,0xd9563a,'plaster','roof','house');
+  shell(168,0,-82,12,10,4.0,0xebe7dc,0x248ea8,'stone','roof','tech');
+  terrainHill(94,-162,48,42,4,0x8d9599,'stone',5.6,5.6,0x6e8c54,'grass');
+  cover(122,-84);
+
+  // 4. Sea-Stack Citadel (Center island plateau y = 2.0 + coastal stone fortress keep).
+  poi('Sea-Stack Citadel',-2,-4,54);
+  tundraHill(-2,-4,74,76,4,0x8d9599,'stone');
+  multiStoryAt(-2,2.0,-4,14,12,2,0xb8b4a6,0x7d6246,'stone','stone','barracks');
+  // Weathered stone battlement walls with wide openings toward all approach lanes.
+  addBox(-24,2.0,-24,1.2,2.4,16,0x989c94,'stone');addBox(20,2.0,-24,1.2,2.4,16,0x989c94,'stone');
+  addBox(-24,2.0,16,1.2,2.4,16,0x989c94,'stone');addBox(20,2.0,16,1.2,2.4,16,0x989c94,'stone');
+  cover(-14,8);cover(12,-16);
+
+  // 5. North Watch Islet (North-Central rocky stack island with climbable timber lookout tower).
+  poi('North Watch Islet',-12,-162,36);
+  tundraHill(-12,-162,54,48,3,0x8d9599,'stone');
+  addBox(-12,5.6,-162,8,.4,8,0x7d6246,'planks');
+  for(const sx of [-3.4,3.4])for(const sz of [-3.4,3.4])addBox(-12+sx,1.5,-162+sz,.6,8.2,.6,0x5c442c,'planks');
+  addBox(-12,9.7,-162,9,.4,9,0xd9563a,'roof');
+  stairsAt(-12,1.5,-150,0,-1,9,2.8,0x7d6246,'planks');
+  loot(-12,6.0,-162);
+
+  // 6. Smuggler's Cove (SW sandy cove island: fishing shacks, wooden boat dock & southern coastal bluff).
+  poi("Smuggler's Cove",-144,152,66);
+  shell(-158,0,130,12,10,4.0,0xebe7dc,0xd9563a,'planks','roof','house');
+  shell(-126,0,154,12,10,4.0,0xd8d2c4,0x248ea8,'planks','roof','house');
+  multiStory(-168,164,12,10,2,0xebe7dc,0x7d6246,'plaster','roof','barracks');
+  addBox(-134,0,98,6.4,.4,12,0x7d6246,'planks');
+  terrainHill(-114,186,52,44,5,0x8d9599,'stone',5.6,5.6,0x6e8c54,'grass');
+  terrainHill(-192,126,44,42,4,0x8d9599,'stone',5.6,5.6,0x6e8c54,'grass');
+  cover(-144,142);
+
+  // 7. Reef Atoll (SE island: carved sea-cliff gorge, 2-story radar station & coastal ridges).
+  poi('Reef Atoll',148,144,68);
+  terrainGorge(146,128,48,10,20,6,0x989c94,'stone',0x7d6246,'planks');
+  multiStory(162,162,12,12,2,0xebe7dc,0x248ea8,'concrete','metal','tech');
+  shell(116,0,156,14,10,4.2,0xd8d2c4,0xd9563a,'plaster','roof','barracks');
+  terrainHill(188,104,46,42,4,0x8d9599,'stone',5.6,5.6,0x6e8c54,'grass');
+  terrainHill(110,186,44,38,3,0x989c94,'stone',5.6,5.6,0x6e8c54,'grass');
+  cover(134,152);truck(144,166);
+
+  // 8. Scattered coastal palms, shade trees & limestone boulders on dry island land only.
+  const sprinkleCoastal=(n,fn)=>{
+    let k=0;
+    for(let t=0;t<n*14&&k<n;t++){
+      const x=(srand()*2-1)*216,z=(srand()*2-1)*216;
+      if(_sbInWater(x,z,6)||!boxFree(x,0,z,4.8,16,4.8,1.2)||EXTPTS.some(e=>hyp(e[0]-x,e[2]-z)<11))continue;
+      fn(x,z);k++;
+    }
+  };
+  sprinkleCoastal(32,palm);
+  sprinkleCoastal(22,leafyTreeSolid);
+  sprinkleCoastal(36,rock);
+
+  dressCoastal();
 };

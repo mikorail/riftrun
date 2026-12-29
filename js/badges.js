@@ -29,8 +29,12 @@ const ICON={
   lightning:'M2 6h18v1h6l3-3 2 2-4 2 4 2-2 2-3-3h-6v1h-5l-1 4h-3l1-4H6l-1 3H2z',
   ice:'M2 6h16v-1h10l2-2 2 2 2-1-1 3 1 3-2-1-2 2-2-2H18v-1h-5l-1 4h-3l1-4H5l-1 3H2z',
   minegun:'M2 6h12V4h8v2h12v5H22v1h-4l-1 3h-4l1-4H7l-1 3H2zM15 5h6v1h-6z',
+  railgun:'M1 6h15V4h6v2h17v1.8H21v1.2h18V11H18l-1 4h-4l1-4H8l-2 4H2l1-4H1z',
+  slugsg:'M1 6h15V5h18v1h5v2.5h-5V9H21v1.5h-6L8 12l-5 3-2-1 2-4H1z',
+  autopistol:'M8 3h22v3.5h-4V7h-9l-1 2h-2l-2 7H8l2-7H7zM25 4h3v1.2h-3z',
+  laser:'M2 6h16V4.5h5V6h5l4 1.2h6v1.6h-6L28 10h-9l-1 4h-3.5l1-4H8l-1.5 3.5H3l1-3.5H2zM20 7h7v1.5h-7z',
 };
-const GUNICON={ar:'ar',burst:'ar',smg:'smg',compact:'smg',sniper:'sniper',sniperL:'sniper',dmr:'sniper',shotgun:'shotgun',autosg:'shotgun',sawnoff:'sawnoff',lmg:'lmg',minigun:'minigun',pistol:'pistol',revolver:'pistol',at:'launcher',launcher:'launcher',bow:'bow',crossbow:'crossbow',spear:'spear',chain:'chain',energy:'energy',flame:'flame',lightning:'lightning',ice:'ice',minegun:'minegun'};
+const GUNICON={ar:'ar',burst:'ar',smg:'smg',compact:'smg',sniper:'sniper',sniperL:'sniper',dmr:'sniper',shotgun:'shotgun',autosg:'shotgun',sawnoff:'sawnoff',lmg:'lmg',minigun:'minigun',pistol:'pistol',revolver:'pistol',at:'launcher',launcher:'launcher',bow:'bow',crossbow:'crossbow',spear:'spear',chain:'chain',energy:'energy',flame:'flame',lightning:'lightning',ice:'ice',minegun:'minegun',railgun:'railgun',slugsg:'slugsg',autopistol:'autopistol',laser:'laser'};
 const icon=(k,label)=>`<svg class="ic" viewBox="0 0 40 16" ${label?`role="img" aria-label="${esc(label)}"`:'aria-hidden="true"'}><path fill="currentColor" fill-rule="evenodd" d="${ICON[k]||ICON.blast}"/></svg>`;
 // Square 24x24 chunky SVG icons for powers, grenades, perks, classes, melees and shop items.
 const UI_ICON={

@@ -1,13 +1,54 @@
-/* ---------- menu tabs ---------- */
-let tab='play',selSlot=0,wfilt=-1,opening=false;
+/* ---------- menu screens ---------- */
+let tab='home',selSlot=0,wfilt=-1,opening=false,lastWin=null;
+const sub={loadout:'weapons',collection:'crates',settings:'general'};
 const WS={arch:0,bl:1,sight:'dot',mag:1,stock:'solid',muzzle:'none',col:0};
-function setTab(t){tab=t;for(const b of $('tabs').children)b.setAttribute('aria-selected',String(b.dataset.t===t));for(const s of document.querySelectorAll('#panel section'))s.hidden=s.id!=='t-'+t;$('pv').style.display=t==='play'?'none':'block';renderTab()}
+// One Play button, preview canvas and match options block serve every screen, so they move instead of being copied.
+function move(el,id){const to=$(id);if(el.parentElement!==to)to.appendChild(el)}
+function setTab(t){tab=t;const paused=state==='pause';
+  $('menu').classList.toggle('paused',paused);$('menu').classList.toggle('pbox-on',t==='pause');
+  for(const b of $('tabs').children){const on=b.dataset.t===t;b.setAttribute('aria-selected',String(on))}
+  for(const s of document.querySelectorAll('#panel .screen'))s.hidden=s.id!=='t-'+t;
+  renderTab()}
+function renderSub(){const s=$('t-'+tab),v=sub[tab];
+  for(const b of s.querySelector('.sub').children)b.setAttribute('aria-selected',String(b.dataset.s===v));
+  for(const p of s.querySelectorAll('[data-sub]'))p.hidden=!p.dataset.sub.split(' ').includes(v);
+  s.querySelector('.body').dataset.view=v}
+function openMenu(){$('stash').textContent=S.stash|0;setTab(state==='pause'?'pause':'home')}
+function renderTab(){if(sub[tab])renderSub();({home:renderHome,play:renderPlay,loadout:renderLoadoutTab,collection:renderCollection,settings:renderSettings,pause:renderPause})[tab]();placePlay()}
+function placePlay(){const b=$('play'),rd=(MODES[S.mode]||MODES[0]).id==='descent';
+  if(tab==='home')move(b,'slot-home');else if(tab==='pause')move(b,'slot-pause');else if(tab==='play')move(b,rd?'slot-rd':'slot-play');
+  if(!b.disabled)b.textContent=tab==='pause'?'Resume':tab==='play'?(rd?'Start descent':'Play'):state==='over'?'Play again':'Play'}
+function goTab(t){setTab(t);const b=$('tabs').querySelector(`[data-t="${t}"]`);if(b)b.focus()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)});
-$('tabs').addEventListener('keydown',e=>{const btns=[...$('tabs').children],i=btns.indexOf(document.activeElement);if(i<0)return;let j=-1;
+for(const n of document.querySelectorAll('#panel .sub'))n.addEventListener('click',e=>{const b=e.target.closest('button');if(b){sub[tab]=b.dataset.s;renderTab()}});
+for(const n of document.querySelectorAll('#panel .tablist'))n.addEventListener('keydown',e=>{const btns=[...n.children],i=btns.indexOf(document.activeElement);if(i<0)return;let j=-1;
   if(e.key==='ArrowRight')j=(i+1)%btns.length;else if(e.key==='ArrowLeft')j=(i-1+btns.length)%btns.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=btns.length-1;
-  if(j>=0){e.preventDefault();btns[j].focus();setTab(btns[j].dataset.t)}});
-function renderTab(){({play:renderPlay,loadout:renderLoadout,workshop:renderWorkshop,crates:renderCrates,char:renderChar})[tab]()}
-const pick=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)fn(b)});
+  if(j>=0){e.preventDefault();btns[j].focus();btns[j].click()}});
+document.querySelector('#panel .quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTab(b.dataset.go)});
+$('cur').addEventListener('click',()=>goTab('play'));
+$('pset').addEventListener('click',()=>{setTab('settings');$('pback').focus()});
+function pauseBack(){setTab('pause');$('pset').focus()}
+$('pback').addEventListener('click',pauseBack);
+addEventListener('keydown',e=>{if(e.code==='Escape'&&state==='pause'&&tab==='settings')pauseBack()});
+// Rebuilding a list drops focus, so put it back on the same spot for keyboard users.
+function keepFocus(fn){const a=document.activeElement,box=a&&a.parentElement&&a.parentElement.closest('[id]'),i=box?[...box.querySelectorAll('button')].indexOf(a):-1;
+  fn();if(i>=0&&!a.isConnected){const b=$(box.id).querySelectorAll('button')[i];if(b)b.focus()}}
+const pick=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)keepFocus(()=>fn(b))});
+function showPv(slot){move(pvC,slot)}
+
+function mapBg(i){const t=THEMES[MAPS[i][1]],img=mapThumb(i);return `--a:${hx(t.sky[0])};--b:${hx(t.sky[1])};--c:${hx(t.ground)}${img?`;--mimg:url(${img})`:''}`}
+function renderHome(){renderDaily();
+  const m=MODES[S.mode]||MODES[0],rd=m.id==='descent',c=$('cur'),any=S.randMap&&!rd;
+  c.style.cssText=any?'--a:#2a2f33;--b:#454c52;--c:#1c2023':mapBg(rd?rdMap(0):S.map);
+  c.innerHTML=`<small>${rd?'4 rooms and a boss · one life':`${esc(m.n)}${m.id==='loot'?' · 10 waves':` · ${S.bots} bots`} · ${DIFFN[S.diff|0]}`}</small><b>${esc(rd?m.n:any?'Random map':MAPS[S.map][0])}</b><small>Change mode or map</small>`;
+  showPv('pv-home');previewPlayerChar()}
+function renderPause(){$('pausewhat').textContent=modeOf().n+' · '+MAPS[curMap][0]}
+function renderSettings(){const p=state==='pause';$('pmatch').hidden=!p||sub.settings!=='general';$('t-settings').querySelector('.body').classList.toggle('withmatch',p);
+  move($('matchopts'),p?'slot-opts-pause':'slot-opts-play');renderStyles();renderKeys()}
+function renderCollection(){const v=sub.collection;
+  if(v==='crates'){showPv('pv-crates');$('pv-crates').hidden=!lastWin;renderCrates();if(lastWin)previewGun(CAT[lastWin.arch*11],lastWin)}else if(v==='chars'){showPv('pv-chars');renderChar()}else if(v==='badges')renderBadges();else renderCareer()}
+function renderLoadoutTab(){const v=sub.loadout;
+  if(v==='workshop'){showPv('pv-workshop');renderWorkshop()}else if(v==='classes'){showPv('pv-classes');renderClasses();previewPlayerChar()}else{showPv('pv-loadout');renderLoadout()}}
 
 /* cached weapon pictures (drawn once via pvR) & map previews (drawn via drawMapBase) */
 const _wThumbCache={},_mapThumbCache={};
@@ -30,7 +71,7 @@ function weaponThumb(spec,item,dual){
   pvS.remove(wrap);freeGeo(wrap);
   pvPivot.visible=wasVis;pvCam.position.copy(oldPos);pvCam.quaternion.copy(oldQ);pvCam.aspect=oldAsp;pvCam.updateProjectionMatrix();
   pvR.setPixelRatio(oldPR);if(oldW&&oldH)pvR.setSize(oldW/oldPR,oldH/oldPR,false);
-  if(wasVis&&pvPivot.children.length&&tab!=='play'&&$('menu').style.display!=='none')pvR.render(pvS,pvCam);
+  if(wasVis&&pvPivot.children.length&&pvC.clientWidth)pvR.render(pvS,pvCam);
   return _wThumbCache[key]=url;
 }
 function meleeThumb(i){
@@ -51,7 +92,7 @@ function meleeThumb(i){
   pvS.remove(wrap);freeGeo(wrap);
   pvPivot.visible=wasVis;pvCam.position.copy(oldPos);pvCam.quaternion.copy(oldQ);pvCam.aspect=oldAsp;pvCam.updateProjectionMatrix();
   pvR.setPixelRatio(oldPR);if(oldW&&oldH)pvR.setSize(oldW/oldPR,oldH/oldPR,false);
-  if(wasVis&&pvPivot.children.length&&tab!=='play'&&$('menu').style.display!=='none')pvR.render(pvS,pvCam);
+  if(wasVis&&pvPivot.children.length&&pvC.clientWidth)pvR.render(pvS,pvCam);
   return _wThumbCache[key]=url;
 }
 function gauntletThumb(i){
@@ -72,7 +113,7 @@ function gauntletThumb(i){
   pvS.remove(wrap);freeGeo(wrap);
   pvPivot.visible=wasVis;pvCam.position.copy(oldPos);pvCam.quaternion.copy(oldQ);pvCam.aspect=oldAsp;pvCam.updateProjectionMatrix();
   pvR.setPixelRatio(oldPR);if(oldW&&oldH)pvR.setSize(oldW/oldPR,oldH/oldPR,false);
-  if(wasVis&&pvPivot.children.length&&tab!=='play'&&$('menu').style.display!=='none')pvR.render(pvS,pvCam);
+  if(wasVis&&pvPivot.children.length&&pvC.clientWidth)pvR.render(pvS,pvCam);
   return _wThumbCache[key]=url;
 }
 function _pumpWThumbs(){
@@ -85,16 +126,14 @@ function _pumpWThumbs(){
   }
   if(_wThumbQ.length)_wThumbRAF=requestAnimationFrame(_pumpWThumbs);
 }
-function _snapMapCanvas(src,wide,sites,half){
-  const W=wide?320:168,H=wide?110:108,cv_=document.createElement('canvas');cv_.width=W;cv_.height=H;
+function _snapMapCanvas(src,sites,half){
+  const W=168,H=108,cv_=document.createElement('canvas');cv_.width=W;cv_.height=H;
   const g=cv_.getContext('2d');
-  // Crop center band on wide buttons so layout stays crisp and unstretched
-  const sh=wide?src.height*(H/W):src.height,sy=(src.height-sh)/2;
-  g.drawImage(src,0,sy,src.width,sh,0,0,W,H);
+  g.drawImage(src,0,0,W,H);
   if(sites&&sites.length){
     const k=W/(half*2);
     sites.forEach((s,idx)=>{
-      const x=(s[0]+half)*k,y=((s[2]+half)*(src.height/(half*2))-sy)*(H/sh);
+      const x=(s[0]+half)*k,y=(s[2]+half)*(H/(half*2));
       g.fillStyle=idx===0?'#ffb02a':'#44d4ff';g.strokeStyle='#091014';g.lineWidth=2;
       g.beginPath();g.arc(x,y,5,0,7);g.fill();g.stroke();
     });
@@ -104,16 +143,16 @@ function _snapMapCanvas(src,wide,sites,half){
 function mapThumb(i){
   if(_mapThumbCache[i])return _mapThumbCache[i];
   const M=MAPS[i];if(!M)return '';
-  const wide=mapKind(M)==='big';
   if(i===curMap){
     if(mapBaseId!==curMap)drawMapBase();
-    return _mapThumbCache[i]=_snapMapCanvas(mapBase,wide,mapKind(M)==='bomb'?SITES:null,HALF);
+    return _mapThumbCache[i]=_snapMapCanvas(mapBase,mapKind(M)==='bomb'?SITES:null,HALF);
   }
   const sSol=solids.slice(),sTH=TH,sPAL=PAL,sHALF=HALF,sSeed=seed,sCur=curMap,sMB=mapBase,sMBId=mapBaseId;
   const sPOIS=POIS,sEXT=EXTPTS,sSITES=SITES,sENDS=ENDS,sLoot=lootPts,sDec=decorSpots;
   const sAddBox=window.addBox,sSmall=window.smallProps,sDV=window.dressValley,sDB=window.dressBlacksite,sDBW=window.dressBombWalls,sDBL=window.dressBombLandmarks;
-  const sProp=Object.assign({},prop);
+  const sProp=Object.assign({},prop),sW=worldG,sA=animG,sAI=animItems;
   try{
+    worldG=new THREE.Group();animG=new THREE.Group();animItems=[];
     solids.length=0;POIS=[];EXTPTS=[];SITES=[];ENDS=[];lootPts=[];decorSpots={corners:[],walls:[],tops:[],gaps:[],ground:[]};
     TH=THEMES[M[1]];PAL=TH.pal;HALF=M[4]||72;seed=M[3]*7919+13;curMap=i;
     window.addBox=(x,y,z,w,h,d,col)=>{const b={min:[x-w/2,y,z-d/2],max:[x+w/2,y+h,z+d/2],col};solids.push(b);return b};
@@ -121,8 +160,9 @@ function mapThumb(i){
     for(const k in prop)prop[k]=()=>{};
     LAYOUTS[M[2]]();
     drawMapBase();
-    return _mapThumbCache[i]=_snapMapCanvas(mapBase,wide,mapKind(M)==='bomb'?SITES:null,HALF);
+    return _mapThumbCache[i]=_snapMapCanvas(mapBase,mapKind(M)==='bomb'?SITES:null,HALF);
   }finally{
+    freeGeo(worldG);freeGeo(animG);worldG=sW;animG=sA;animItems=sAI;
     solids.length=0;solids.push(...sSol);TH=sTH;PAL=sPAL;HALF=sHALF;seed=sSeed;curMap=sCur;mapBase=sMB;mapBaseId=sMBId;
     POIS=sPOIS;EXTPTS=sEXT;SITES=sSITES;ENDS=sENDS;lootPts=sLoot;decorSpots=sDec;
     window.addBox=sAddBox;window.smallProps=sSmall;window.dressValley=sDV;window.dressBlacksite=sDB;window.dressBombWalls=sDBW;window.dressBombLandmarks=sDBL;
@@ -140,18 +180,30 @@ function _pumpMThumbs(){
 }
 
 function renderPlay(){
-  renderDaily();renderStyles();renderCareer();renderBadges();renderKeys();
-  $('modes').innerHTML=MODES.map((m,i)=>`<button data-m="${i}" aria-pressed="${S.mode===i}"><b>${m.n}</b><small>${m.d}</small></button>`).join('');
-  const needMaps=[];
-  $('maps').innerHTML=MAPS.map((m,i)=>{const t=THEMES[m[1]];if(!mapFits(m,MODES[S.mode]||MODES[0]))return '';
+  const mo=MODES[S.mode]||MODES[0],rd=mo.id==='descent';
+  $('modes').innerHTML=MODE_GROUPS.map(([g,ids])=>`<div class="group"><h4>${g}</h4>${ids.map(id=>{const i=MODES.findIndex(m=>m.id===id);return `<button class="opt" data-m="${i}" aria-pressed="${S.mode===i}">${MODES[i].n}</button>`}).join('')}</div>`).join('');
+  $('modeinfo').textContent=mo.d;$('t-play').classList.toggle('descent',rd);
+  move($('matchopts'),'slot-opts-play');
+  if(rd){renderDescent();_mThumbQ=[];return}
+  const needMaps=[],fits=MAPS.map((m,i)=>i).filter(i=>mapFits(MAPS[i],mo));
+  $('maphead').textContent=`Map · ${fits.length} fit this mode`;
+  $('maps').innerHTML=`<button class="mapbtn" data-i="-1" aria-pressed="${!!S.randMap}" style="--a:#2a2f33;--b:#454c52;--c:#1c2023"><b>Random</b><small>New map each match</small></button>`+fits.map(i=>{const m=MAPS[i],t=THEMES[m[1]];
     const img=_mapThumbCache[i]||(i===curMap?mapThumb(i):'');if(!img)needMaps.push(i);
-    return `<button class="mapbtn${mapKind(m)==='big'?' wide':''}" data-i="${i}" aria-pressed="${!S.randMap&&S.map===i}" style="--a:${hx(t.sky[0])};--b:${hx(t.sky[1])};--c:${hx(t.ground)}${img?`;--mimg:url(${img})`:''}"><b>${esc(m[0])}</b><small>${mapKind(m)==='big'?`Large map, ${m[4]*2} m · `:''}${LAYN[m[2]]}${t.grav<1?' · low gravity':''}</small></button>`}).join('')+`<button class="mapbtn" data-i="-1" aria-pressed="${!!S.randMap}" style="--a:#2a2f33;--b:#454c52;--c:#1c2023"><b>Random</b><small>New map each match</small></button>`;
+    return `<button class="mapbtn" data-i="${i}" aria-pressed="${!S.randMap&&S.map===i}" style="--a:${hx(t.sky[0])};--b:${hx(t.sky[1])};--c:${hx(t.ground)}${img?`;--mimg:url(${img})`:''}"><b>${esc(m[0])}</b><small>${mapKind(m)==='big'?`${m[4]*2} m · `:''}${LAYN[m[2]]}${t.grav<1?' · low gravity':''}</small></button>`}).join('');
+  $('summary').innerHTML=`<small class="muted">${esc(mo.n)}</small><b>${esc(S.randMap?'Random map':MAPS[S.map][0])}</b>`;
   _mThumbQ=needMaps;if(needMaps.length&&!_mThumbRAF)_mThumbRAF=requestAnimationFrame(_pumpMThumbs);
 }
+function renderDescent(){
+  const card=(i,when)=>`<div class="room" style="${mapBg(rdMap(i))}"><small>${when}</small><b>${esc(RDMAPS[i][0])}</b></div>`;
+  $('rdrooms').innerHTML=card(0,'Room 1 · fight')+card(1,'Room 2 or 3')+card(2,'Room 2 or 3')+card(3,'Room 4 · boss');
+  $('rdnote').innerHTML=`Room 2 is a fight. Room 3 is the market, closed for now. ${kb('ShiftLeft')} dashes. Melee parries gold attacks. Bots, difficulty and power draft do not apply here.`;
+  const found=RD_RELICS.filter(r=>S.relics.includes(r.id));
+  $('rdrelics').innerHTML=found.map(r=>`<div class="relic">${uiIcon(r.ic,'dic')}<div><b>${r.n}</b><small>${r.d}</small></div></div>`).join('')||'<p class="muted">None yet. Clear a room and take the relic door.</p>';
+}
 function renderCareer(){const t=S.stats;$('career').innerHTML=[['Matches',t.played],['Wins',t.won],['Kills',t.kills],['Kills per death',(t.kills/Math.max(1,t.deaths)).toFixed(2)],['Headshot kills',t.heads],['Best wave',t.wave+' / 10'],['Best core haul',t.haul]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
-function renderStyles(){$('styles').innerHTML=STYLES.map((t,i)=>`<button data-st="${i}" aria-pressed="${(S.style|0)===i}"><b>${t.n}</b><small>${t.d}</small></button>`).join('')}
+function renderStyles(){$('styles').innerHTML=STYLES.map((t,i)=>`<button class="opt" data-st="${i}" aria-pressed="${(S.style|0)===i}"><b>${t.n}</b><small>${t.d}</small></button>`).join('')}
 pick('styles',b=>{S.style=+b.dataset.st;saveS();renderStyles();if(state==='menu'||state==='over'){loadMap(S.map);setBotCount(0);setBotCount(botTarget());for(const bt of bots)spawnBot(bt);applyLoadout()}});
-pick('modes',b=>{S.mode=+b.dataset.m;fitMap(true);saveS();renderPlay();if(state==='menu'||state==='over'){liveMode=-1;if(curMap!==S.map)loadMap(S.map);setBotCount(0);setBotCount(botTarget());for(const bt of bots)spawnBot(bt)}});
+pick('modes',b=>{S.mode=+b.dataset.m;fitMap(true);saveS();renderPlay();placePlay();if(state==='menu'||state==='over'){liveMode=-1;if(curMap!==S.map)loadMap(S.map);setBotCount(0);setBotCount(botTarget());for(const bt of bots)spawnBot(bt)}});
 pick('maps',b=>{const i=+b.dataset.i;if(i<0)S.randMap=true;else{S.randMap=false;S.map=i;if(state==='menu'||state==='over'){loadMap(i);setBotCount(0);setBotCount(botTarget());for(const bt of bots)spawnBot(bt)}}saveS();renderPlay()});
 function statRows(w){const magLab=w.flame?'Fuel':w.energy?'Charge':'Magazine',relLab=w.flame?'Refill':w.energy?'Cool':'Reload',magTxt=w.dual?`${w.mag} (${w.mag>>1}×2)`:w.mag;
   const rows=[['Damage',w.dmg*w.pellets/110,Math.round(w.dmg)+(w.pellets>1?'×'+w.pellets:'')],['Fire rate',(60/w.rate)/1000,Math.round(60/w.rate)+' rpm'],[magLab,w.mag/80,magTxt],['Accuracy',1-w.spread/.1,Math.round(clamp(1-w.spread/.1,0,1)*100)],[relLab,1-(w.rel-1)/3,w.rel.toFixed(1)+'s'],['Zoom',(w.zoom-1)/2.6,w.zoom.toFixed(1)+'x']];
@@ -163,12 +215,13 @@ function gauntletStatRows(g){const rows=[['LMB Fire',g.fire.dmg/60,g.fire.dmg+' 
 function previewMelee(i){const mi=MELEES[i]?i:0,w=new THREE.Group(),g=buildBlade(mi,SHOOTERS[S.shooter]||SHOOTERS[0]);g.rotation.y=Math.PI/2;const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new V3()),sz=bb.getSize(new V3());g.position.sub(c);w.add(g);setPv(w,Math.max(1.5,Math.max(sz.x,sz.y)*2.8),0);pvPivot.rotation.set(.15,.3,0)}
 function previewGauntlet(i){const gi=GAUNTLETS[i]?i:0,w=new THREE.Group(),g=buildGauntlets(gi,SHOOTERS[S.shooter]||SHOOTERS[0]);const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new V3()),sz=bb.getSize(new V3());g.position.sub(c);w.add(g);setPv(w,Math.max(1.3,Math.max(sz.x,sz.y)*2.4),0);pvPivot.rotation.set(.25,.35,0)}
 function renderLoadout(){
-  const note=state==='pause'?'<p class="muted">Changes apply from the next match.</p>':'';
   $('slotsL').innerHTML=S.load.map((id,i)=>{
     if(isMeleeId(id)){const mi=meleeIdx(id),m=MELEES[mi],th=meleeThumb(mi);return `<button data-s="${i}" aria-pressed="${i===selSlot}"><small>Slot ${i+1} · Melee</small>${th?`<img class="wth lg" src="${th}" alt="">`:''}<div class="chd">${uiIcon('me'+mi,'cic')}<b>${esc(m.n)}</b></div><small>${m.dmg} dmg · ${m.range} m reach</small></button>`}
     if(isGauntletId(id)){const gi=gauntletIdx(id),g=GAUNTLETS[gi],th=gauntletThumb(gi);return `<button data-s="${i}" aria-pressed="${i===selSlot}"><small>Slot ${i+1} · Elemental</small>${th?`<img class="wth lg" src="${th}" alt="">`:''}<div class="chd">${uiIcon('gauntlet','cic')}<b>${esc(g.n)}</b></div><small>Fire · Frost · Thermal surge</small></button>`}
-    const s=getSpec(id),it=equippedItem(id),du=!!(S.dual[i]&&canDual(s)),th=weaponThumb(s,it,du);return `<button data-s="${i}" aria-pressed="${i===selSlot}"><small>Slot ${i+1} · ${du?'Dual ':''}${ARCH[s.arch].cls}</small>${th?`<img class="wth lg" src="${th}" alt="">`:''}<b>${du?'Dual ':''}${esc(s.name)}</b><small>${it?esc(skinOf(it).name)+' · '+wearName(it.wear):'Factory finish'}</small></button>`}).join('')+note;
-  $('wfilter').innerHTML=[['All',-1],...ARCH.map((a,i)=>[a.cls,i]),['Elemental',-3],['Custom',-2]].map(([n,v])=>`<button data-f="${v}" aria-pressed="${wfilt===v}">${n}</button>`).join('');
+    const s=getSpec(id),it=equippedItem(id),du=!!(S.dual[i]&&canDual(s)),th=weaponThumb(s,it,du);return `<button data-s="${i}" aria-pressed="${i===selSlot}"><small>Slot ${i+1} · ${du?'Dual ':''}${ARCH[s.arch].cls}</small>${th?`<img class="wth lg" src="${th}" alt="">`:''}<b>${du?'Dual ':''}${esc(s.name)}</b><small>${it?esc(skinOf(it).name)+' · '+wearName(it.wear):'Factory finish'}</small></button>`}).join('');
+  if(!$('wfilter').length)$('wfilter').innerHTML=[['All classes',-1],...ARCH.map((a,i)=>[a.cls,i]),['Elemental',-3],['Custom',-2]].map(([n,v])=>`<option value="${v}">${n}</option>`).join('');
+  $('wfilter').value=wfilt;$('wfhead').textContent='Weapon for slot '+(selSlot+1);
+  {const id=S.load[selSlot];$('lname').textContent=isMeleeId(id)?MELEES[meleeIdx(id)].n:isGauntletId(id)?GAUNTLETS[gauntletIdx(id)].n:getSpec(id).name}
   const gRows=wfilt===-1||wfilt===-3?GAUNTLETS.map((g,i)=>{const id=gauntletId(i),th=gauntletThumb(i);
     return `<button data-w="${id}" class="${S.load[selSlot]===id?'on':''}">${th?`<img class="wth" src="${th}" alt="">`:`<span class="wth-ph">${icon('gauntlet')}</span>`}<b>${esc(g.n)}</b><span>Elemental</span><span>${g.fire.dmg}/${g.frost.dmg}</span><span>Cooldown</span><span>∞</span></button>`}).join(''):'';
   const list=wfilt===-3?[]:[...CAT,...S.customs].filter(s=>wfilt===-1||(wfilt===-2?s.id[0]==='u':s.arch===wfilt));
@@ -182,19 +235,19 @@ function renderLoadout(){
     const mi=meleeIdx(selId),m=MELEES[mi];
     $('lstats').innerHTML=`<p class="muted">${esc(m.d)} Double damage from behind.${m.parry?' Blocks front shots while swinging.':''}${m.stun?' Stuns on hit.':''}</p>`+meleeStatRows(m);
     $('skinpick').innerHTML='<p class="muted" style="grid-column:1/-1">Melee weapons have no finishes.</p>';
-    renderMelee();renderClasses();previewMelee(mi);
+    renderMelee();previewMelee(mi);
   }else if(isGauntletId(selId)){
     const gi=gauntletIdx(selId),g=GAUNTLETS[gi];
     $('lstats').innerHTML=`<p class="muted">${esc(g.d)} Surge detonates burning or chilled foes for bonus damage and a brief stun. Quick melee stays on ${kb('KeyZ')}.</p>`+gauntletStatRows(g);
     $('skinpick').innerHTML='<p class="muted" style="grid-column:1/-1">Elemental gauntlets have no finishes.</p>';
-    renderMelee();renderClasses();previewGauntlet(gi);
+    renderMelee();previewGauntlet(gi);
   }else{
     const cur=getSpec(selId),isD=!!(S.dual[selSlot]&&canDual(cur));
     const dualBtn=canDual(cur)?`<div class="chips" style="margin:6px 0 8px"><button data-dual="1" aria-pressed="${isD}">Dual pistols: ${isD?'On':'Off'}</button></div>`:'';
     $('lstats').innerHTML=`<p class="muted">${SIGHTN[cur.sight]} · ${STOCKS[cur.stock].n} stock · ${MUZ[cur.muzzle].n} muzzle · barrel ${Math.round(cur.bl*100)}%</p>`+dualBtn+statRows(makeWeapon(cur,isD));
     const items=S.inv.filter(it=>it.arch===cur.arch).sort((a,b)=>skinOf(b).tier-skinOf(a).tier);
     $('skinpick').innerHTML=`<button data-k="0" class="${!S.wskin[cur.id]?'on':''}"><span class="sw" style="background:${hx(cur.col)}"></span><b>Factory finish</b></button>`+items.map(it=>{const sk=skinOf(it);return `<button data-k="${it.u}" class="${S.wskin[cur.id]===it.u?'on':''}" style="--r:${RAR[sk.tier][1]}"><img class="sw" src="${thumb(it)}" alt=""><b style="color:${RAR[sk.tier][1]}">${esc(sk.name)}</b><small>${wearName(it.wear)} · #${it.seed}</small>${it.tr?`<small class="tr">Tracker ${it.k}</small>`:''}</button>`}).join('')+(items.length?'':`<p class="muted">No ${ARCH[cur.arch].cls} finishes yet. Open crates to get some.</p>`);
-    renderMelee();renderClasses();previewGun(cur,equippedItem(cur.id),isD);
+    renderMelee();previewGun(cur,equippedItem(cur.id),isD);
   }
 }
 function renderMelee(){$('mellist').innerHTML=`<p class="muted" style="grid-column:1/-1">Quick melee stays on ${kb('KeyZ')} / middle-click. Put any melee into Slot ${selSlot+1} to switch to it and swing with left-click.</p>`+MELEES.map((m,i)=>{
@@ -207,7 +260,7 @@ function renderClasses(){
 pick('pclist',b=>{S.pcls=+b.dataset.pc;saveS();renderClasses();const id=PCLASS[S.pcls].sig;if(id)previewGun(getSpec(id),null);else previewPlayerChar()});
 pick('tclist',b=>{S.tcls=+b.dataset.tc;saveS();renderClasses();const m=makeTitan(S.tcls),sc=TCLASS[S.tcls].sc||1;m.position.y=-2.8*sc;setPv(m,15,0);pvPivot.rotation.set(0,Math.PI+.5,0)});
 pick('slotsL',b=>{selSlot=+b.dataset.s;renderLoadout()});
-pick('wfilter',b=>{wfilt=+b.dataset.f;$('wlist').scrollTop=0;renderLoadout()});
+$('wfilter').addEventListener('change',e=>{wfilt=+e.target.value;$('wlist').scrollTop=0;renderLoadout()});
 pick('wlist',b=>{S.load[selSlot]=b.dataset.w;if(isMeleeId(b.dataset.w)||isGauntletId(b.dataset.w)||!canDual(getSpec(b.dataset.w)))S.dual[selSlot]=0;saveS();renderLoadout();if(state!=='pause')applyLoadout()});
 pick('lstats',b=>{if(b.dataset.dual===undefined)return;const id=S.load[selSlot];if(isMeleeId(id)||isGauntletId(id)||!canDual(getSpec(id)))return;S.dual[selSlot]=S.dual[selSlot]?0:1;saveS();renderLoadout();if(state!=='pause')applyLoadout()});
 pick('skinpick',b=>{const id=S.load[selSlot];if(isMeleeId(id)||isGauntletId(id))return;const k=+b.dataset.k;if(k)S.wskin[id]=k;else delete S.wskin[id];saveS();renderLoadout()});
@@ -236,7 +289,7 @@ const isEquipped=it=>Object.values(S.wskin).includes(it.u);
 function addFinish(it){S.inv.push(it);if(S.inv.length<=400)return;
   let k=-1;S.inv.forEach((x,i)=>{if(x!==it&&!isEquipped(x)&&(k<0||skinOf(x).tier<skinOf(S.inv[k]).tier))k=i});S.inv.splice(Math.max(0,k),1)}
 function itemCard(it,act){const sk=skinOf(it);return `<div class="card" style="--r:${RAR[sk.tier][1]}"><img class="sw" src="${thumb(it)}" alt=""><b style="color:${RAR[sk.tier][1]}">${esc(sk.name)}</b><small>${ARCH[it.arch].cls} · ${RAR[sk.tier][0]}</small><small>${wearName(it.wear)} ${it.wear.toFixed(3)} · pattern #${it.seed}</small>${it.tr?`<small class="tr">Kill tracker: ${it.k}</small>`:''}${act?isEquipped(it)?'<small>Equipped</small>':`<button class="sv" data-sv="${it.u}">${worth(it)?'Salvage +'+worth(it):'Discard'}</button>`:''}</div>`}
-function renderCrates(){$('crates').innerHTML=CRATES.map((c,i)=>`<button data-c="${i}" style="--cc:${c.col}" ${opening||(c.cost||0)>(S.stash|0)?'disabled':''}><b>${c.n}</b><small>${c.d}</small><span>${c.cost?c.cost+' cores':'Open free'}</span></button>`).join('');$('stash').textContent=S.stash|0;renderInv()}
+function renderCrates(){$('stash').textContent=S.stash|0;$('crates').innerHTML=CRATES.map((c,i)=>`<button data-c="${i}" style="--cc:${c.col}" ${opening||(c.cost||0)>(S.stash|0)?'disabled':''}><b>${c.n}</b><small>${c.d}</small><span>${c.cost?c.cost+' cores':'Open free'}</span></button>`).join('');renderInv()}
 function renderInv(){const inv=S.inv.slice().sort((a,b)=>skinOf(b).tier-skinOf(a).tier||b.u-a.u);$('invn').textContent='('+inv.length+')';$('invgrid').innerHTML=inv.slice(0,240).map(it=>itemCard(it,true)).join('')||'<p class="muted">Empty. Open a crate.</p>'}
 // First click asks, second click removes.
 pick('invgrid',b=>{const it=S.inv.find(x=>x.u===+b.dataset.sv);if(!it)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Click again';return}
@@ -250,10 +303,11 @@ function openCrate(ci){opening=true;initAudio();const win=rollItem(ci);const ree
   const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;const dur=fast?.3:4.8;
   reel.style.transition=`transform ${dur}s cubic-bezier(.12,.72,.14,1)`;reel.style.transform=`translateX(${-x}px)`;
   if(!fast)for(let k=0;k<24;k++){const t=dur*(1-Math.pow(1-k/24,.45));setTimeout(()=>tone(900,800,.02,.05),t*1000)}
-  setTimeout(()=>{opening=false;S.stash=(S.stash|0)-(CRATES[ci].cost||0);if(CRATES[ci].cost)win.v=1;addFinish(win);saveS();const d=$('drop');d.style.setProperty('--r',RAR[skinOf(win).tier][1]);d.innerHTML='<small>You got</small>'+itemCard(win);d.style.display='block';tone(500,1200,.3,.12,'triangle');renderCrates();previewGun(CAT[win.arch*11],win)},dur*1000+200);
+  setTimeout(()=>{opening=false;S.stash=(S.stash|0)-(CRATES[ci].cost||0);if(CRATES[ci].cost)win.v=1;addFinish(win);saveS();const d=$('drop');d.style.setProperty('--r',RAR[skinOf(win).tier][1]);d.innerHTML='<small>You got</small>'+itemCard(win);d.style.display='block';tone(500,1200,.3,.12,'triangle');lastWin=win;renderCrates();
+    if(tab==='collection'&&sub.collection==='crates'){$('pv-crates').hidden=false;previewGun(CAT[win.arch*11],win);d.scrollIntoView({block:'nearest'})}},dur*1000+200);
   renderCrates()}
 const HELM={std:'Standard',dome:'Dome',crest:'Crest',horn:'Horned',hood:'Hooded'};
 function shThumb(s){const k='sh'+s.n;return thumbCache[k]||(thumbCache[k]=patternCanvas(s.pat,[hx(s.a),hx(s.s),hx(s.v)],7,0).toDataURL())}
 function previewPlayerChar(){const h=makeHuman(SHOOTERS[S.shooter]||SHOOTERS[0],false,undefined,{pcls:S.pcls|0,preview:true});h.position.y=-1.15;setPv(h,5.4,0);pvPivot.rotation.set(0,Math.PI+.5,0)}
-function renderChar(){$('chargrid').innerHTML=SHOOTERS.map((s,i)=>`<button data-i="${i}" aria-pressed="${S.shooter===i}"><i style="background:${s.pat?`url(${shThumb(s)}) center/cover`:`linear-gradient(135deg,${hx(s.a)} 55%,${hx(s.s)} 55%)`}"></i><b>${s.n}</b><small>${BODYN[s.b||'std']} · ${HELM[s.h]} helmet</small></button>`).join('');previewPlayerChar()}
+function renderChar(){$('chargrid').innerHTML=SHOOTERS.map((s,i)=>`<button data-i="${i}" aria-pressed="${S.shooter===i}"><i style="background:${s.pat?`url(${shThumb(s)}) center/cover`:`linear-gradient(135deg,${hx(s.a)} 55%,${hx(s.s)} 55%)`}"></i><b>${s.n}</b><small>${BODYN[s.b||'std']} · ${HELM[s.h]} helmet</small></button>`).join('');$('charname').textContent=SHOOTERS[S.shooter].n;previewPlayerChar()}
 pick('chargrid',b=>{S.shooter=+b.dataset.i;saveS();renderChar()});

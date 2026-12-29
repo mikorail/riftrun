@@ -36,6 +36,10 @@ const SFX={
   lightning:()=>{noise(.14,4400,1.2,.28,'highpass');tone(1800,420,.14,.14,'sawtooth');tone(2600,900,.1,.08,'square')},
   ice:()=>{tone(2100,1350,.1,.1,'triangle');noise(.09,4200,1.6,.12,'highpass')},
   minegun:()=>{tone(240,120,.12,.18,'triangle');noise(.14,680,.8,.32)},
+  railgun:()=>{noise(.38,1600,.6,.75);tone(2200,260,.34,.22,'sawtooth');tone(130,38,.36,.38,'sine')},
+  slugsg:()=>{noise(.34,500,.45,.9);tone(115,36,.24,.36,'sine');tone(420,140,.08,.12,'triangle')},
+  autopistol:()=>{noise(.065,2400,.9,.34);tone(310,130,.045,.1)},
+  laser:()=>{tone(3200,2100,.065,.11,'sawtooth');tone(1850,1400,.06,.07,'sine');noise(.04,4800,2,.06,'highpass')},
 };
 function botShotSfx(dist,k){noise(k.len,k.hz,.7,k.vol*clamp(1-dist/100,0.03,1))}
 

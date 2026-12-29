@@ -12,7 +12,7 @@ const KEYN={Space:'Space',ShiftLeft:'Shift',ShiftRight:'R Shift',ControlLeft:'Ct
 const keyName=d=>{const c=boundTo(d);return KEYN[c]||c.replace(/^Key/,'').replace(/^Numpad/,'Num ')};
 const kb=d=>`<kbd>${esc(keyName(d))}</kbd>`;
 let rebinding=null,keyNote='';
-function renderKeys(){$('keys').innerHTML=ACTIONS.map(([d,n])=>`<li><button data-key="${d}" aria-label="Change key for ${n}">${rebinding===d?'Press a key':esc(keyName(d))}</button>${n}</li>`).join('')+FIXEDKEYS.map(([k,n])=>`<li><kbd>${k}</kbd>${n}</li>`).join('');
+function renderKeys(){keepFocus(()=>$('keys').innerHTML=ACTIONS.map(([d,n])=>`<li><button data-key="${d}" aria-label="Change key for ${n}">${rebinding===d?'Press a key':esc(keyName(d))}</button>${n}</li>`).join('')+FIXEDKEYS.map(([k,n])=>`<li><kbd>${k}</kbd>${n}</li>`).join(''));
   $('keynote').textContent=rebinding?'Press the new key, or Esc to cancel.':keyNote||'Click a key to change it. Mouse, number, Tab and Esc keys are fixed.'}
 $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rebinding=b.dataset.key;keyNote='';renderKeys()});
 $('keyreset').addEventListener('click',()=>{S.keys={};rebinding=null;keyNote='Default keys restored.';keysChanged()});

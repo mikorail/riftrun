@@ -1356,7 +1356,25 @@ function buildSkyline(theme,half){
   });
   // Far-off sea buoys & offshore rig towers
   around(6,rim+24,rim+44,(x,z)=>{b(x,0,z,10,18,10,pc(2),'metal');prop.antenna(x,18,z,0,10,true)});
- }else if(theme==='volcanic'){
+ }else if(theme==='coastal'){
+  // Endless animated ocean around the archipelago + distant rocky sea stacks & ships
+  const span=Math.max(820,half*4.4);
+  const wg=new THREE.PlaneGeometry(span,span);wg.rotateX(-Math.PI/2);
+  const wm=new THREE.Mesh(wg,_waterMat(0x1b76a8));wm.position.set(0,-.65,0);animG.add(wm);
+  animItems.push({t:'water',m:wm,y0:-.65,ph:.8});
+  around(20,rim+34,far+82,(x,z)=>{
+   const rad=18+r()*24,h=18+r()*28;
+   peak(x,z,rad,h,r()<.55?0x8c8a7e:0x727874,'stone');
+   if(r()<.5)hill(x+rad*.3,z-rad*.2,rad*.7,h*.48,0x587a4e,'grass');
+  });
+  around(8,rim+56,far+80,(x,z,side)=>{
+   const yaw=side<2?0:Math.PI/2,hl=0x3a4854,rd=0xb84232,wh=0xf2f0ea;
+   _pbox(x,0,z,yaw,32,6,9,0,2.2,0,hl,'metal',0,0,0,false,'none');
+   _pbox(x,0,z,yaw,33,1.6,9.2,0,-.2,0,rd,'metal',0,0,0,false,'none');
+   _pbox(x,0,z,yaw,7,11,7.5,-9,8.5,0,wh,'metal',0,0,0,false,'none');
+   _pbox(x,0,z,yaw,15,4.2,7,5,6.6,0,pc(4),'corrugated',0,0,0,false,'none');
+  });
+ }else if(theme==='volcanic'||theme==='cinder'){
   // Jagged obsidian/basalt peaks + towering erupting volcano mountain far off!
   around(20,rim+30,far+48,(x,z)=>peak(x,z,24+r()*24,22+r()*28,r()<.5?0x282220:0x3a2e2a,'basalt'));
   // Giant erupting volcano on the northern horizon
@@ -1431,6 +1449,8 @@ function buildWeather(theme){
   swamp:{n:380,col:0xc8e898,sz:.46,op:.54,vel:[1.3,-1.05,.85],sway:2.2},
   farmland:{n:300,col:0xf4e4a8,sz:.36,op:.44,vel:[1.6,-.35,.9],sway:1.5},
   volcanic:{n:400,col:0xff741c,sz:.44,op:.85,vel:[1.8,3.6,1.2],sway:1.5},
+  cinder:{n:460,col:0xc8b4a8,sz:.42,op:.58,vel:[3.8,-2.4,1.6],sway:1.6},
+  coastal:{n:320,col:0xeaf6ff,sz:.52,op:.36,vel:[4.8,-.25,1.8],sway:1.4},
   toxic:{n:280,col:0xb6ff3a,sz:.38,op:.52,vel:[.8,1.2,.6],sway:1.2},
  }[theme];
  if(!cfg||_redMotion())return;
@@ -1497,9 +1517,13 @@ function dressWallFeet(theme,mapSeed){
     }else if(rng()<.5)prop.sandDrift(fx,0,fz,turn,L);
     else prop.mossyStone(fx+Math.sin(turn)*.4,0,fz+Math.cos(turn)*.4,turn,.5+rng()*.35);
    }else if(theme==='toxic')prop.glowPool(fx+Math.sin(turn)*1.1,0,fz+Math.cos(turn)*1.1,1.2+rng()*.8,0xb6ff3a);
-   else if(theme==='volcanic'){
+   else if(theme==='volcanic'||theme==='cinder'){
     if(rng()<.55)prop.basaltCols(fx+Math.sin(turn)*.45,0,fz+Math.cos(turn)*.45,rng()*6,.55+rng()*.3);
     else prop.lavaCrack(fx+Math.sin(turn)*.9,0,fz+Math.cos(turn)*.9,turn,Math.min(4,L));
+   }else if(theme==='coastal'){
+    if(rng()<.5)prop.sandDrift(fx,0,fz,turn,L);
+    else if(rng()<.55)prop.ropeCoil(fx+Math.sin(turn)*.55,0,fz+Math.cos(turn)*.55,turn);
+    else prop.rock(fx+Math.sin(turn)*.5,0,fz+Math.cos(turn)*.5,rng()*6,.55);
    }else if(theme==='neon'||theme==='sprawl')prop.neonStrip(fx,.3,fz,turn,L,rng()<.5?0x22e6ff:0xff2bd6);
    else if(theme==='industrial')prop.pipes(fx,.5,fz,turn,Math.min(5,L),false);
    else if(theme==='ocean')prop.ropeCoil(fx+Math.sin(turn)*.55,0,fz+Math.cos(turn)*.55,turn);
@@ -1563,7 +1587,25 @@ function dressArena(theme,layoutName,mapSeed){
    if(r<.38)prop.buoy(x,0,z,t,i%2?0xff5a4a:0xffd27a);
    else if(r<.7)prop.ropeCoil(x,0,z,t);
    else{prop.crate(x,0,z,t,1.4,pc(2));prop.netting(x,0,z+.75,t,2.2,1.6)}
-  }else if(theme==='volcanic'){
+  }else if(theme==='coastal'){
+  // Endless animated ocean around the archipelago + distant rocky sea stacks & ships
+  const span=Math.max(820,half*4.4);
+  const wg=new THREE.PlaneGeometry(span,span);wg.rotateX(-Math.PI/2);
+  const wm=new THREE.Mesh(wg,_waterMat(0x1b76a8));wm.position.set(0,-.65,0);animG.add(wm);
+  animItems.push({t:'water',m:wm,y0:-.65,ph:.8});
+  around(20,rim+34,far+82,(x,z)=>{
+   const rad=18+r()*24,h=18+r()*28;
+   peak(x,z,rad,h,r()<.55?0x8c8a7e:0x727874,'stone');
+   if(r()<.5)hill(x+rad*.3,z-rad*.2,rad*.7,h*.48,0x587a4e,'grass');
+  });
+  around(8,rim+56,far+80,(x,z,side)=>{
+   const yaw=side<2?0:Math.PI/2,hl=0x3a4854,rd=0xb84232,wh=0xf2f0ea;
+   _pbox(x,0,z,yaw,32,6,9,0,2.2,0,hl,'metal',0,0,0,false,'none');
+   _pbox(x,0,z,yaw,33,1.6,9.2,0,-.2,0,rd,'metal',0,0,0,false,'none');
+   _pbox(x,0,z,yaw,7,11,7.5,-9,8.5,0,wh,'metal',0,0,0,false,'none');
+   _pbox(x,0,z,yaw,15,4.2,7,5,6.6,0,pc(4),'corrugated',0,0,0,false,'none');
+  });
+ }else if(theme==='volcanic'||theme==='cinder'){
    if(r<.52)prop.basaltCols(x,0,z,t,1.25+rng()*.5);
    else prop.lavaCrack(x,0,z,t,4.2);
   }
@@ -1601,7 +1643,25 @@ function dressArena(theme,layoutName,mapSeed){
   }else if(theme==='ocean'){
    if(r<.5)prop.netting(x,y+1.2,z,turn,3.4,2.8);
    else prop.pipes(x,y+ey,z,turn,Math.min(7,len*.65),false);
-  }else if(theme==='volcanic'){
+  }else if(theme==='coastal'){
+  // Endless animated ocean around the archipelago + distant rocky sea stacks & ships
+  const span=Math.max(820,half*4.4);
+  const wg=new THREE.PlaneGeometry(span,span);wg.rotateX(-Math.PI/2);
+  const wm=new THREE.Mesh(wg,_waterMat(0x1b76a8));wm.position.set(0,-.65,0);animG.add(wm);
+  animItems.push({t:'water',m:wm,y0:-.65,ph:.8});
+  around(20,rim+34,far+82,(x,z)=>{
+   const rad=18+r()*24,h=18+r()*28;
+   peak(x,z,rad,h,r()<.55?0x8c8a7e:0x727874,'stone');
+   if(r()<.5)hill(x+rad*.3,z-rad*.2,rad*.7,h*.48,0x587a4e,'grass');
+  });
+  around(8,rim+56,far+80,(x,z,side)=>{
+   const yaw=side<2?0:Math.PI/2,hl=0x3a4854,rd=0xb84232,wh=0xf2f0ea;
+   _pbox(x,0,z,yaw,32,6,9,0,2.2,0,hl,'metal',0,0,0,false,'none');
+   _pbox(x,0,z,yaw,33,1.6,9.2,0,-.2,0,rd,'metal',0,0,0,false,'none');
+   _pbox(x,0,z,yaw,7,11,7.5,-9,8.5,0,wh,'metal',0,0,0,false,'none');
+   _pbox(x,0,z,yaw,15,4.2,7,5,6.6,0,pc(4),'corrugated',0,0,0,false,'none');
+  });
+ }else if(theme==='volcanic'||theme==='cinder'){
    if(r<.55)wallDetail.pillar(x,y,z,turn,h,0x3a3230,'basalt');
    else prop.neonStrip(x,y+2.4,z,turn,Math.min(6,len*.5),0xff4a12);
   }

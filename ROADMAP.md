@@ -6,6 +6,10 @@ Detailed briefs for other agents are in [tasks/README.md](tasks/README.md). That
 
 Written but not yet played:
 
+- Descent rooms (T51): start from the new menu (not tested together), outlines and heights, pit falls, Warden visibility, boss stuck on cover, frame rate
+- New menu (T49): start a match from Home, pause with Esc and resume, loadout gun preview size, crates, key rebinding, small windows
+- Furnace Warden (T42): all three phases, lava and islands, reaching the back vents, fight length per class, tells and sound, frame rate and load hitch in the arena
+- Rift Descent (T41): dash and parry feel, Grunt and Charger tells and sound, gold against lava and embers, parrying attacks from behind, saber and shield block length, room-change hitch
 - File split: menu loads, every mode starts
 - Leave match, then start a different mode
 - Change mode while paused, then resume
@@ -38,6 +42,11 @@ Written but not yet played:
 - Draft: turn order, each side limited to its picks, grenades when only some are drafted
 - T vs CT shop: prices, starting money, what carries over, frozen during buying
 - Big map pop-ins, water/ice seams, desert sand texture and driving vehicles while holding dual pistols or reloading
+- Whether turning Shadows off actually fixes stutter on the hardware that was seeing it; the bot-targeting fix feeling right in a real match with several bots
+- Cinderfall and Saltbreak: never opened in a browser yet (only headless Node checks), concept sketches weren't generated (image service was at capacity when T37 ran), lava DoT damage amount/tick feel, bridge width/safety on Saltbreak
+- Railgun, Slug shotgun, Machine pistol, Laser rifle: never fired in a real match, no visual check of models/icons/HUD bars, bot use of these four
+- Kestrel and Bastion: never flown/driven in a real match, flight feel (climb/dive/bank), APC's fixed-gun arc against a moving target
+- Skywraith and Rift Behemoth: never fought in a real match, flyer's evasive movement and altitude band, Behemoth's slam/shockwave damage and feel against players/bots
 
 ## Next
 
@@ -45,6 +54,7 @@ Written but not yet played:
 
 ## Later
 
+- Unapproved ideas, including the Rift Descent roguelike: see [IDEAS.md](IDEAS.md)
 - A loadout you risk losing in extraction
 - Objective modes: capture the flag
 - Generated music that follows the action
@@ -52,6 +62,17 @@ Written but not yet played:
 
 ## Done
 
+- Descent rooms reshaped: non-square outlines, props, several heights, cool stone against lava (checked by script, not played)
+- Menu revamp: Home with one-click Play, Play, Loadout, Collection and Settings tabs (checked by script in headless Firefox, not played)
+- Rift Descent step 2: Furnace Warden boss, two enemies, Flare and Rime with Shatter, four gun traits (checked by script in headless Firefox, not played)
+- Rift Descent step 1: a three-room mode with dash, parry, two enemies and four relics (checked by script in headless Firefox, not played)
+- Fixed bots always picking the player over other bots as a target: `scanTargets` scored the player's distance at `×0.7` (lower score wins) against `×1` for bots, so bots looked artificially closer than any real bot at the same distance. Removed that bias.
+- Shadow-pass perf: swapped the default shadow type from `PCFSoftShadowMap` to the cheaper `PCFShadowMap` (the shadow camera follows the player and re-renders every frame), and added a Shadows On/Off setting for stutter on weaker GPUs
+- Shader-compile stutter: `loadMap()` now calls `renderer.compile(scene,camera)` right after building the map, so every shader for that map's materials compiles once up front instead of hitching mid-match the first time a new biome/texture/effect actually comes on screen. Checked for console/texture errors across all 43 maps and all 5 art styles: found none
+- Two more large maps: Cinderfall (volcanic/ash badlands, half-width 230, a lava river with real damage-over-time hazard, 3 bridges, 7 POIs) and Saltbreak (coastal archipelago, half-width 235, 7 bridges/causeways over open water, lighthouse, sea-stack citadel). Both independently reachable by `buildNav()`/`findPath()`, verified headless
+- 4 more gun archetypes: Railgun (charged, pierces 2 targets in a line), Slug shotgun, Machine pistol (dual-wieldable), Laser rifle (continuous beam). `ARCH`/`CAT` append-only, verified byte-identical up to the new entries
+- 2 more vehicles: Kestrel (light attack jet, true forward flight, forward-fixed twin autocannons) and Bastion (heavy 8-wheel APC, fixed-arc roof MG). Shared vehicle-control code (`updatePlayerVehicle`/`fireVehicleWeapon`) branched for these without changing the 4 existing vehicles' behavior, confirmed by diff
+- 2 more roaming hostiles: Skywraith (flying, ranged plasma bolt, patrols a 7.5-18.5m altitude band) and Rift Behemoth (heavy ground, 3.2x the Stalker's HP, slam melee). Generalized a few hardcoded Stalker-specific numbers (vertical center, knockback) to scale by each hostile's own size/weight, verified the Stalker's own numbers come out effectively unchanged. Also fixed a real latent bug while here: a hostile's ranged attack hitting a bot's Titan could pass the hostile object into Titan kill-feed/targeting code that only expects `'p'` or a bot, which would have broken once any hostile got a ranged attack (the Stalker never could) — now nulled out safely
 - Visual pop-in, z-fighting and vehicle viewmodel fix pass: raised big-map small-prop cull distance past fog, increased camera depth precision and far plane (`0.18` to `1100`), clamped skyline geometry outside map walls on all 43 maps, merged overlapping water/ice sheets into disjoint unions (`_unionRects`), staggered ground/road/decal layers, deepened sand/snow texture contrast, fixed the frame-1 Battle Royale storm pillar glitch, and removed stray vehicle camera blocks crashing `updateVM()` with dual pistols or mid-reload
 - Works fully offline: three.js and the font are bundled locally, no outside requests
 - Collision performance: a spatial grid replaces brute-force checks (hitsAt ~17x faster, moveEntity ~11x faster, map load ~13% faster on Rift Valley), with 0 behavior differences verified across 5 maps
