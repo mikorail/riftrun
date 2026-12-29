@@ -13,7 +13,7 @@ Browser arena FPS with bots. Plain JS + bundled three.js r128 (`vendor/three.min
 
 ## Working here
 
-- Don't run tests, checks or builds unless the user asks. There are none in the repo.
+- Don't run tests, checks or builds unless the user asks. The only one is `tools/smoke.js` (see `tools/README.md`): it shows the code runs without errors, not that it plays well.
 - Don't commit or push unless the user asks.
 - Don't download anything or add a dependency without asking.
 - Say plainly what you did not run. Much of this code has never been launched: see "Needs a playtest" in `ROADMAP.md`. Don't report something as working because it is listed under Done.
