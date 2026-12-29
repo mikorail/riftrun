@@ -87,6 +87,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `descent-arsenal.js` | Run-only Descent weapons `RDW`: melee, thrown and strange guns, their shots, models and offers |
 | `descent-omens.js` | Rift Descent omens: offer, rules, enemy queue (14 alive at most), lightning |
 | `descent-status.js` | Rift Descent elements: status effects, armor, crits, combos, poison strains, bursts |
+| `descent-traps.js` | Descent secret stage: the hidden ledge, the third door, the trap gauntlet |
 | `boot.js` | Starts everything. Must stay last |
 
 ## Rules
@@ -152,6 +153,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 - Keep reading `P.pc`, not `S.pcls`, during a match: class changes wait for the next one.
 - Rift Descent hooks: `rdOn()` is true in that mode, its enemies are `bots` with `b.rd` (driven by `rdBot`, not `updateBot`), and its rooms are map kind `'descent'`, pushed in `boot.js`. Use `P.maxHp`, not 100, for the player's health cap. Keep the daily challenge's mode and map pools free of it.
 - Descent layouts remove the stock floor, walls and skyline and build their own. Outlines are in `RDROOM` (`descent.js`).
+- The Descent secret stage is not in `RD.seq`: `RD.trap` is set while the player is in it, and `RD.room` stays on the room with the secret door. Its traps change `P.hp` themselves and never through `damagePlayer`, so it can't kill. Tiles that fall are moved in `solids`, never spliced, or the collision grid goes stale.
 - Descent boss weak points are extra hitboxes: a new way of shooting must call `rdWeak` when `RD.boss` is set. Element and trait guns are copies made by `rdMod` on `WEAP`, so never write them back to `CAT` or `S.load`.
 - Descent element damage goes through `rdHurt` by tag: `'auto'` (ticks) and `'chain'` apply nothing, `'burst'` (area damage) marks the enemy so its death can't burst again. A weapon is recognized by the name passed to `damageBot`, so pass the held weapon's `WEAP` name. Never call a chain, combo or burst from inside `damageBot`; set a flag or queue it (`descent-status.js`).
 - The menu has one `#play` button, one preview canvas `#pv` and one `#matchopts` block. `menu.js` moves them between screens (`placePlay`, `move`), so don't add copies.

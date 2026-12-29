@@ -45,11 +45,11 @@ Claude writes the briefs and reviews the results. Implementing agents (Antigravi
 | [T42](T42-descent-boss.md) | Rift Descent step 2: Furnace Warden | T41 | L | done |
 | [T51](T51-descent-room-shapes.md) | Rift Descent rooms: shape, props, height, scale | T42 | M | done |
 | [T49](T49-menu-revamp.md) | Menu revamp (mockup first) | T41 | L | done |
-| [T50](T50-gamepad-fix.md) | Make the gamepad work | T49 | M | ready |
+| [T50](T50-gamepad-fix.md) | Make the gamepad work | T49 | M | in progress |
 | [T52](T52-descent-arsenal.md) | Rift Descent arsenal: new weapons | T51 | L | done |
 | [T53](T53-descent-omens.md) | Rift Descent omens: run-changing relics | T52 | M | done |
 | [T55](T55-descent-elements.md) | Rift Descent elements, status effects, ricochet | T53 | M | done |
-| [T54](T54-descent-trap-stage.md) | Rift Descent secret stage: trap gauntlet | T51 | M | ready |
+| [T54](T54-descent-trap-stage.md) | Rift Descent secret stage: trap gauntlet | T51 | M | done |
 | [T43](T43-descent-meta.md) | Rift Descent step 3: market and souls | T42, T49 | M | waiting |
 | [T44](T44-descent-biomes.md) | Rift Descent step 4: Frost and Mire | T43 | L | waiting |
 | [T45](T45-descent-explore.md) | Rift Descent step 5: keys and secrets | T44 | L | waiting |

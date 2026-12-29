@@ -1,7 +1,7 @@
 /* ---------- Rift Descent: dash, parry, rooms, doors, relics. Enemies and gun rolls: descent-foes.js. Warden: descent-boss.js ---------- */
 // Gold means "parry this" and nothing else in the mode's own art is gold.
 const RD_GOLD=0xffd000;
-const RD={on:false,phase:'fight',seq:[],boss:null,fx:[],room:0,wave:0,wait:0,t:0,go:false,ch:2,cd:0,dashT:0,dashEnd:false,dir:[0,0],inv:0,parryT:0,parryCd:0,blockT:0,buff:0,rel:{},offer:null,doors:[],sparks:[],rng:Math.random,nade:0,mel:null,charge:-1,lance:0,swings:0,sold:false,stock:null,om:{},queue:[],picks:0,eliteN:0,armT:0,sky:{t:0,at:null,armed:false},strain:{},burst:{},melEl:null,after:''};
+const RD={on:false,phase:'fight',seq:[],boss:null,fx:[],room:0,wave:0,wait:0,t:0,go:false,ch:2,cd:0,dashT:0,dashEnd:false,dir:[0,0],inv:0,parryT:0,parryCd:0,blockT:0,buff:0,rel:{},offer:null,doors:[],sparks:[],rng:Math.random,nade:0,mel:null,charge:-1,lance:0,swings:0,sold:false,stock:null,om:{},queue:[],picks:0,eliteN:0,armT:0,sky:{t:0,at:null,armed:false},strain:{},burst:{},melEl:null,after:'',sec:null,trap:null};
 const rdOn=()=>modeOf().id==='descent';
 const rdN=id=>RD.rel[id]|0;
 const RD_RELICS=[
@@ -25,9 +25,9 @@ THEMES.forge={sky:[0x0b1424,0x4a6890,0x0a0d14],fog:0x354862,fogN:70,fogF:260,gro
 const RD_MOAT=new THREE.MeshBasicMaterial({color:0x6e1e06}),RD_HOT=new THREE.MeshBasicMaterial({color:0xff5a14}),RD_CRUST=new THREE.MeshBasicMaterial({color:0x2c100a});
 // floor and holes are [x0,x1,z0,z1] on even numbers. Walls are built wherever floor ends, holes get a low rim. h is the wall height.
 const RDROOM={
-  rd1:{h:9,floor:[[-2,30,-34,36],[-34,-2,-34,-2],[30,36,-14,6]],holes:[],start:[14,30],doors:[[-31,-10,Math.PI/2],[-31,-22,Math.PI/2]],stall:[14,18]},
-  rd2:{h:9,floor:[[-16,16,-38,38],[-24,24,-32,32],[-30,30,-26,26],[-36,36,-18,18]],holes:[[-14,-4,-14,14],[4,14,-14,14]],start:[0,31],doors:[[-7,-32,0],[7,-32,0]],stall:[2,23]},
-  rd3:{h:9,floor:[[-18,18,-18,18],[-12,12,-40,-18],[-10,10,18,40],[18,40,-10,10],[-40,-18,-10,10],[-40,-28,-18,-10]],holes:[],start:[0,35],doors:[[-6,-36,0],[6,-36,0]],stall:[0,25]},
+  rd1:{h:9,floor:[[-2,30,-34,36],[-34,-2,-34,-2],[30,36,-14,6]],holes:[],start:[14,30],doors:[[-31,-10,Math.PI/2],[-31,-22,Math.PI/2]],stall:[14,18],secret:[-31,-16,Math.PI/2]},
+  rd2:{h:9,floor:[[-16,16,-38,38],[-24,24,-32,32],[-30,30,-26,26],[-36,36,-18,18]],holes:[[-14,-4,-14,14],[4,14,-14,14]],start:[0,31],doors:[[-7,-32,0],[7,-32,0]],stall:[2,23],secret:[0,-36,0]},
+  rd3:{h:9,floor:[[-18,18,-18,18],[-12,12,-40,-18],[-10,10,18,40],[18,40,-10,10],[-40,-18,-10,10],[-40,-28,-18,-10]],holes:[],start:[0,35],doors:[[-6,-36,0],[6,-36,0]],stall:[0,25],secret:[0,-38,0]},
 };
 const rdRoomNow=()=>RDROOM[MAPS[curMap][2]];
 const rdInR=(list,x,z)=>list.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d);
@@ -64,7 +64,8 @@ function rdStairs(x0,z0,dx,dz,from,to,width){
 function rdShell(R,rand,banner){
   for(const m of worldG.children.slice()){worldG.remove(m);freeGeo(m)}
   solids.length=0;
-  for(const [a,b,c,d] of rdMerge((x,z)=>rdCell(R,x,z)))addBox((a+b)/2,-10,(c+d)/2,b-a,10,d-c,TH.ground,TH.surf.floor);
+  // gaps are floor with nothing under it: walls run past them, and the trap stage lays tiles over them
+  for(const [a,b,c,d] of rdMerge((x,z)=>rdCell(R,x,z)&&!rdInR(R.gaps||[],x,z)))addBox((a+b)/2,-10,(c+d)/2,b-a,10,d-c,TH.ground,TH.surf.floor);
   const edge=(x,z)=>!rdCell(R,x,z)&&[-2,0,2].some(i=>[-2,0,2].some(j=>rdCell(R,x+i,z+j)));
   for(const rim of [false,true]){const h=rim?1.6:R.h;
     for(const [a,b,c,d] of rdMerge((x,z)=>edge(x,z)&&rdInR(R.holes,x,z)===rim)){
@@ -177,7 +178,7 @@ function rdStart(){
   P.maxHp=120;P.hp=120;$('hud').classList.add('rd');buildAbil();
   // Ash Court is always first so the match only loads one map at the start.
   const [a,b]=RD.rng()<.5?[1,2]:[2,1];RD.seq=[{k:'fight',m:0,w:0},{k:'fight',m:a,w:1},{k:'market',m:b},{k:'boss',m:3}];
-  RD.strain={};RD.burst={};RD.melEl=null;rdOmenReset();rdRollGuns();rdRoom(0);
+  RD.strain={};RD.burst={};RD.melEl=null;rdOmenReset();rdRollGuns();rdSecretRoll();rdRoom(0);
 }
 function rdClear(){
   rdFreeFoes();rdFreeRoom();rdArrows.innerHTML='';
@@ -185,10 +186,11 @@ function rdClear(){
   RD.strain={};RD.burst={};rdOmenReset();RD.on=false;RD.mel=RD.melEl=null;RD.offer=null;RD.go=false;P.maxHp=100;$('hud').classList.remove('rd');
 }
 function rdFreeFoes(){RD.boss=null;RD.queue.length=0;for(let i=bots.length-1;i>=0;i--){const b=bots[i];if(!b.rd)continue;scene.remove(b.mesh);freeGeo(b.mesh);bots.splice(i,1)}}
-function rdFreeRoom(){rdFreeArena();rdArmsClear();rdStatusClear();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
-function rdRoom(i){
+function rdFreeRoom(){rdFreeArena();rdArmsClear();rdStatusClear();rdSecretFree();rdTrapFree();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
+// Swaps in a map and puts the player at its start. Rooms and the secret stage both come through here.
+function rdLoad(m){
   rdFreeFoes();rdFreeRoom();clearProjs();clearEffects();releaseGrapple();
-  const s=RD.seq[i],m=rdMap(s.m);if(curMap!==m||curStyle!==(S.style|0))loadMap(m);
+  if(curMap!==m||curStyle!==(S.style|0))loadMap(m);
   applyDailyGrav();rdGrav();
   const R=rdRoomNow();
   // The stock skyline casts and takes no shadow; rdShell draws its own.
@@ -196,8 +198,12 @@ function rdRoom(i){
   // Clouds hang low enough to hide the outline, and the bots' spawn list must not reach the moat.
   for(let k=animItems.length-1;k>=0;k--){const a=animItems[k];if(a.t==='cloud'){animG.remove(a.m);a.m.geometry.dispose();animItems.splice(k,1)}}
   spawnPts=spawnPts.filter(p=>rdIn(p[0],p[2],1,R));
-  RD.room=i;RD.wave=0;RD.wait=s.k==='boss'?2:1.5;RD.phase='fight';RD.go=false;RD.offer=null;RD.ch=rdMaxCh();RD.sky={t:0,at:null,armed:false};RD.cd=RD.dashT=RD.inv=RD.parryT=RD.parryCd=RD.blockT=0;RD.dashEnd=false;RD.sold=false;RD.stock=null;
+  RD.go=false;RD.offer=null;RD.ch=rdMaxCh();RD.sky={t:0,at:null,armed:false};RD.cd=RD.dashT=RD.inv=RD.parryT=RD.parryCd=RD.blockT=0;RD.dashEnd=false;RD.sold=false;RD.stock=null;
   P.p=[R.start[0],.06,R.start[1]];RD.safe=P.p.slice();P.v=[0,0,0];P.yaw=0;P.pitch=0;P.wr=null;P.slide=0;P.prot=1;panel('');
+}
+function rdRoom(i){
+  const s=RD.seq[i];rdLoad(rdMap(s.m));
+  RD.room=i;RD.wave=0;RD.wait=s.k==='boss'?2:1.5;RD.phase='fight';rdSecretPlace(i);
   if(s.k==='boss')rdArena();
   if(s.k==='market'){rdStall();rdOfferOmens()}
   banner(`Room ${i+1} of ${RD.seq.length} · ${s.k==='market'?'Market':RDMAPS[s.m][0]}`);
@@ -406,14 +412,14 @@ function rdPick(n){
 /* doors and room flow */
 const rdHealAmt=()=>RD.om.blood?80:40;
 function rdDoor([x,z,turn],kind){
-  const g=new THREE.Group(),col={relic:0xb27bff,heal:0x46d07a,weapon:0x4a86ff}[kind],frame=new THREE.MeshLambertMaterial({color:0x2a2422,emissive:0x1a0806});
+  const g=new THREE.Group(),col={relic:0xb27bff,heal:0x46d07a,weapon:0x4a86ff,trap:0xff6ad5}[kind],frame=new THREE.MeshLambertMaterial({color:0x2a2422,emissive:0x1a0806});
   for(const s of [-1,1])bx(g,.45,3.6,.6,s*1.55,1.8,0,frame);bx(g,3.55,.45,.6,0,3.8,0,frame);
   bx(g,2.65,3.55,.08,0,1.8,0,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.4,depthWrite:false}));
-  const tag=nameTag({relic:'RELIC',heal:`HEAL ${rdHealAmt()} HP`,weapon:'WEAPON'}[kind],col);tag.position.y=4.5;tag.scale.set(3.6,.9,1);g.add(tag);
+  const tag=nameTag({relic:'RELIC',heal:`HEAL ${rdHealAmt()} HP`,weapon:'WEAPON',trap:'SECRET'}[kind],col);tag.position.y=4.5;tag.scale.set(3.6,.9,1);g.add(tag);
   g.position.set(x,0,z);g.rotation.y=turn;scene.add(g);RD.doors.push({g,x,z,kind});
 }
 // After a fight one door is always a weapon and the other a relic or a heal. The market sells weapons itself.
-function rdDoors(){const fight=RD.seq[RD.room].k==='fight',k=fight?['weapon',RD.rng()<.5?'relic':'heal']:['relic','heal'];if(RD.rng()<.5)k.reverse();const d=rdRoomNow().doors;rdDoor(d[0],k[0]);rdDoor(d[1],k[1])}
+function rdDoors(){const fight=RD.seq[RD.room].k==='fight',k=fight?['weapon',RD.rng()<.5?'relic':'heal']:['relic','heal'];if(RD.rng()<.5)k.reverse();const d=rdRoomNow().doors;rdDoor(d[0],k[0]);rdDoor(d[1],k[1]);rdSecretDoor()}
 function rdCleared(){
   clearProjs();P.hp=Math.min(P.maxHp,P.hp+(P.maxHp-P.hp)*.15);
   if(RD.room===RD.seq.length-1){RD.phase='done';P.result='win';P.endT=1.6;banner('Rift cleared');return}
@@ -428,12 +434,14 @@ function rdTick(dt){
   if(!RD.on||P.dead||P.endT>0)return;RD.t+=dt;
   // Over the edge is the moat: it costs health and puts you back where you last stood.
   // Low gravity can carry a double jump over a wall: anything outside the outline goes back, like a fall into the moat.
-  if(P.ground&&P.p[1]>-.5&&rdIn(P.p[0],P.p[2],.6))RD.safe=P.p.slice();
-  else if(P.p[1]<-2||rdOutside(P.p)){releaseGrapple();P.p=RD.safe.slice();P.p[1]+=.06;P.v=[0,0,0];damagePlayer(15,null)}
+  // The secret stage has its own falls and checkpoints.
+  if(!RD.trap&&P.ground&&P.p[1]>-.5&&rdIn(P.p[0],P.p[2],.6))RD.safe=P.p.slice();
+  else if(!RD.trap&&(P.p[1]<-2||rdOutside(P.p))){releaseGrapple();P.p=RD.safe.slice();P.p[1]+=.06;P.v=[0,0,0];damagePlayer(15,null)}
   for(const b of bots)if(b.rd&&b.alive&&(b.p[1]<-2||!b.boss&&rdOutside(b.p))){b.p=rdSpot(RD_FOE[b.rd.type]&&RD_FOE[b.rd.type].fly);b.v=[0,0,0]}
   for(let i=RD.sparks.length-1;i>=0;i--){const s=RD.sparks[i];s.t-=dt;s.g.rotation.y+=dt*9;if(s.t<=0){scene.remove(s.g);freeGeo(s.g);RD.sparks.splice(i,1);rdArea(s.p,3.5,65*s.n,'Phase Anklet',0xb27bff)}}
   if(RD.go){rdRoom(RD.room+1);return}
-  rdHazards(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
+  if(RD.trap){rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdTrapTick(dt);return}
+  rdHazards(dt);rdSecretTick(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
   if(RD.phase==='fight'){
     rdFeed();
     if(RD.queue.length||bots.some(b=>b.rd&&(b.alive||b.dyingT>0)))return;
@@ -443,7 +451,7 @@ function rdTick(dt){
     rdFreeFoes();if(s.k==='boss'){const b=rdWarden();if(RD.om.crown)rdCrown(b)}else rdWave(w);RD.wave++;RD.wait=1.5;
   }else if(RD.phase==='doors'){
     const door=RD.doors.find(o=>hyp(P.p[0]-o.x,P.p[2]-o.z)<1.5&&P.p[1]<2);if(!door)return;
-    if(door.kind==='relic')rdOffer();else if(door.kind==='weapon')rdOfferArms();else{P.hp=Math.min(P.maxHp,P.hp+rdHealAmt());tone(600,900,.15,.12,'sine');rdRoom(RD.room+1)}
+    if(door.kind==='trap')rdTrapEnter();else if(door.kind==='relic')rdOffer();else if(door.kind==='weapon')rdOfferArms();else{P.hp=Math.min(P.maxHp,P.hp+rdHealAmt());tone(600,900,.15,.12,'sine');rdRoom(RD.room+1)}
   }
 }
 // Every frame: gold arrows toward off-screen attackers, and a low-health tint since health never regenerates.

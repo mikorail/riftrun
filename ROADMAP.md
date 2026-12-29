@@ -6,6 +6,7 @@ Detailed briefs for other agents are in [tasks/README.md](tasks/README.md). That
 
 Written but not yet played:
 
+- Secret trap stage (T54): finding the ledges, trap fairness and tells, dark shaft walls, jumping the beam, eject HP
 - Descent elements (T55): status readability, armor bar, venom strains, burst chaos, ricochet feel, fight length
 - Descent omens (T53): are the rewards worth it, lightning warning, triple boss length, low gravity over walls
 - Descent arsenal (T52): feel and damage of all ten, losing Shatter with a descent gun, melee against drones, weapon door and market stall
@@ -65,6 +66,7 @@ Written but not yet played:
 
 ## Done
 
+- Rift Descent secret trap stage (checked by script, not played)
 - Rift Descent elements: burn, freeze, poison strains, bleed, shock, armor, bursts and ricochet (checked by script, not played)
 - Rift Descent omens: swarm, glass, elite blood, triple crown, restless sky, blood moon, low gravity (checked by script, not played)
 - Rift Descent arsenal: staff, lance, Excalibur, katana, super punch, kunai, shuriken, paint cannon, shard needler, bile spray (checked by script, not played)

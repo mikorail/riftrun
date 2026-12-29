@@ -368,7 +368,7 @@ function updateHUD(dt){
   const pe=$('prompt');if(pe.dataset.t!==pr){pe.dataset.t=pr;pe.innerHTML=pr;pe.style.display=pr?'block':'none'}
   const m=Math.max(0,Math.ceil(RD.on?RD.t:BOMB.on?BOMB.t:PAYLOAD.on?PAYLOAD.t:matchT));$('timer').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
   {const mo=modeOf(),ap=allPlayers();let a,b,c,d;
-  if(mo.id==='descent'){a='Room';b=(RD.room+1)+' / '+RD.seq.length;c='Enemies';d=bots.filter(x=>x.alive).length}
+  if(mo.id==='descent'){a='Room';b=RD.trap?'Secret':(RD.room+1)+' / '+RD.seq.length;c=RD.trap?'Hits':'Enemies';d=RD.trap?RD.trap.hits:bots.filter(x=>x.alive).length}
   else if(mo.id==='loot'){a='Wave';b=P.wave+' / 10';c='Level';d='Lv '+P.lvl+' · '+P.lives+(P.lives===1?' life':' lives')}
   else if(mo.id==='br'){a='Alive';b=bots.filter(x=>x.alive).length+(P.dead?0:1);c='Storm';d=STORM.label}
   else if(mo.id==='ext'){a='Cores';b=P.cores||0;c='Extraction';d=EXT.p?(EXT.hold>0?'extracting':Math.round(hyp(EXT.p[0]-P.p[0],EXT.p[2]-P.p[2]))+' m away'):'in '+Math.ceil(EXT.t)+'s'}
