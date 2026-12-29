@@ -98,6 +98,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `descent-magpie.js` | Secret boss: Rift Feathers, the Nest, the Magpie, theft and recovery (`S.rd.magpie`) |
 | `descent-speed.js` | Speedrun: seed code and `rdGen`, clock and splits, ghost, hold to restart. Stored under `riftrun-speed`, not `riftrun` |
 | `descent-echo.js` | Rift Descent finale: the Echo, its hall `rdecho`, three phases and the parry duel |
+| `descent-events.js` | Descent events: Rival Pilot, Courier, Wager, Blackout, Tinker, one per biome |
 | `boot.js` | Starts everything. Must stay last |
 
 ## Rules

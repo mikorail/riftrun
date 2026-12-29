@@ -67,7 +67,7 @@ function rdOnward(){
   if(s.k==='boss'){rdRoom(RD.room+1);return}
   s.done=true;
   if(RD.trap){rdRoom(RD.room,'secret');return}
-  RD.phase='doors';rdExits();
+  RD.phase='doors';rdExits();rdEventPlace(s);
 }
 // Puts the player just inside the door that leads back where they came from.
 function rdArrive(from){
@@ -193,6 +193,7 @@ function rdDrawMap(g,N){
   const text=(t,x,y,s,col)=>{g.font=`700 ${s}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle=col;g.fillText(t,x,y)};
   g.clearRect(0,0,N,N);g.fillStyle='rgba(8,12,20,.92)';g.fillRect(0,0,N,N);
   text(`${RD_BIOMES[H.bio].n} · biome ${RD.bi+1} of ${RD.seq.length/RD_PER}`,450,80,40,'#fff');
+  const ev=rdEventMapLine(nodes);if(ev)text(ev.text,450,165,24,ev.col);
   text(RD.keys?'You hold a Rift Key':H.keyGot?'Rift Key used':'An elite in one wing carries the Rift Key',450,125,24,'#d9a8ff');
   // known: visited, or behind a door you have seen
   const known=nodes.map((s,i)=>s.seen||nodes.some((q,j)=>q.seen&&(RD_LINKS[j]||[]).includes(i)));
@@ -208,6 +209,7 @@ function rdDrawMap(g,N){
     g.fillStyle=i===here?'#2f6fb0':s.done?'#23603c':'#222c40';g.strokeStyle=i===here?'#fff':'#8b9bb4';g.lineWidth=i===here?6:3;g.setLineDash(s.seen?[]:[8,8]);
     g.fillRect(x-95,y-45,190,90);g.strokeRect(x-95,y-45,190,90);g.setLineDash([]);
     text(names[i],x,y+2,30,'#fff');
+    if(ev&&ev.i===i){g.fillStyle=ev.col;g.beginPath();for(const [a,b] of [[0,-13],[13,0],[0,13],[-13,0]])g.lineTo(x+78+a,y-28+b);g.fill()}
     text(i===here?'You are here':s.done?'Cleared':!s.seen?'Not visited':s.k==='fight'?'Not cleared':s.k==='vault'&&!s.chest?'Chest unopened':'Visited',x,y+30,19,'#c4d0e4');
   });
   text(`Secrets ${found} of 3`,450,800,28,'#d9a8ff');

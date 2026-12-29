@@ -1,7 +1,7 @@
 /* ---------- Rift Descent: dash, parry, rooms, doors, relics. Enemies and gun rolls: descent-foes.js. Warden: descent-boss.js ---------- */
 // Gold means "parry this" and nothing else in the mode's own art is gold.
 const RD_GOLD=0xffd000;
-const RD={on:false,phase:'fight',seq:[],boss:null,fx:[],room:0,wave:0,wait:0,t:0,go:false,ch:2,cd:0,dashT:0,dashEnd:false,dir:[0,0],inv:0,parryT:0,parryCd:0,blockT:0,buff:0,rel:{},offer:null,doors:[],sparks:[],rng:Math.random,nade:0,mel:null,charge:-1,lance:0,swings:0,stock:null,om:{},queue:[],picks:0,eliteN:0,armT:0,sky:{t:0,at:null,armed:false},strain:{},burst:{},melEl:null,after:'',sec:null,trap:null,bi:0,depth:0,keys:0,ex:null,omenShop:false,mod:null,flip:false,rush:0,finales:{},nest:null,echo:null,feather:null,leech:0,leechAt:0,sipAt:0,ledgerCd:0,ledgerHit:false,splinters:[]};
+const RD={on:false,phase:'fight',seq:[],boss:null,fx:[],room:0,wave:0,wait:0,t:0,go:false,ch:2,cd:0,dashT:0,dashEnd:false,dir:[0,0],inv:0,parryT:0,parryCd:0,blockT:0,buff:0,rel:{},offer:null,doors:[],sparks:[],rng:Math.random,nade:0,mel:null,charge:-1,lance:0,swings:0,stock:null,om:{},queue:[],picks:0,eliteN:0,armT:0,sky:{t:0,at:null,armed:false},strain:{},burst:{},melEl:null,after:'',sec:null,trap:null,bi:0,depth:0,keys:0,ex:null,omenShop:false,mod:null,flip:false,rush:0,finales:{},nest:null,echo:null,feather:null,leech:0,leechAt:0,sipAt:0,ledgerCd:0,ledgerHit:false,splinters:[],ev:null,side:false};
 const rdOn=()=>modeOf().id==='descent';
 const rdN=id=>RD.rel[id]|0;
 const RD_RELICS=[
@@ -186,7 +186,7 @@ function rdStart(){
   RD.on=true;RD.rng=srng((Math.random()*233280)|0);rdSpeedStart();RD.rel={};RD.mel=null;RD.swings=0;RD.t=0;RD.nade=P.nade;P.nade=NADES.indexOf('frag');
   rdMetaStart();P.maxHp=P.hp=rdBaseHp();$('hud').classList.add('rd');buildAbil();
   RD.seq=rdSequence();RD.rush=RD.leech=RD.leechAt=RD.sipAt=RD.ledgerCd=0;RD.ledgerHit=false;
-  RD.strain={};RD.burst={};RD.melEl=null;rdShrineStart();RD.depth=RD.keys=0;RD.omenShop=false;rdOmenReset();rdRollGuns();rdSecretRoll();RD.finales={};rdFeatherRoll();rdRoom(0);
+  RD.strain={};RD.burst={};RD.melEl=null;rdShrineStart();RD.depth=RD.keys=0;RD.omenShop=false;rdOmenReset();rdRollGuns();rdSecretRoll();RD.finales={};rdFeatherRoll();rdEventRoll();rdRoom(0);
 }
 function rdClear(){
   rdFreeFoes();rdFreeRoom();rdSpeedEnd();rdArrows.innerHTML='';
@@ -194,7 +194,7 @@ function rdClear(){
   RD.strain={};RD.burst={};rdShrineStart();rdOmenReset();RD.on=false;RD.mel=RD.melEl=null;RD.offer=null;RD.go=false;P.maxHp=100;$('hud').classList.remove('rd');
 }
 function rdFreeFoes(){RD.boss=null;RD.queue.length=0;for(let i=bots.length-1;i>=0;i--){const b=bots[i];if(!b.rd)continue;scene.remove(b.mesh);freeGeo(b.mesh);bots.splice(i,1)}}
-function rdFreeRoom(){RD.splinters.length=0;rdFreeArena();rdArmsClear();rdStatusClear();rdSecretFree();rdTrapFree();rdOrbFree();rdExploreFree();rdShrineFree();rdNestFree();rdEchoFree();rdFeatherFree();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
+function rdFreeRoom(){RD.splinters.length=0;rdFreeArena();rdArmsClear();rdStatusClear();rdSecretFree();rdTrapFree();rdOrbFree();rdExploreFree();rdShrineFree();rdNestFree();rdEchoFree();rdFeatherFree();rdEventFree();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
 // Swaps in a map and puts the player at its start. Rooms and the secret stage both come through here.
 function rdLoad(m){
   rdFreeFoes();rdFreeRoom();clearProjs();clearEffects();releaseGrapple();
@@ -217,7 +217,7 @@ function rdRoom(i,from){
   RD.wave=0;RD.wait=s.k==='boss'?2:1.5;RD.phase=fight?'fight':'doors';rdSecretPlace(i);rdOmenHud();
   if(!fight&&from!==undefined)rdArrive(from); // a fight starts at its own start spot, clear of the spawns
   if(s.boss==='warden')rdArena();
-  rdExplorePlace(s);rdShrinePlace(s);rdFeatherPlace(s);
+  rdExplorePlace(s);rdShrinePlace(s);rdFeatherPlace(s);rdEventPlace(s);
   if(s.k==='hub'||s.k==='vault'||s.done)rdExits();
   if(s.k==='market'){rdStall();
     // A free relic or heal the first time, as before. Omens are offered twice a run: after the first fight and at the first market.
@@ -340,12 +340,14 @@ function rdBolt(b,y){
 function rdHurt(b,dmg,att,wname,tag,head){
   if(b.phT>0)return 0; // under the bog
   if(att!=='p')return b.boss?Math.max(0,Math.min(dmg,b.hp-rdFloor(b))):dmg; // a turned enemy can't skip a phase either
+  if(rdEventBlocks(tag,wname))return 0;
   const hit=rdHit(b,dmg,wname,tag,head);dmg=hit.dmg*rdTaken(b);
   if(RD.om.glass&&wname!=='Paint burst')dmg*=1.6; // here so every source gets it; paint is a share of health
   if(RD.pearl.heart&&wname!=='Paint burst')dmg*=2;
   if(wname!=='Paint burst')dmg=rdRelicDmg(dmg);
   if(tag!=='auto')rdLeech();
   dmg=b.boss?rdBossHurt(b,dmg,wname,tag,hit.kind):rdArmor(b,rdShielded(b,dmg,wname,tag),hit.kind);
+  if(b.rd.cut&&!b.boss)dmg=b.rd.cut(b,dmg); // the Rival's guard and plating
   if(hit.zap&&dmg>0)rdZap(b,hit.zap);
   return dmg;
 }
@@ -416,8 +418,8 @@ function rdArea(p,r,dmg,label,col){
 function rdReload(){const n=rdN('coil');if(n)rdArea([P.p[0],P.p[1]+.2,P.p[2]],6,45*n,'Recoil Coil',0x7fe8ff)}
 // Damage multiplier for the shot just taken from the magazine.
 function rdMetro(w){const n=rdN('metro');if(!n||!w.mag)return 1;const k=w.energy?P.ammo[P.wi]:w.mag-P.ammo[P.wi];return k>0&&k%4===0?1+.7*n:1}
-function rdOffer(){
-  const rand=rdGen('relic:'+RD.room),pool=RD_RELICS.slice();RD.offer=[0,1,2].map(()=>pool.splice((rand()*pool.length)|0,1)[0]);RD.phase='pick';
+function rdOffer(key='relic:'){
+  const rand=rdGen(key+RD.room),pool=RD_RELICS.slice();RD.offer=[0,1,2].map(()=>pool.splice((rand()*pool.length)|0,1)[0]);RD.phase='pick';
   // One of the three is a venom or a burst when the run can use one.
   const more=rdExtras();if(more.length)RD.offer[(rand()*3)|0]=more[(rand()*more.length)|0];RD.picks=RD.om.swarm?2:1;rdRelicPanel();
 }
@@ -427,6 +429,7 @@ function rdRelicPanel(){
 // Number keys while a panel is open. Returns true when the key was used.
 function rdPick(n){
   if(!rdOn()||!RD.offer||P.dead||!P.inMatch)return false;
+  if(RD.offer[0].ev){rdEventPick(n);return true}
   if(RD.offer[0].om){rdPickOmen(n);return true}
   if(RD.offer[0].deal){rdShrinePick(n);return true}
   if(RD.offer[0].shop){rdBuy(n);return true}
@@ -434,7 +437,7 @@ function rdPick(n){
   if(RD.offer[0].strain){rdPickStrain(n);return true}
   const r=RD.offer[n];if(!r)return true;
   if(r.take)r.take();else rdGive(r.id,1);banner(r.n);tone(500,1000,.2,.14,'triangle');
-  if(--RD.picks>0){RD.offer=RD.offer.filter(o=>o!==r);rdRelicPanel()}else{RD.offer=null;RD.go=true;panel('')}
+  if(--RD.picks>0){RD.offer=RD.offer.filter(o=>o!==r);rdRelicPanel()}else{RD.offer=null;panel('');if(RD.side){RD.side=false;RD.phase='doors'}else RD.go=true} // an event's reward leaves the room as it was
   return true;
 }
 
@@ -492,7 +495,7 @@ function rdTick(dt){
   for(let i=bots.length-1;i>=0;i--){const b=bots[i];if(b.rd&&b.rd.prop&&!b.alive&&b.dyingT<=0){scene.remove(b.mesh);freeGeo(b.mesh);bots.splice(i,1)}}
   if(RD.go){rdOnward();return}
   if(RD.trap){rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdTrapTick(dt);return}
-  rdHazards(dt);rdRelicTick();rdSecretTick(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdOrbTick(dt);rdExploreTick(dt);rdShrineTick();rdFeatherTick(dt);rdNestTick(dt);rdEchoTick(dt);const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
+  rdHazards(dt);rdRelicTick();rdSecretTick(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdOrbTick(dt);rdExploreTick(dt);rdShrineTick();rdFeatherTick(dt);rdNestTick(dt);rdEchoTick(dt);rdEventTick(dt);const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
   if(RD.phase==='fight'){
     rdFeed();
     if(RD.queue.length||bots.some(b=>b.rd&&(b.alive||b.dyingT>0)))return;

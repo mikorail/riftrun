@@ -98,8 +98,8 @@ function rdStall(){
 /* gun elements (statuses are in descent-status.js) and traits: rolled onto this run's WEAP only, never onto CAT or the saved loadout */
 const RD_TRAIT={quick:'Quick Snap',twin:'Twin-Tap',exec:'Executioner',vol:'Volatile'};
 function rdMod(w,elem,trait){
-  if(!w.plain)w.plain={name:w.name,rel:w.rel,cool:w.cool};
-  w.elem=elem;w.trait=trait;w.name=`${RD_ELEM[elem]} ${w.plain.name} · ${RD_TRAIT[trait]}`;
+  if(!w.plain)w.plain={name:w.rd?RDW[w.rd].n:w.name,rel:w.rel,cool:w.cool};
+  w.elem=elem;w.trait=trait;w.name=`${RD_ELEM[elem]} ${w.plain.name}${trait?' · '+RD_TRAIT[trait]:''}`;
   const k=trait==='quick'?.65:1;w.rel=w.plain.rel*k;w.cool=w.plain.cool*k;
 }
 // One gun gets Flare and the other Rime, so switching guns can Shatter.
