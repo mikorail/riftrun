@@ -86,7 +86,8 @@ function rdGuard(b,dmg,wname){
 // A parriable bolt from a point, turned by ang from the line to the player.
 function rdShoot(b,o,ang,dmg,name){
   const q=[P.p[0]-o[0],P.p[1]+1.1-o[1],P.p[2]-o[2]],L=hyp(...q)||1,c=Math.cos(ang),s=Math.sin(ang);
-  launch('rbolt',b,o,[(q[0]*c-q[2]*s)/L,q[1]/L,(q[0]*s+q[2]*c)/L],{dmg,t:40,name});b.recoilT=1;tone(520,240,.14,.1,'sawtooth');
+  const shot=launch('rbolt',b,o,[(q[0]*c-q[2]*s)/L,q[1]/L,(q[0]*s+q[2]*c)/L],{dmg,t:40,name});b.recoilT=1;tone(520,240,.14,.1,'sawtooth');
+  return shot;
 }
 
 /* hazards on the floor. Red rings warn, the harm is magenta, and neither is ever gold. */

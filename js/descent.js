@@ -1,7 +1,7 @@
 /* ---------- Rift Descent: dash, parry, rooms, doors, relics. Enemies and gun rolls: descent-foes.js. Warden: descent-boss.js ---------- */
 // Gold means "parry this" and nothing else in the mode's own art is gold.
 const RD_GOLD=0xffd000;
-const RD={on:false,phase:'fight',seq:[],boss:null,fx:[],room:0,wave:0,wait:0,t:0,go:false,ch:2,cd:0,dashT:0,dashEnd:false,dir:[0,0],inv:0,parryT:0,parryCd:0,blockT:0,buff:0,rel:{},offer:null,doors:[],sparks:[],rng:Math.random,nade:0,mel:null,charge:-1,lance:0,swings:0,stock:null,om:{},queue:[],picks:0,eliteN:0,armT:0,sky:{t:0,at:null,armed:false},strain:{},burst:{},melEl:null,after:'',sec:null,trap:null,bi:0,depth:0,keys:0,ex:null,omenShop:false,mod:null,flip:false,rush:0,finales:{},nest:null,feather:null,leech:0,leechAt:0,sipAt:0,ledgerCd:0,ledgerHit:false,splinters:[]};
+const RD={on:false,phase:'fight',seq:[],boss:null,fx:[],room:0,wave:0,wait:0,t:0,go:false,ch:2,cd:0,dashT:0,dashEnd:false,dir:[0,0],inv:0,parryT:0,parryCd:0,blockT:0,buff:0,rel:{},offer:null,doors:[],sparks:[],rng:Math.random,nade:0,mel:null,charge:-1,lance:0,swings:0,stock:null,om:{},queue:[],picks:0,eliteN:0,armT:0,sky:{t:0,at:null,armed:false},strain:{},burst:{},melEl:null,after:'',sec:null,trap:null,bi:0,depth:0,keys:0,ex:null,omenShop:false,mod:null,flip:false,rush:0,finales:{},nest:null,echo:null,feather:null,leech:0,leechAt:0,sipAt:0,ledgerCd:0,ledgerHit:false,splinters:[]};
 const rdOn=()=>modeOf().id==='descent';
 const rdN=id=>RD.rel[id]|0;
 const RD_RELICS=[
@@ -194,7 +194,7 @@ function rdClear(){
   RD.strain={};RD.burst={};rdShrineStart();rdOmenReset();RD.on=false;RD.mel=RD.melEl=null;RD.offer=null;RD.go=false;P.maxHp=100;$('hud').classList.remove('rd');
 }
 function rdFreeFoes(){RD.boss=null;RD.queue.length=0;for(let i=bots.length-1;i>=0;i--){const b=bots[i];if(!b.rd)continue;scene.remove(b.mesh);freeGeo(b.mesh);bots.splice(i,1)}}
-function rdFreeRoom(){RD.splinters.length=0;rdFreeArena();rdArmsClear();rdStatusClear();rdSecretFree();rdTrapFree();rdOrbFree();rdExploreFree();rdShrineFree();rdNestFree();rdFeatherFree();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
+function rdFreeRoom(){RD.splinters.length=0;rdFreeArena();rdArmsClear();rdStatusClear();rdSecretFree();rdTrapFree();rdOrbFree();rdExploreFree();rdShrineFree();rdNestFree();rdEchoFree();rdFeatherFree();for(const list of [RD.doors,RD.sparks,RD.fx]){for(const o of list){scene.remove(o.g);freeGeo(o.g)}list.length=0}}
 // Swaps in a map and puts the player at its start. Rooms and the secret stage both come through here.
 function rdLoad(m){
   rdFreeFoes();rdFreeRoom();clearProjs();clearEffects();releaseGrapple();
@@ -456,8 +456,8 @@ function rdCleared(){
   const mod=RD.seq[RD.room].k==='boss'?rdModGrant(RD.seq[RD.room].boss):'',split=RD.sr&&RD.seq[RD.room].k==='boss'?rdSpeedSplit():'';
   if(RD.room===RD.seq.length-1){
     if(!rdFinaleOffer()){rdRunWon(1.6,'Rift cleared');return}
-    // patched up for what is left. A speedrun's clock stops here, so finales don't change its times.
-    P.hp=Math.min(P.maxHp,P.hp+(P.maxHp-P.hp)*.6);RD.tonic=Math.max(RD.tonic,RD_TONICS);if(RD.sr)rdSpeedFinish();
+    // patched up for what is left. A speedrun's clock runs on to the Echo.
+    P.hp=Math.min(P.maxHp,P.hp+(P.maxHp-P.hp)*.6);RD.tonic=Math.max(RD.tonic,RD_TONICS);
     banner(`A way has opened${mod?` · ${mod} unlocked`:''}${split}`);return}
   if(RD.seq[RD.room].k==='boss'){ // on to the next biome, patched up
     P.hp=Math.min(P.maxHp,P.hp+(P.maxHp-P.hp)*.6);RD.tonic=RD_TONICS;rdOffer();banner(`${RD_BIOMES[RD.seq[RD.room].bio].n} cleared · tonic refilled${mod?` · ${mod} unlocked`:''}${split}`)}
@@ -467,12 +467,12 @@ function rdCleared(){
   if(RD.om.elite)rdRare('Rare relic');
   rdShrineCleared();
 }
-/* what can follow the last boss: {id,sign,col,ready(),enter()}, in order. Each is a door beside one that ends the run. */
+/* what can follow the last boss: {id,sign,col,ready(),enter()}. Each one ready is a door. The Echo is always ready and ends the run, so there is no door out. */
 const RD_FINALES=[];
 // True when a door was put up. Also call it after a finale is beaten, for the next one. The room needs `exits`.
 function rdFinaleOffer(){
-  const f=RD_FINALES.find(f=>!RD.finales[f.id]&&f.ready());if(!f)return false;
-  rdDoorsFree();RD.phase='doors';const [a,b]=rdRoomNow().exits;rdDoor(a,'finale',[f.sign,f.col],f);rdDoor(b,'leave',['END RUN',0x46d07a]);return true;
+  const list=RD_FINALES.filter(f=>!RD.finales[f.id]&&f.ready());if(!list.length)return false;
+  rdDoorsFree();RD.phase='doors';const spots=rdRoomNow().exits;list.slice(0,spots.length).forEach((f,i)=>rdDoor(spots[i],'finale',[f.sign,f.col],f));return true;
 }
 function rdRunWon(t,msg){rdDoorsFree();RD.phase='done';P.result='win';P.endT=t;rdSettle(true);banner(msg)}
 // Past every floor rectangle, so on or beyond a wall. Pits are inside the rectangles.
@@ -492,7 +492,7 @@ function rdTick(dt){
   for(let i=bots.length-1;i>=0;i--){const b=bots[i];if(b.rd&&b.rd.prop&&!b.alive&&b.dyingT<=0){scene.remove(b.mesh);freeGeo(b.mesh);bots.splice(i,1)}}
   if(RD.go){rdOnward();return}
   if(RD.trap){rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdTrapTick(dt);return}
-  rdHazards(dt);rdRelicTick();rdSecretTick(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdOrbTick(dt);rdExploreTick(dt);rdShrineTick();rdFeatherTick(dt);rdNestTick(dt);const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
+  rdHazards(dt);rdRelicTick();rdSecretTick(dt);rdArmsTick(dt);rdStatusTick(dt);rdOmenTick(dt);rdOrbTick(dt);rdExploreTick(dt);rdShrineTick();rdFeatherTick(dt);rdNestTick(dt);rdEchoTick(dt);const s=RD.seq[RD.room];if(s.k==='boss')rdArenaTick(dt);
   if(RD.phase==='fight'){
     rdFeed();
     if(RD.queue.length||bots.some(b=>b.rd&&(b.alive||b.dyingT>0)))return;
@@ -505,7 +505,6 @@ function rdTick(dt){
     if(door.kind==='go')rdGo(door);
     else if(door.kind==='trap')rdTrapEnter();
     else if(door.kind==='finale'){RD.finales[door.to.id]=true;door.to.enter()}
-    else if(door.kind==='leave')rdRunWon(1.6,'Rift cleared');
     else{rdDoorsFree();if(door.kind==='relic')rdOffer();else if(door.kind==='weapon')rdOfferArms();else{P.hp=Math.min(P.maxHp,P.hp+rdHealAmt());tone(600,900,.15,.12,'sine');RD.go=true}}
   }
 }

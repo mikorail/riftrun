@@ -188,7 +188,7 @@ function rdExploreTick(dt){
 /* the map key: the biome's rooms, what has been found and what is still shut */
 const RD_MAPPOS=[[450,500],[200,380],[700,380],[450,250],[200,680],[700,680]];
 function rdDrawMap(g,N){
-  if(!rdOn()||RD.trap||RD.nest||!RD.on)return false;
+  if(!rdOn()||RD.trap||RD.nest||RD.echo||!RD.on)return false;
   const base=RD.bi*RD_PER,nodes=rdBiomeNodes(),H=nodes[0],V=nodes[4],here=RD.room-base,done=rdWingsDone();
   const text=(t,x,y,s,col)=>{g.font=`700 ${s}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle=col;g.fillText(t,x,y)};
   g.clearRect(0,0,N,N);g.fillStyle='rgba(8,12,20,.92)';g.fillRect(0,0,N,N);

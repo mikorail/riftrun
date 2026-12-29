@@ -6,6 +6,7 @@ Detailed briefs for other agents are in [tasks/README.md](tasks/README.md). That
 
 Written but not yet played:
 
+- Echo finale (T57): fairness of the copied guns and the last parry duel; shield orbs count in the kill feed
 - Magpie (T56): can a player find the three feathers, is theft fair, drop timer, and mirrored rooms now that their collision matches what you see
 - Speedrun (T48): the clock, splits and ghost in a real run, hold Backspace (Back+Y) to restart, whether the third gun slot should be off too
 - Modules and gates (T47): do players notice and understand the west-alcove gates, grappling the crystal ring, cache reward sizes
@@ -74,6 +75,7 @@ Written but not yet played:
 
 ## Done
 
+- Rift Descent finale (T57): the Echo copies your gun and movement; the run is won only by beating it
 - Rift Descent secret boss (T56): the Rift Magpie steals relics and guns; fixed mirrored rooms colliding at unmirrored spots
 - Rift Descent speedrun (T48): seed code, real-time clock, biome splits, best-run ghost, hold to restart
 - Rift Descent modules and gates (T47): each boss grants a module that opens an optional cache in another biome's hub

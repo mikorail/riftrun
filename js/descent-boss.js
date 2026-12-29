@@ -117,6 +117,7 @@ function rdBossHurt(b,dmg,wname,tag,kind){
   const floor=rdFloor(b);
   if(floor&&b.hp<=floor+.5)return 0;
   dmg=rdArmor(b,dmg,kind);
+  if(E.cut)dmg=E.cut(b,dmg);
   if(floor)dmg=Math.min(dmg,b.hp-floor);
   rdFill(b,wname==='Shatter'||parried?60:tag==='melee'||tag==='back'?dmg*.5:dmg*.15);
   return dmg;

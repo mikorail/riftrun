@@ -57,8 +57,8 @@ Claude writes the briefs and reviews the results. Implementing agents (Antigravi
 | [T47](T47-descent-modules.md) | Rift Descent step 7: modules and gates | T45 | M | done |
 | [T48](T48-descent-speedrun.md) | Rift Descent step 8: speedrun | T44 | M | done |
 | [T56](T56-descent-magpie.md) | Rift Descent secret boss: the Magpie | T48 | L | done |
-| [T57](T57-descent-echo.md) | Rift Descent finale: the Echo | T56 | L | in progress |
-| [T58](T58-descent-events.md) | Rift Descent events | T57 | M | waiting |
+| [T57](T57-descent-echo.md) | Rift Descent finale: the Echo | T56 | L | done |
+| [T58](T58-descent-events.md) | Rift Descent events | T57 | M | in progress |
 | [T59](T59-descent-neon.md) | Rift Descent Neon biome and Signal Tyrant | T58 | L | waiting |
 | [T16](T16-weapon-feel.md) | Recoil, spray patterns, energy weapon | nothing | L | done |
 | [T17](T17-melee-primary.md) | Melee as a primary weapon | T16 | M | done |

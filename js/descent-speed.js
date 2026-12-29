@@ -46,12 +46,13 @@ const rdDelta=d=>`${d<0?'-':'+'}${Math.abs(d).toFixed(1)} s`;
 function rdSpeedTick(dt){
   const R=RD.sr,now=perf();
   // Wall time, not the clamped frame step. resumeGame sets last, so the pause menu is left out.
-  if(!R.done&&!P.dead&&R.last!==null)R.t+=now-R.last;
+  // The Magpie's nest is a detour: its time is left out, so runs with and without it compare.
+  if(!R.done&&!P.dead&&!RD.nest&&R.last!==null)R.t+=now-R.last;
   R.last=now;
   R.hold=keys.Backspace?R.hold+dt:0;
   if(R.hold>=RD_HOLD){rdClear();startMatch();RD.sr.last=perf();tone(700,350,.2,.14,'square');return true}
   if(R.done||P.dead)return false;
-  const node=RD.trap?-1:RD.room,at=[node,...P.p.map(v=>Math.round(v*10))];
+  const node=RD.trap?-1:RD.echo?-2:RD.nest?-3:RD.room,at=[node,...P.p.map(v=>Math.round(v*10))];
   while(R.path.length<RD_GHOSTMAX*4&&R.path.length/4<=R.t*RD_GHOSTHZ)R.path.push(...at);
   const G=R.best&&R.best.g,x=R.t*RD_GHOSTHZ,i=Math.floor(x)*4;
   R.ghost.visible=!!G&&G[i]===node&&i+3<G.length;
@@ -66,13 +67,15 @@ function rdSpeedTick(dt){
 function rdSpeedSplit(){
   const R=RD.sr,k=R.splits.length,b=R.best&&R.best.splits[k];
   R.splits.push(R.t);
-  R.note=`${RD_BIOMES[RD.seq[RD.room].bio].n} <b>${rdFmt(R.t)}${b?` (${rdDelta(R.t-b)})`:''}</b>`;
+  R.note=`${RD.echo?'Echo':RD_BIOMES[RD.seq[RD.room].bio].n} <b>${rdFmt(R.t)}${b?` (${rdDelta(R.t-b)})`:''}</b>`;
   return ` · ${rdFmt(R.t)}${b?` (${rdDelta(R.t-b)})`:''}`;
 }
+// A best from before the Echo has a split less and ends earlier, so the first finished run replaces it.
+const rdComparable=R=>!!R.best&&R.best.splits.length>=R.splits.length;
 // From rdSettle on a win. Only a finished run sets a best and leaves a ghost.
 function rdSpeedFinish(){
-  const R=RD.sr;if(R.done)return;R.done=true; // already set if a finale followed the last boss
-  if(R.best&&R.best.t<=R.t)return;
+  const R=RD.sr;if(R.done)return;R.done=true;
+  if(rdComparable(R)&&R.best.t<=R.t)return;
   R.isNew=true;
   RDSR.seeds[R.code]={t:R.t,splits:R.splits.slice(),at:Date.now(),g:R.path};
   Object.keys(RDSR.seeds).sort((a,b)=>RDSR.seeds[b].at-RDSR.seeds[a].at).forEach((k,i)=>{if(i>=RD_SEEDS)delete RDSR.seeds[k];else if(i>=RD_GHOSTS)delete RDSR.seeds[k].g});
@@ -81,7 +84,7 @@ function rdSpeedFinish(){
 function rdSpeedResult(){
   const R=RD.sr,b=R.best;
   if(!R.done)return ` · Speedrun ${R.code} · ${rdFmt(R.t)}`;
-  return ` · Speedrun ${R.code} · ${rdFmt(R.t)} · ${R.isNew?'new best'+(b?` (${rdDelta(R.t-b.t)})`:''):`best ${rdFmt(b.t)}`}`;
+  return ` · Speedrun ${R.code} · ${rdFmt(R.t)} · ${R.isNew?'new best'+(rdComparable(R)?` (${rdDelta(R.t-b.t)})`:''):`best ${rdFmt(b.t)}`}`;
 }
 // Part of the line under the health bar.
 function rdSpeedHud(){

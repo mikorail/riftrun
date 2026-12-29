@@ -162,8 +162,8 @@ function rdCoat(b,n){
   const E=b.rd;if(!b.alive)return;E.coat=Math.min(1,(E.coat||0)+n);E.coatT=6;
   const big=b.boss,splats=E.splats||(E.splats=[]);
   while(splats.length<Math.ceil(E.coat*RDW_MAXSPLATS)){const s=new THREE.Mesh(RDW_GEO.splat,RDW_MAT.paint),a=Math.random()*6.283;
-    const r=big?1.15:E.type==='drone'?.45:.32,y=big?.6+Math.random()*4.6:E.type==='drone'?.55+Math.random()*.55:.35+Math.random()*1.55;
-    s.scale.set((big?2.6:1)*(.7+Math.random()*.9),(big?2.6:1)*(.6+Math.random()*.8),.35);
+    const wide=big&&E.type!=='echo',r=wide?1.15:E.type==='drone'?.45:.32,y=wide?.6+Math.random()*4.6:E.type==='drone'?.55+Math.random()*.55:.35+Math.random()*1.55;
+    s.scale.set((wide?2.6:1)*(.7+Math.random()*.9),(wide?2.6:1)*(.6+Math.random()*.8),.35);
     // Every other one lands on a Charger's shield, which would otherwise hide the coat from the front.
     if(E.shield&&E.shield.visible&&splats.length%2)s.position.set((Math.random()-.5)*.8,1+(Math.random()-.5)*1.1,-.66);
     else{s.position.set(Math.sin(a)*r,y,Math.cos(a)*r);s.rotation.y=a}

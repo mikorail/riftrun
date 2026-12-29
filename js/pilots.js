@@ -222,6 +222,7 @@ function addPilotWeapon(B,arr,kind,cols,isBow){
     }
   };
 
+  if(kind==='none')return; // empty hands
   if(kind==='bow'){
     // Compound bow held vertically in left hand
     put(a=>{

@@ -97,6 +97,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `descent-modules.js` | Descent modules (`S.rd.mods`), one per boss, and the optional gate in each hub's west alcove |
 | `descent-magpie.js` | Secret boss: Rift Feathers, the Nest, the Magpie, theft and recovery (`S.rd.magpie`) |
 | `descent-speed.js` | Speedrun: seed code and `rdGen`, clock and splits, ghost, hold to restart. Stored under `riftrun-speed`, not `riftrun` |
+| `descent-echo.js` | Rift Descent finale: the Echo, its hall `rdecho`, three phases and the parry duel |
 | `boot.js` | Starts everything. Must stay last |
 
 ## Rules
@@ -175,7 +176,8 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 - Map layouts use the seeded `srand()`. Using `Math.random()` there would change the map every load.
 - Rift Descent meta (`descent-meta.js`): `S.rd` holds banked souls, the dropped pile (`drop.room` is a depth, `RD.depth`, not a node) and unlock ranks. Unlocks are copied to `RD.up` when a run starts; use `rdBaseHp()` and `rdMaxCh()`, not 120 or 2. In a run change `P.maxHp` only through `rdSetMax()`, where Glass, Hollow Heart and the shrine health price add up. `rdSettle` runs once per run, on a win or a death. Leaving a run banks nothing. Shield damage with `rdPlate`.
 - Descent module gates lead to optional rewards only, never to anything a run needs. A gate's barrier is taken away with `rdBreak` (moved), not spliced out of `solids`, mid-room.
-- What can follow the third boss is a list, `RD_FINALES` (`descent.js`). Add an entry there; each boss arena has `exits` for its doors, and the last one beaten ends in `rdRunWon()`.
+- What can follow the third boss is a list, `RD_FINALES` (`descent.js`); each boss arena has `exits` for its doors. There is no door out: the Echo (`descent-echo.js`) is always ready and beating it ends the run in `rdRunWon()`. A new finale goes before it in the order and must lead on to `rdFinaleOffer()`.
+- A Descent boss with `rd.cut(b,dmg)` changes damage before the phase floor clamps it. Enemy bolts from `rdShoot` can carry `q.w.onHit`, run when they hit the player.
 - The Magpie takes `WEAP`/`LO`/ammo slots out mid-fight and `rdLootReturn()` puts them back. Don't assume the loadout's length or order is fixed during a run.
 - Moving boxes already in `solids` needs `_gHalf=0` afterwards, or the collision grid keeps them where they were.
 - A Descent run is `RD.seq`, rolled by `rdSequence()`: biomes in random order, six nodes each (hub, two wings, market, vault, boss). `RD.room` is the node you are in, `RD.depth` (0 to 11) sets difficulty and soul piles, `RD.bi` is the biome's place in the run. `RD_LINKS` says which nodes connect, and a room needs one door spot per link. Rooms are reloaded on every visit, so anything that must last goes on the `RD.seq` node, not on `RD`. `RDMAPS` indices are fixed per room, so never assume Cinder comes first.
