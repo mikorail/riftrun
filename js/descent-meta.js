@@ -1,4 +1,4 @@
-/* ---------- Rift Descent meta: scrap and the market, the field tonic, souls and unlocks. Only S.rd is saved ---------- */
+/* ---------- Rift Descent meta: scrap and the market, the field tonic, souls and unlocks. Only S.rd is saved (module gates: descent-modules.js) ---------- */
 const RD_PRICE={relic:60,gun:90,tonic:30},RD_TONICS=2,RD_TONIC_HP=45,RD_KEEP=.3;
 const RD_UNLOCKS=[
   {id:'hp',n:'+15 max health',cost:[80,180,320]},
@@ -7,7 +7,7 @@ const RD_UNLOCKS=[
 ];
 const rdBaseHp=()=>120+15*(RD.up?RD.up.hp:0);
 
-function rdMetaStart(){Object.assign(RD,{up:{...S.rd.up},scrap:0,souls:0,tonic:RD_TONICS,heal:0,shield:0,settled:false,gain:0,left:0})}
+function rdMetaStart(){Object.assign(RD,{up:{...S.rd.up},scrap:0,souls:0,tonic:RD_TONICS,heal:0,shield:0,settled:false,gain:0,left:0,newMods:[]})}
 
 /* drops, once per enemy death */
 function rdLoot(b){
@@ -26,7 +26,7 @@ function rdSettle(win){
   if(!win)S.rd.drop=RD.left?{n:RD.left,room:RD.depth}:null;
   saveS();
 }
-const rdResult=()=>RD.settled?` · ${RD.gain} souls banked${RD.left?` · ${RD.left} left in room ${RD.depth+1}`:''}`:'';
+const rdResult=()=>RD.settled?` · ${RD.gain} souls banked${RD.left?` · ${RD.left} left in room ${RD.depth+1}`:''}${RD.newMods.map(n=>` · ${n} unlocked`).join('')}`:'';
 const RD_SOULMAT=new THREE.MeshBasicMaterial({color:0x9fe8ff});
 // The pile from an earlier death, on a floor spot of the room at that depth.
 function rdOrbPlace(s){
@@ -103,7 +103,7 @@ function rdMetaMenu(){
   $('rdsouls').innerHTML=`<b>Souls · ${S.rd.souls}</b>${d?`${d.n} more wait in room ${d.room+1}. Reach them before you die again.`:'A win banks all you collect. A death banks 30% and leaves the rest where you fell.'}`;
   $('rdunlocks').innerHTML='<b>Unlocks</b>'+RD_UNLOCKS.map(u=>{const have=S.rd.up[u.id],cost=u.cost[have],max=u.cost.length;
     // aria-disabled keeps the row reachable by keyboard and pad
-    return `<button class="opt unlock" data-u="${u.id}" aria-disabled="${cost===undefined||S.rd.souls<cost}"><span>${u.n}${max>1?`<small>Rank ${have} of ${max}</small>`:''}</span><em>${cost===undefined?'Owned':cost}</em></button>`}).join('');
+    return `<button class="opt unlock" data-u="${u.id}" aria-disabled="${cost===undefined||S.rd.souls<cost}"><span>${u.n}${max>1?`<small>Rank ${have} of ${max}</small>`:''}</span><em>${cost===undefined?'Owned':cost}</em></button>`}).join('')+rdModMenu();
 }
 $('rdunlocks').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;

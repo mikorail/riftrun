@@ -8,14 +8,14 @@ const rdBiomeNodes=()=>RD.seq.slice(RD.bi*RD_PER,(RD.bi+1)*RD_PER);
 const rdWingsDone=()=>rdBiomeNodes().every(s=>s.k!=='fight'||s.done);
 
 /* the hub and the vault: one outline each, built in every biome's colors */
-const RD_HUBFLOOR=[[-18,18,-28,28],[-32,32,-8,8],[-30,-18,14,26],[20,30,16,26],[18,20,18,24],[20,30,-26,-16],[18,20,-24,-18]];
+const RD_HUBFLOOR=[[-18,18,-28,28],[-32,32,-8,8],[-30,-18,14,26],[20,30,16,26],[18,20,18,24],[20,30,-26,-16],[18,20,-24,-18],[-22,-18,-18,-12],[-30,-22,-20,-10]]; // the last two: the module alcove
 function rdHubBuild(key,seed){
   const R=RDROOM[key],rand=srng(seed);rdShell(R,rand);
   addBox(0,0,-4,5,4,5,pc(2),'stone');addBox(0,4,-4,3,9,3,pc(0),'brick');rdDecal(0,13,-4,4.4,.5,4.4,pc(3));_pcon(0,13.5,-4,Math.PI/4,3,5,4,0,2.5,0,pc(1),'metal');
   rdDeck(-18,-12,-28,-18,3);rdStairs(-6,-23,-1,0,0,3,4);
   rdDeck(4,12,22,28,3);rdStairs(-2,25,1,0,0,3,4);
   rdPillar(-10,6,6);rdPillar(10,8,7);rdPillar(12,-6,5);
-  rdClutter(R,rand,14,rdKeep(R,RD_SHRINE,[0,-4],[19,21],[25,21],[19,-21],[25,-21],[16,-12],[7,-12],[-24,20]));
+  rdClutter(R,rand,14,rdKeep(R,RD_SHRINE,[0,-4],[19,21],[25,21],[19,-21],[25,-21],[16,-12],[7,-12],[-24,20],[-17,-15],[-26,-15]));
 }
 function rdVaultBuild(key,seed){
   const R=RDROOM[key],rand=srng(seed);rdShell(R,rand);
@@ -138,6 +138,7 @@ function rdExplorePlace(s){
     // the turret: its bolts are the only thing that trips the switch
     keep(rdSolid(g,7,0,-12,.9,1.1,.9,RD_BARS));
     const orb=rdtBox(g,.5,.5,.5,7,1.45,-12,RDT_MAT.iron);X.turret={orb,p:[7,0,-12],team:1,name:'Rune turret',rd:{dmg:1}};
+    rdModPlace(s,X,cache);
     cache('got2',26,0,-21,'CACHE',()=>{const r=RD_RELICS[(RD.rng()*RD_RELICS.length)|0],k=rdGive(r.id,1);RD.pearls++;banner(`Secret · ${r.n}${k>1?' ×2':''} and a pearl`)});
   }else{
     cache('chest',0,1.5,-14,'VAULT',()=>{RD.scrap+=80;rdOffer();RD.picks=2;rdRelicPanel();banner('Vault · 80 scrap and two relics')});
@@ -177,7 +178,7 @@ function rdHubTick(dt,s){
 // From rdTick, in the hub and the vault.
 function rdExploreTick(dt){
   const X=RD.ex;if(!X)return;const s=RD.seq[RD.room];
-  if(s.k==='hub')rdHubTick(dt,s);
+  if(s.k==='hub'){rdHubTick(dt,s);rdModTick(dt,s)}
   for(let i=X.caches.length-1;i>=0;i--){const c=X.caches[i];c.gem.rotation.y+=dt*2;
     if(RD.phase!=='doors'||hyp(P.p[0]-c.x,P.p[2]-c.z)>1.5||Math.abs(P.p[1]-c.y)>1.2)continue;
     s[c.got]=true;X.g.remove(c.o);freeGeo(c.o);X.caches.splice(i,1);burst([c.x,c.y+1.1,c.z],0xd9a8ff,20,6,.6);tone(523,1568,.6,.18,'triangle');c.take();
@@ -210,5 +211,6 @@ function rdDrawMap(g,N){
     text(i===here?'You are here':s.done?'Cleared':!s.seen?'Not visited':s.k==='fight'?'Not cleared':s.k==='vault'&&!s.chest?'Chest unopened':'Visited',x,y+30,19,'#c4d0e4');
   });
   text(`Secrets ${found} of 3`,450,800,28,'#d9a8ff');
+  const [gate,col]=rdModMapLine(H);text(gate,450,845,24,'#'+col.toString(16).padStart(6,'0'));
   return true;
 }

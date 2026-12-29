@@ -453,9 +453,10 @@ function rdDoor([x,z,turn],kind,info,to){
 function rdDoors(){rdDoorsFree();const fight=RD.seq[RD.room].k==='fight',k=fight?['weapon',RD.rng()<.5?'relic':'heal']:['relic','heal'];if(RD.rng()<.5)k.reverse();const d=rdRoomNow().doors;rdDoor(d[0],k[0]);rdDoor(d[1],k[1]);rdSecretDoor()}
 function rdCleared(){
   clearProjs();P.hp=Math.min(P.maxHp,P.hp+(P.maxHp-P.hp)*.15);
+  const mod=RD.seq[RD.room].k==='boss'?rdModGrant(RD.seq[RD.room].boss):'';
   if(RD.room===RD.seq.length-1){RD.phase='done';P.result='win';P.endT=1.6;rdSettle(true);banner('Rift cleared');return}
   if(RD.seq[RD.room].k==='boss'){ // on to the next biome, patched up
-    P.hp=Math.min(P.maxHp,P.hp+(P.maxHp-P.hp)*.6);RD.tonic=RD_TONICS;rdOffer();banner(`${RD_BIOMES[RD.seq[RD.room].bio].n} cleared · tonic refilled`)}
+    P.hp=Math.min(P.maxHp,P.hp+(P.maxHp-P.hp)*.6);RD.tonic=RD_TONICS;rdOffer();banner(`${RD_BIOMES[RD.seq[RD.room].bio].n} cleared · tonic refilled${mod?` · ${mod} unlocked`:''}`)}
   else{if(RD.seq[RD.room].keyed)rdKeyDrop(); // a safety net: the Keybearer's death has normally done this
     if(RD.depth===0)rdOfferOmens();else{RD.phase='doors';rdDoors();banner('Room clear · pick a reward')}}
   tone(400,900,.3,.14,'triangle');

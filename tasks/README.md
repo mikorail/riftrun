@@ -54,8 +54,8 @@ Claude writes the briefs and reviews the results. Implementing agents (Antigravi
 | [T44](T44-descent-biomes.md) | Rift Descent step 4: Frost and Mire | T43 | L | done |
 | [T45](T45-descent-explore.md) | Rift Descent step 5: keys and secrets | T44 | L | done |
 | [T46](T46-descent-shrines.md) | Rift Descent step 6: price shrines | T43 | S | done |
-| [T47](T47-descent-modules.md) | Rift Descent step 7: modules and gates | T45 | M | in progress |
-| [T48](T48-descent-speedrun.md) | Rift Descent step 8: speedrun | T44 | M | waiting |
+| [T47](T47-descent-modules.md) | Rift Descent step 7: modules and gates | T45 | M | done |
+| [T48](T48-descent-speedrun.md) | Rift Descent step 8: speedrun | T44 | M | in progress |
 | [T16](T16-weapon-feel.md) | Recoil, spray patterns, energy weapon | nothing | L | done |
 | [T17](T17-melee-primary.md) | Melee as a primary weapon | T16 | M | done |
 | [T18](T18-fix-grip.md) | Fix the hand/grip anatomy on held weapons | nothing | S | done |
