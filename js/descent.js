@@ -106,6 +106,7 @@ function rdShell(R,rand,banner){
     if(i%3)_pcyl(x,-8,z,t,r*(.08+rand()*.3),r,h,5+(rand()*3|0),0,h/2,0,c,'',0,0,0,false,false);
     else for(let k=0,y=0,w=r*1.2;k<3;k++,w*=.65){const e=h*(.55-k*.14);_pbox(x,-8+y,z,t+k*.3,w,e,w*.8,(rand()-.5)*w*.3,e/2,0,c,'',0,0,0,false,false);y+=e}}
   for(let i=0;i<7;i++){const a=(i+rand()*.6)/7*Math.PI*2,d=HALF*(1.5+rand()*.3),x=Math.cos(a)*d,z=Math.sin(a)*d,h=30+rand()*18;if(B)B.near(x,z,h);else prop.chimney(x,-8,z,h,i%2===0)}
+  rdaScenery(R);
 }
 
 // Seeded cover and litter over the floor. keep holds spots to leave clear.
@@ -238,7 +239,7 @@ function rdSpot(fly){
 function rdEnemy(type){
   const E=RD_FOE[type],p=rdSpot(E.fly),elite=rdEliteRoll(),name=elite?`★ ${RD_TRAITS[elite]} ${E.n.split(' ').pop()}`:E.n; // short: a name tag holds about 17 letters
   const hp=E.hp*(1+.15*(RD.depth%4))*(1+.35*RD.bi)*(RD.om.swarm?.5:1)*(elite?2:1),sc=E.sc*(elite?1.25:1);
-  const sk=SHOOTERS.find(s=>s.b===E.body)||SHOOTERS[0],mesh=E.build?E.build():makeHuman(sk,false,1,{kind:E.gear,rank:''});const tag=nameTag(name,TEAMC[1]);if(E.fly||E.build)tag.position.y=2.2;if(!E.bare||elite)mesh.add(tag);
+  const sk=SHOOTERS.find(s=>s.b===E.body)||SHOOTERS[0],mesh=E.build?E.build():makeHuman(sk,false,1,{kind:E.gear,rank:''});const tag=nameTag(name,TEAMC[1]);if(E.fly||E.build)tag.position.y=E.tagY||2.2;if(!E.bare||elite)mesh.add(tag);
   let shield=null;
   if(type==='charger'){shield=new THREE.Mesh(new THREE.BoxGeometry(1,1.35,.1),RD_SHIELD);shield.position.set(0,1,-.6);mesh.add(shield);
     for(const s of [-1,1]){const h=new THREE.Mesh(new THREE.ConeGeometry(.08,.4,6),RD_SHIELD);h.position.set(s*.22,2.15,0);h.rotation.z=-s*.5;mesh.add(h)}}

@@ -2,7 +2,7 @@
 const RD_SWARMLIT=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),RD_SWARMGLOW=new THREE.MeshBasicMaterial({vertexColors:true}),
   RD_SWARMWING=new THREE.MeshBasicMaterial({color:0xbfe8ff,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false});
 // shell, underside, limbs, spikes, glow. None of them gold: gold means parry.
-const RD_HIDES=[[0x7a2c9c,0x35143f,0x231029,0xe8dcc0,0xff4fd8],[0x2f7d4f,0x123523,0x0d2418,0xd8ead0,0x7dff5a],[0xa8283c,0x40101a,0x2a0a12,0xf0d8d0,0xff6a5a],[0x1f6f8c,0x0c2c3a,0x081e28,0xd0e8f0,0x4ff0ff]];
+const RD_HIDES=[[0x5a4470,0x3a2c4c,0x3c3050,0x8a6a96,0xff6ad8],[0x6a7a38,0x46522a,0x55642e,0xc8bc78,0xd8ff5a],[0x94303a,0x5a1c26,0x74242c,0xe0d0a8,0xff7a5a],[0x2f7c78,0x1a4648,0x1c4a50,0xc8d4dc,0x5ff2e0]];
 const RD_SHELL=0,RD_UNDER=1,RD_LIMB=2,RD_SPIKE=3,RD_LIT=4;
 const _rsGeo=new Map();let _rsCount=0;
 
@@ -40,74 +40,76 @@ function _rsPivot(parent,key,parts,hide,at){const g=_rsMesh(key,parts,hide);g.po
 
 /* each builder fills the body and returns its moving parts. All face -z and keep to about 2 units tall */
 const RD_SWARMKINDS=[
-  // Skitter: a low armored beetle on six legs with shears for a mouth.
+  // Skitter: a heavy beetle, its shell halves lifted, big hooked shears.
   function skitter(body,h,k){
     body.add(_rsMesh(k+'body',()=>{const P=[
-      _rsBall(.5,RD_UNDER,[0,.78,.1],[1.05,.6,1.45]),
-      _rsBall(.52,RD_SHELL,[-.2,.98,.18],[.62,.62,1.35],[0,.12,.28]),_rsBall(.52,RD_SHELL,[.2,.98,.18],[.62,.62,1.35],[0,-.12,-.28]),
-      _rsBall(.34,RD_SHELL,[0,1.02,-.48],[1.25,.75,.85]),_rsBall(.28,RD_LIMB,[0,1.02,-.78],[1,.85,.9]),
-      _rsSeg([0,1.2,-.5],[0,1.2,.75],.045,.02,RD_LIT)];
-      for(let i=0;i<4;i++)P.push(_rsCone(.09,.42-i*.05,RD_SPIKE,[0,1.34-i*.04,-.2+i*.28],[.55,0,0]));
-      for(const s of [-1,1]){P.push(_rsBall(.1,RD_LIT,[s*.17,1.13,-.98]),_rsBall(.055,RD_LIT,[s*.29,1.06,-.9]));
-        P.push(..._rsLimb([[s*.15,1.2,-.9],[s*.34,1.62,-1.12],[s*.5,1.7,-1.5]],.04,RD_LIMB));
-        for(const z of [-.12,.24,.6])P.push(_rsBall(.06,RD_LIT,[s*.46,.96,z]))}
+      _rsBall(.48,RD_UNDER,[0,.7,.15],[1.05,.7,1.35]),_rsBall(.4,RD_SHELL,[0,.82,-.4],[1.25,.75,.8]),_rsBall(.26,RD_SHELL,[0,.76,-.72],[1.15,.8,.9]),
+      _rsBall(.6,RD_SHELL,[-.45,1.28,.26],[.5,.95,1.3],[.3,.1,.75]),_rsBall(.6,RD_SHELL,[.45,1.28,.26],[.5,.95,1.3],[.3,-.1,-.75]),_rsBall(.34,RD_SHELL,[0,1.02,.2],[1.1,.7,1.5]),
+      _rsCone(.14,.5,RD_SHELL,[-.55,1.55,-.3],[-.5,0,.5]),_rsCone(.14,.5,RD_SHELL,[.55,1.55,-.3],[-.5,0,-.5]),
+      _rsSeg([0,1.04,-.4],[0,1.02,.7],.05,.04,RD_LIT)];
+      for(const s of [-1,1]){P.push(_rsBall(.075,RD_LIT,[s*.17,.86,-.93]),_rsSeg([s*.14,1,-.5],[s*.34,.98,.1],.028,.02,RD_LIT))}
+      for(let i=0;i<4;i++)P.push(_rsBall(.3-i*.03,RD_UNDER,[0,.72,.3+i*.16],[1.15,.7,.45]));
       return P},h));
     const legs=[],jaws=[];
     for(const s of [-1,1]){
-      [-.38,.12,.6].forEach((z,i)=>legs.push({o:_rsPivot(body,k+'leg'+s+i,()=>[..._rsLimb([[0,0,0],[s*.48,.34,(i-1)*.18],[s*.76,-.74,(i-1)*.42]],.085,RD_LIMB),_rsCone(.05,.2,RD_SPIKE,[s*.5,.45,(i-1)*.18])],h,[s*.38,.76,z]),s,ph:i*2.1+(s>0?Math.PI:0)}));
-      jaws.push({o:_rsPivot(body,k+'jaw'+s,()=>[..._rsLimb([[0,0,0],[s*.24,-.04,-.28],[s*.04,-.08,-.56]],.085,RD_SPIKE)],h,[s*.14,.9,-.9]),s});
+      [-.38,.12,.6].forEach((z,i)=>legs.push({o:_rsPivot(body,k+'leg'+s+i,()=>[..._rsLimb([[0,0,0],[s*.5,.28,(i-1)*.2],[s*.72,-.28,(i-1)*.34],[s*.8,-.66,(i-1)*.42]],.13,RD_LIMB),_rsCone(.07,.2,RD_SPIKE,[s*.52,.4,(i-1)*.2])],h,[s*.36,.66,z]),s,ph:i*2.1+(s>0?Math.PI:0)}));
+      jaws.push({o:_rsPivot(body,k+'jaw'+s,()=>[..._rsLimb([[0,0,0],[s*.26,-.08,-.3],[s*.18,-.22,-.56],[-s*.03,-.3,-.64]],.11,RD_SPIKE)],h,[s*.16,.7,-.88]),s});
     }
     return {legs,jaws};
   },
-  // Stinger: reared up on four legs, claws forward, a lit sting curled over its head.
+  // Stinger: a spined scorpion, heavy pincers out, a crystal sting held high.
   function stinger(body,h,k){
     body.add(_rsMesh(k+'body',()=>{const P=[
-      _rsBall(.34,RD_UNDER,[0,.72,.2],[1,.75,1.15]),_rsBall(.3,RD_SHELL,[0,1.02,-.05],[1.05,1.1,.8],[-.35,0,0]),
-      _rsBall(.27,RD_SHELL,[0,1.34,-.28],[1.1,.8,.95]),_rsCone(.2,.46,RD_SPIKE,[0,1.66,-.22],[.5,0,0],[1,1,.45])];
-      for(const s of [-1,1]){P.push(_rsBall(.085,RD_LIT,[s*.13,1.4,-.53]),_rsBall(.05,RD_LIT,[s*.24,1.31,-.48]),_rsCone(.07,.3,RD_SPIKE,[s*.09,1.18,-.5],[Math.PI-.25,0,-s*.2]),_rsCone(.11,.4,RD_SHELL,[s*.34,1.18,.02],[0,0,-s*.85]))}
+      _rsBall(.46,RD_SHELL,[0,.82,.05],[1.15,.72,1.1]),_rsBall(.36,RD_UNDER,[0,.66,.2],[1.1,.65,1.2]),_rsBall(.27,RD_SHELL,[0,.8,-.46],[1.15,.85,.9])];
+      for(const [x,z] of [[-.3,-.15],[.3,-.15],[-.36,.22],[.36,.22],[0,.02],[-.16,.4],[.16,.4],[0,-.3]])P.push(_rsCone(.085,.28,RD_SPIKE,[x,1.14-Math.abs(x)*.3,z],[z*.6,0,-x*.9]));
+      for(const s of [-1,1])P.push(_rsBall(.06,RD_LIT,[s*.13,.9,-.7]),_rsCone(.06,.28,RD_SPIKE,[s*.11,.58,-.68],[Math.PI-.2,0,-s*.25]));
       return P},h));
     const legs=[],jaws=[];
     for(const s of [-1,1]){
-      [-.02,.42].forEach((z,i)=>legs.push({o:_rsPivot(body,k+'leg'+s+i,()=>_rsLimb([[0,0,0],[s*.45,.3,(i-.35)*.3],[s*.66,-.7,(i-.35)*.7]],.09,RD_LIMB),h,[s*.24,.72,z]),s,ph:i*Math.PI+(s>0?Math.PI:0)}));
-      jaws.push({o:_rsPivot(body,k+'claw'+s,()=>[..._rsLimb([[0,0,0],[s*.34,-.14,-.14],[s*.3,.04,-.52]],.085,RD_LIMB),_rsBall(.14,RD_SHELL,[s*.3,.05,-.56],[1,.75,1.2]),
-        _rsCone(.07,.4,RD_SPIKE,[s*.24,.11,-.83],[-Math.PI/2,0,s*.18]),_rsCone(.06,.34,RD_SPIKE,[s*.38,-.01,-.8],[-Math.PI/2,0,-s*.18])],h,[s*.26,1.08,-.16]),s});
+      [0,.38].forEach((z,i)=>legs.push({o:_rsPivot(body,k+'leg'+s+i,()=>[..._rsLimb([[0,0,0],[s*.46,.28,(i-.3)*.3],[s*.72,-.2,(i-.3)*.55],[s*.8,-.66,(i-.3)*.7]],.11,RD_LIMB),_rsCone(.05,.18,RD_SPIKE,[s*.48,.4,(i-.3)*.3])],h,[s*.34,.68,z]),s,ph:i*Math.PI+(s>0?Math.PI:0)}));
+      jaws.push({o:_rsPivot(body,k+'claw'+s,()=>[..._rsLimb([[0,0,0],[s*.4,.14,-.14],[s*.44,.04,-.48]],.12,RD_LIMB),_rsBall(.2,RD_SHELL,[s*.46,.05,-.6],[.95,.8,1.3]),
+        _rsCone(.1,.46,RD_SPIKE,[s*.36,.08,-.96],[-Math.PI/2,0,-s*.25]),_rsCone(.09,.4,RD_SPIKE,[s*.6,0,-.93],[-Math.PI/2,0,s*.3]),_rsCone(.06,.2,RD_SPIKE,[s*.58,.22,-.56],[0,0,-s*.6])],h,[s*.3,.82,-.3]),s});
     }
-    const tail=_rsPivot(body,k+'tail',()=>{const pts=[[0,0,0],[0,.22,.42],[0,.72,.56],[0,1.14,.3],[0,1.24,-.12]],P=[];
-      for(let i=1;i<pts.length;i++)P.push(_rsSeg(pts[i-1],pts[i],.15-i*.02,.13-i*.02,RD_SHELL),_rsBall(.17-i*.022,i%2?RD_LIMB:RD_SHELL,pts[i]));
-      P.push(_rsBall(.17,RD_LIT,[0,1.2,-.26],[.85,.85,1.1]),_rsCone(.08,.42,RD_SPIKE,[0,1.03,-.48],[-2.15,0,0]));return P},h,[0,.74,.46]);
+    const tail=_rsPivot(body,k+'tail',()=>{const pts=[[0,0,0],[0,.3,.45],[0,.8,.62],[0,1.3,.45],[0,1.55,.05],[0,1.5,-.35]],P=[];
+      for(let i=1;i<pts.length;i++)P.push(_rsSeg(pts[i-1],pts[i],.17-i*.015,.155-i*.015,i%2?RD_SHELL:RD_LIMB),_rsBall(.2-i*.018,RD_SHELL,pts[i]),_rsCone(.05,.18,RD_SPIKE,[0,pts[i][1]+.14,pts[i][2]+.08],[.6,0,0]));
+      P.push(_rsBall(.16,RD_LIT,[0,1.44,-.5],[.85,.9,1.2]),_rsCone(.11,.44,RD_LIT,[0,1.28,-.76],[-2.1,0,0]));return P},h,[0,.82,.45]);
     return {legs,jaws,tail};
   },
-  // Maw: mostly mouth, on two bent hind legs, with a back full of glowing sacs.
+  // Maw: nearly all mouth, on two heavy hind legs with a tail behind.
   function maw(body,h,k){
     body.add(_rsMesh(k+'body',()=>{const P=[
-      _rsBall(.58,RD_SHELL,[0,1.06,.14],[1.1,.92,1]),_rsBall(.46,RD_UNDER,[0,.82,-.12],[1.1,.75,1]),
-      _rsBall(.3,RD_LIMB,[0,.98,-.5],[1.35,.8,.55])];
-      for(const [x,y,z,r] of [[-.3,1.52,.22,.19],[.18,1.62,.3,.23],[.4,1.34,.42,.14],[-.06,1.4,.6,.13]])P.push(_rsBall(r,RD_LIT,[x,y,z]),_rsBall(r*1.05,RD_LIMB,[x,y-r*.55,z],[1,.6,1]));
-      for(let i=-3;i<=3;i++)P.push(_rsCone(.055,.24-Math.abs(i)*.02,RD_SPIKE,[i*.13,1.16-i*i*.008,-.68+i*i*.018],[Math.PI,0,0]));
-      for(const s of [-1,1]){P.push(_rsBall(.15,RD_UNDER,[s*.34,1.45,-.36]),_rsBall(.09,RD_LIT,[s*.36,1.47,-.49]),_rsCone(.09,.4,RD_SPIKE,[s*.55,1.45,0],[0,0,-s*.9]));
-        P.push(..._rsLimb([[s*.4,.9,-.3],[s*.66,.55,-.46],[s*.6,.08,-.66]],.1,RD_LIMB),_rsBall(.11,RD_LIMB,[s*.6,.08,-.72],[1.2,.55,1.4]))}
+      _rsBall(.5,RD_SHELL,[0,1.32,-.18],[1.1,.7,1.15],[-.3,0,0]),_rsBall(.32,RD_SHELL,[0,1.36,-.7],[1.35,.55,.95],[-.3,0,0]),
+      _rsBall(.46,RD_SHELL,[0,1,.3],[1,1,1]),_rsBall(.34,RD_UNDER,[0,.82,.12],[1,.9,1]),_rsBall(.3,RD_LIMB,[0,1.02,-.3],[1.15,.75,.8]),
+      _rsSeg([0,.95,.55],[0,.72,1.1],.26,.13,RD_SHELL),_rsSeg([0,.72,1.1],[0,.95,1.5],.13,.01,RD_LIMB)];
+      for(const [x,y,z,r] of [[-.34,1.5,.34,.17],[.3,1.55,.4,.2],[.02,1.5,.62,.12]])P.push(_rsBall(r,RD_LIT,[x,y,z]),_rsBall(r*1.1,RD_LIMB,[x,y-r*.6,z],[1,.6,1]));
+      for(const [x,y,z] of [[0,1.72,-.2],[0,1.6,.15],[0,1.42,.72],[0,1.2,.95],[-.35,1.62,-.35],[.35,1.62,-.35]])P.push(_rsCone(.08,.28,RD_SPIKE,[x,y,z],[.4,0,-x*.8]));
+      for(let i=-3;i<=3;i++)P.push(_rsCone(.065,.32-Math.abs(i)*.03,RD_SPIKE,[i*.13,1.08+Math.abs(i)*.03,-.92+i*i*.032],[Math.PI,0,0]));
+      for(const s of [-1,1]){P.push(_rsBall(.1,RD_LIT,[s*.33,1.62,-.56]),_rsBall(.14,RD_SHELL,[s*.33,1.68,-.48],[1.2,.7,1]));
+        for(const z of [-.74,-.5])P.push(_rsCone(.06,.24,RD_SPIKE,[s*.46,1.08,z],[Math.PI,0,0]));
+        P.push(..._rsLimb([[s*.36,.92,-.15],[s*.55,.74,-.35],[s*.5,.55,-.5]],.07,RD_LIMB))}
       return P},h));
     const legs=[],jaws=[];
-    for(const s of [-1,1])legs.push({o:_rsPivot(body,k+'leg'+s,()=>[_rsBall(.24,RD_SHELL,[s*.08,.02,.02],[.8,1,1.25]),..._rsLimb([[0,0,0],[s*.26,.18,.42],[s*.34,-.72,-.02]],.13,RD_LIMB),_rsBall(.14,RD_LIMB,[s*.35,-.74,-.14],[1.2,.5,1.6])],h,[s*.44,.82,.36]),s,ph:s>0?.6:0});
-    jaws.push({o:_rsPivot(body,k+'chin',()=>{const P=[_rsBall(.4,RD_SHELL,[0,-.12,-.26],[1.2,.42,.85]),_rsBall(.28,RD_LIT,[0,-.02,-.22],[1.2,.18,.8])];
-      for(let i=-3;i<=3;i++)P.push(_rsCone(.05,.22,RD_SPIKE,[i*.125,.04,-.53+i*i*.02]));return P},h,[0,.86,-.22]),s:0});
+    for(const s of [-1,1])legs.push({o:_rsPivot(body,k+'leg'+s,()=>{const P=[_rsBall(.27,RD_SHELL,[s*.08,.02,0],[.8,1.1,1.25]),..._rsLimb([[0,0,0],[s*.16,-.2,-.3],[s*.22,-.55,.14],[s*.24,-.8,-.1]],.17,RD_LIMB),_rsBall(.15,RD_LIMB,[s*.24,-.82,-.18],[1.3,.5,1.4])];
+      for(const x of [-.1,0,.1])P.push(_rsCone(.045,.24,RD_SPIKE,[s*.24+x,-.86,-.42],[-Math.PI/2,0,0]));return P},h,[s*.4,.9,.28]),s,ph:s>0?.6:0});
+    jaws.push({o:_rsPivot(body,k+'chin',()=>{const P=[_rsBall(.38,RD_SHELL,[0,-.26,-.4],[1.2,.36,1.15],[.25,0,0]),_rsBall(.3,RD_UNDER,[0,-.14,-.34],[1.15,.22,1])];
+      for(let i=-3;i<=3;i++)P.push(_rsCone(.06,.3,RD_SPIKE,[i*.125,-.1,-.8+i*i*.028],[.2,0,0]));
+      for(const s of [-1,1])for(const z of [-.55,-.32])P.push(_rsCone(.05,.2,RD_SPIKE,[s*.42,-.08,z]));return P},h,[0,.96,-.16]),s:0});
     return {legs,jaws,hop:1};
   },
-  // Needler: a wasp that skims on blurred wings, striped tail down, needle out.
+  // Needler: an upright wasp with tall wings, a striped tail hooked under, a long lance of a needle.
   function needler(body,h,k){
     body.add(_rsMesh(k+'body',()=>{const P=[
-      _rsBall(.28,RD_SHELL,[0,1.28,-.05],[1,.95,1.1]),_rsBall(.23,RD_UNDER,[0,1.42,-.42],[1.15,.95,.9]),
-      _rsSeg([0,1.2,.18],[0,1,.36],.08,.1,RD_LIMB),
-      _rsBall(.27,RD_SHELL,[0,.93,.52],[1,1,1.1],[.6,0,0]),_rsBall(.245,RD_LIT,[0,.81,.68],[1,.55,.55],[.6,0,0]),
-      _rsBall(.22,RD_LIMB,[0,.7,.8],[1,1,1],[.6,0,0]),_rsBall(.17,RD_LIT,[0,.6,.9],[1,.55,.55],[.6,0,0]),
-      _rsCone(.12,.55,RD_SPIKE,[0,.4,1.04],[2.55,0,0]),_rsSeg([0,1.3,-.55],[0,1.08,-1.02],.05,.008,RD_SPIKE)];
-      for(const s of [-1,1]){P.push(_rsBall(.13,RD_LIT,[s*.17,1.47,-.57],[.85,1.1,.8],[0,s*.4,0]),..._rsLimb([[s*.1,1.6,-.5],[s*.26,1.92,-.66],[s*.42,1.9,-.9]],.03,RD_LIMB))}
+      _rsBall(.27,RD_SHELL,[0,1.38,-.02],[1,1.05,1]),_rsBall(.25,RD_SHELL,[0,1.66,-.34],[1.1,.95,.9]),_rsSeg([0,1.24,.14],[0,1.08,.3],.08,.09,RD_LIMB),
+      _rsSeg([0,1.18,-.3],[0,.72,-1.5],.055,.006,RD_SPIKE),_rsBall(.1,RD_LIMB,[0,1.18,-.3])];
+      [[1.02,.38,.25],[.84,.5,.27],[.65,.55,.26],[.47,.52,.22],[.33,.42,.17]].forEach(([y,z,r],i)=>P.push(_rsBall(r,i%2?RD_LIMB:RD_SHELL,[0,y,z],[1.05,.75,1])));
+      P.push(_rsCone(.09,.42,RD_SPIKE,[0,.13,.3],[2.8,0,0]));
+      for(const s of [-1,1]){P.push(_rsBall(.14,RD_LIT,[s*.17,1.7,-.5],[.8,1.15,.8],[0,s*.4,0]),..._rsLimb([[s*.08,1.86,-.42],[s*.2,2.2,-.5],[s*.42,2.18,-.72]],.028,RD_LIMB),_rsCone(.05,.2,RD_SPIKE,[s*.08,1.46,-.54],[Math.PI-.3,0,-s*.3]))}
       return P},h));
     const legs=[],wings=[];
     for(const s of [-1,1]){
-      [-.14,.14].forEach((z,i)=>legs.push({o:_rsPivot(body,k+'leg'+s+i,()=>_rsLimb([[0,0,0],[s*.34,-.12,(i-.5)*.3],[s*.42,-.6,(i-.5)*.46]],.055,RD_LIMB),h,[s*.18,1.14,z]),s,ph:i*2}));
-      const w=new THREE.Group();w.position.set(s*.16,1.5,.05);body.add(w);
-      for(const [len,y,z] of [[1,0,0],[.7,-.06,.3]]){const m=new THREE.Mesh(RD_WINGGEO,RD_SWARMWING);m.scale.set(s*len,1,len);m.position.set(0,y,z);w.add(m)}
+      [-.16,.12].forEach((z,i)=>legs.push({o:_rsPivot(body,k+'leg'+s+i,()=>_rsLimb([[0,0,0],[s*.38,-.1,-.2+i*.1],[s*.34,-.46,-.42+i*.2],[s*.4,-.66,-.5+i*.3]],.06,RD_LIMB),h,[s*.18,1.28,z]),s,ph:i*2}));
+      const w=new THREE.Group();w.position.set(s*.14,1.58,.04);body.add(w);
+      for(const [len,z,rz] of [[1.35,0,.75],[1.05,.22,.3]]){const m=new THREE.Mesh(RD_WINGGEO,RD_SWARMWING);m.scale.set(s*len,len,len*1.5);m.position.z=z;m.rotation.z=s*rz;w.add(m)}
       wings.push({o:w,s});
     }
     return {legs,jaws:[],wings,float:1};
@@ -119,7 +121,7 @@ const RD_WINGGEO=(()=>{const g=new THREE.BufferGeometry();
 
 // Takes the kinds and hides in turn, so a pack is always mixed. Not RD.rng: looks must not shift a seeded run.
 function rdSwarmMesh(){
-  const n=_rsCount++,kind=n%RD_SWARMKINDS.length,hide=(n+((n/RD_SWARMKINDS.length)|0))%RD_HIDES.length;
+  const n=_rsCount++,kind=n%RD_SWARMKINDS.length,hide=kind;
   const g=new THREE.Group(),body=new THREE.Group();g.add(body);
   const parts=RD_SWARMKINDS[kind](body,hide,`${kind}.${hide}.`);
   body.scale.setScalar(.94+(n*7%5)*.04);

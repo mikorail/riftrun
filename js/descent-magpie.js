@@ -191,38 +191,8 @@ function rdNestTick(dt){
 }
 
 /* the bird. A decoy is the same shape with an empty cage and no glint. */
-const RD_CROW=new THREE.MeshLambertMaterial({color:0x262c3c,emissive:0x0a0e1a}),RD_SHEEN=new THREE.MeshLambertMaterial({color:0x3c3a72,emissive:0x141238}),
-  RD_BEAK=new THREE.MeshLambertMaterial({color:0xc8d4e0,emissive:0x2a3440}),RD_PEEK=new THREE.MeshBasicMaterial({color:0x9ff4ff});
-function rdMagpieMesh(decoy){
-  const g=new THREE.Group(),body=new THREE.Group();g.add(body);
-  const box=(w,h,d,x,y,z,m,to)=>rdAdd(to||body,new THREE.BoxGeometry(w,h,d),m,x,y,z),cyl=(a,b,h,x,y,z,m,to)=>rdAdd(to||body,new THREE.CylinderGeometry(a,b,h,6),m,x,y,z);
-  for(const s of [-1,1]){
-    cyl(.09,.07,1.2,s*.45,1.05,.15,RD_CROW).rotation.x=-.3;cyl(.07,.1,.8,s*.45,.4,.1,RD_BEAK).rotation.x=.35;
-    for(const a of [-.5,0,.5,Math.PI])rdAdd(body,new THREE.ConeGeometry(.07,.55,4),RD_BEAK,s*.45-Math.sin(a)*.25,.08,-Math.cos(a)*.25).rotation.set(-Math.PI/2,a,0,'YXZ');
-  }
-  box(1.3,.3,.9,0,1.55,.05,RD_CROW);box(1.6,.35,1,0,3.35,.05,RD_CROW);
-  // the hoard cage: bars round the front of the chest
-  for(let i=0;i<9;i++){const a=(i/8-.5)*3.6;cyl(.035,.035,1.55,Math.sin(a)*.72,2.45,-Math.cos(a)*.72,RD_BEAK)}
-  for(const y of [1.75,2.45,3.15]){const t=rdAdd(body,new THREE.TorusGeometry(.73,.045,5,22,3.9),RD_BEAK,0,y,0);t.rotation.set(Math.PI/2,0,Math.PI*1.5-1.95)}
-  const back=rdAdd(body,new THREE.ConeGeometry(.85,2.4,7),RD_CROW,0,2.4,.75);back.rotation.x=2.9;
-  const hoard=new THREE.Group();hoard.position.set(0,2.45,-.1);body.add(hoard);
-  // ragged wings: blades of uneven length hung from each shoulder
-  const wings=[-1,1].map(s=>{const w=new THREE.Group();w.position.set(s*.8,3.3,.2);body.add(w);
-    box(1.6,.14,.2,s*.8,0,0,RD_CROW,w);box(1.5,.1,.16,s*2.2,-.1,.1,RD_CROW,w);
-    for(let i=0;i<8;i++){const len=[1.1,1.7,1.3,2.1,1.5,2.4,1.8,1.4][i],f=box(.3,len,.05,s*(.35+i*.36),-len/2-i*.015,.1+(i%2)*.09,i%3?RD_CROW:RD_SHEEN,w);f.rotation.z=s*(i*.06-.05)}
-    return w});
-  for(let i=0;i<5;i++){const f=box(.22,.06,1.8+(i%2)*.7,(i-2)*.24,1.6-(i%2)*.1,1.7,i%2?RD_SHEEN:RD_CROW);f.rotation.set(.35,(i-2)*.14,0)}
-  cyl(.16,.3,.9,0,3.8,-.2,RD_CROW).rotation.x=-.35;
-  const head=new THREE.Group();head.position.set(0,4.3,-.45);body.add(head);
-  rdAdd(head,new THREE.OctahedronGeometry(.45),RD_SHEEN,0,0,0).scale.set(1,.9,1.2);
-  rdAdd(head,new THREE.ConeGeometry(.2,1.3,4),RD_BEAK,0,-.08,-1).rotation.x=-Math.PI/2;
-  for(const s of [-1,1])rdAdd(head,new THREE.SphereGeometry(.08,6,5),RD_PEEK,s*.27,.1,-.34);
-  for(let i=0;i<4;i++)rdAdd(head,new THREE.ConeGeometry(.06,.6+i*.12,4),RD_CROW,(i-1.5)*.12,.45,.15+i*.06).rotation.x=.6+i*.12;
-  const u=g.userData={body,wings,head,hoard};
-  if(!decoy){u.glint=new THREE.Sprite(RD_GLINT);u.glint.position.set(.3,2.9,-.95);body.add(u.glint)}
-  const glow=u.glow=new THREE.Sprite(RD_GLOW);glow.position.set(0,2.6,-1.3);glow.scale.setScalar(4.2);glow.visible=false;g.add(glow);
-  return g;
-}
+const RD_CROW=new THREE.MeshLambertMaterial({color:0x34323c,emissive:0x0c0c14}),RD_SHEEN=new THREE.MeshLambertMaterial({color:0x3f6a68,emissive:0x102420}),
+  RD_BEAK=new THREE.MeshLambertMaterial({color:0xb89050,emissive:0x2c2010}),RD_PEEK=new THREE.MeshBasicMaterial({color:0x9ff4ff});
 function rdMagpie(){
   const b=rdBossMake('magpie','Rift Magpie',rdMagpieMesh(),[0,6,-14],3600,2.3,1.15,4.3,{ai:rdMagpieAI,die:rdMagpieDie,weak:rdCageHit,onHurt:rdMagHurt,cage:0,a:Math.PI,swoop:4,gun:3,decoys:0,opened:false,badgeY:5.6});
   return b;

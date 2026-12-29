@@ -77,18 +77,6 @@ function rdArenaTick(dt){
 }
 
 /* the Warden. Body and head boxes follow sc 2.6: about 2.3 m wide and 5.8 m tall. */
-function rdWardenMesh(){
-  const g=new THREE.Group(),add=(w,h,d,x,y,z,m,to)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;(to||g).add(o);return o};
-  for(const s of [-1,1]){add(.8,1.8,.9,s*.6,.9,0,RD_IRON);add(.95,.4,1.2,s*.6,.2,-.1,RD_PLATE);add(.9,.7,1.3,s*1.35,4,0,RD_PLATE)}
-  add(2.2,2.4,1.7,0,3,0,RD_IRON);add(1,.8,.1,0,2.8,-.9,RD_SLAG);add(2.4,.4,1.9,0,1.9,0,RD_PLATE);
-  add(1.3,1.2,1.3,0,4.9,0,RD_IRON);add(.9,.2,.1,0,5,-.68,RD_EYE);for(const s of [-1,1])add(.25,.9,.25,s*.55,5.7,0,RD_PLATE).rotation.z=-s*.35;
-  add(.45,2.2,.45,-1.7,2.9,0,RD_IRON);
-  const arm=new THREE.Group();arm.position.set(1.7,3.9,0);g.add(arm);add(.45,2.2,.45,0,-1,0,RD_IRON,arm);add(.3,.3,2.4,0,-2,-.8,RD_PLATE,arm);add(1,1.1,1,0,-2,-2.2,RD_PLATE,arm);
-  const vents=[-1,1].map(s=>{add(.8,1.1,.3,s*.55,3.1,.95,RD_PLATE);return add(.55,.8,.3,s*.55,3.1,1.15,RD_VENT)});
-  const glow=new THREE.Sprite(RD_GLOW);glow.position.set(0,3.4,-1.3);glow.scale.setScalar(4.5);glow.visible=false;g.add(glow);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(1.4,7.5,28,1,Math.PI/2-1.31,2.62),RD_MARK);ring.rotation.x=-Math.PI/2;ring.position.y=.62;ring.visible=false;g.add(ring);
-  g.userData={arm,vents,glow,ring};return g;
-}
 function rdWarden(){
   const mesh=rdWardenMesh(),u=mesh.userData,sk=SHOOTERS.find(s=>s.b==='heavy')||SHOOTERS[0];
   const b=rdFoe('warden','Furnace Warden','heavy',sk,mesh,[0,.06,-8],Math.round(4200*(1+.3*RD.bi)),2.6,{glow:u.glow,ai:rdWardenAI,die:rdWardenDie,ph:1,act:'',t:0,n:0,cd:2.5,open:0,bar:0,leap:null,swung:0});

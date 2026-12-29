@@ -6,6 +6,7 @@ Detailed briefs for other agents are in [tasks/README.md](tasks/README.md). That
 
 Written but not yet played:
 
+- Descent new looks from `CONCEPT_ART/` (`descent-art.js`, Swarmers in `descent-swarm.js`), smoke tested and seen only as still renders: walk, aim and death poses of the new Bulwark, Striker, Echo, Rival and Courier bodies, Swarmer leg and wing motion; check all six bosses for parts that float, clip or face backwards (Warden hammer swing and back vents, Matriarch crystal and halo, Leviathan jaw, Tyrant glaive, Echo shards, Magpie monocle), Spore Mortar and Null Jammer walking and dying, Bulwark, Striker, Prism Walker, Rival, Courier, Tinker, shrine altar, market keeper, vault chest, and the far scenery in each biome
 - Descent training drill: is the dash and parry lesson clear, is the bolt timing learnable, does the orb get in the way
 - Swarmer redo: do the four creatures read well in a fight, frame rate with 14 alive
 - Neon and Signal Tyrant (T59): the blackout parries, disc bounces, reaching the new decks, secret stage now missing when a run has no Cinder, backwards sign text in mirrored rooms

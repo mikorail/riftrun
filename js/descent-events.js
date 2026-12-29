@@ -39,7 +39,7 @@ function rdEventMesh(kind){
   const g=new THREE.Group(),m=rdEvMat(kind),P_=RD_EVPOST,box=(w,h,d,x,y,z,mat)=>rdAdd(g,new THREE.BoxGeometry(w,h,d),mat,x,y,z);
   const ring=rdAdd(g,new THREE.RingGeometry(1.5,1.7,28),m,0,.05,0);ring.rotation.x=-Math.PI/2;
   if(kind==='tinker'){
-    const sk=SHOOTERS[1]||SHOOTERS[0],man=makeHuman(sk,false,0,{kind:'rifle',rank:''});man.position.set(0,0,-.5);man.rotation.y=Math.PI;g.add(man);
+    const man=rdaTinkerFigure();man.position.set(0,0,-.5);man.rotation.y=Math.PI;g.add(man);
     box(1.9,.14,.8,0,.95,.35,P_);for(const s of [-1,1])box(.14,.9,.6,s*.8,.45,.35,P_);
     for(const [r,x,z,n] of [[.16,-.55,.35,8],[.11,-.15,.5,6]])rdAdd(g,new THREE.TorusGeometry(r,.045,5,n),m,x,1.07,z).rotation.x=Math.PI/2;box(.45,.1,.14,.5,1.07,.35,m);
   }else{
@@ -138,7 +138,7 @@ function rdEventDarkTick(E,dt){
 
 /* the Rival: a pilot with a rifle, a dash and two of your relics, each turned into something it does to you */
 function rdEventMan(type,name,sk,p,hp,rd){
-  const F=RD_FOE[type],mesh=makeHuman(sk,false,1,{kind:'rifle',rank:''});mesh.add(nameTag(name,TEAMC[1]));
+  const F=RD_FOE[type],mesh=F.look();mesh.add(nameTag(name,TEAMC[1]));
   const glow=new THREE.Sprite(RD_GLOW);glow.position.set(0,1.3,-.35);glow.scale.setScalar(2.4);glow.visible=false;mesh.add(glow);
   const b=rdFoe(type,name,'rifle',sk,mesh,p,Math.round(hp),F.sc,{glow,...rd});
   mesh.scale.setScalar(F.sc);botSize(b);b.r=Math.min(b.r,.44);animateHuman(mesh,{reset:true},0);
@@ -150,6 +150,7 @@ function rdRival(){
   const b=rdEventMan('rival','Rival Pilot',SHOOTERS[2]||SHOOTERS[0],rdSpot(false),RD_FOE.rival.hp*(1+.35*RD.bi)*(1+.1*(RD.depth%4)),
     {ai:rdRivalAI,cut:rdRivalCut,kit:kit.map(r=>r.id),cd:1.5,dashCD:2.5,dash:0,dd:[0,0],guardCD:4,guard:0,power:1,ledger:0,vol:0,shots:0,burst:0,age:0,rush:0});
   const E=b.rd;E.last=b.hp;E.plate=E.kit.includes('plate')?b.hpMax*.25:0;
+  rdaRivalDress(b.mesh);
   E.gems=E.kit.map((id,i)=>rdAdd(b.mesh,new THREE.OctahedronGeometry(.14),rdEvMat(i?'courier':'rival'),i?.6:-.6,2.1,0));
   E.buckle=rdAdd(b.mesh,new THREE.IcosahedronGeometry(1.15,1),new THREE.MeshBasicMaterial({color:0x9fe8ff,wireframe:true}),0,1.1,0);E.buckle.visible=false;
   banner(`It carries ${kit.map(r=>r.n).join(' and ')}`);
@@ -222,9 +223,7 @@ function rdRivalAI(b,dt){
 /* the Courier: never attacks, only runs. A prop, so it drops nothing of its own and no omen or venom touches it. */
 function rdCourier(){
   const b=rdEventMan('courier','Courier',SHOOTERS[3]||SHOOTERS[0],rdSpot(false),RD_FOE.courier.hp*(1+.35*RD.bi),{ai:rdCourierAI,prop:1,dash:0,dashCD:2,dd:[0,0],repath:0});
-  const pack=new THREE.Group();b.mesh.add(pack);
-  rdAdd(pack,new THREE.BoxGeometry(.6,.7,.4),RD_EVPOST,0,1.25,.38);rdAdd(pack,new THREE.BoxGeometry(.64,.16,.44),rdEvMat('courier'),0,1.45,.38);
-  rdAdd(pack,new THREE.OctahedronGeometry(.2),rdEvMat('courier'),0,1.85,.38);
+  rdaCourierPack(b.mesh);
   banner(`Catch the Courier · ${RD_COURIERT} s`);
 }
 // The floor spot furthest from you that is not through you.

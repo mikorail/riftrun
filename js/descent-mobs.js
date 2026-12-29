@@ -147,26 +147,6 @@ function rdProxyFoe(type,name,mesh,p,hp,sc,r,h,rd){
 function rdPropDie(b){const u=b.mesh.userData;if(u.beam)u.beam.visible=false;if(u.glow)u.glow.visible=false;b.mesh.scale.y=Math.max(.01,b.dyingT*2*(b.rd.k||1))}
 
 /* Glass Matriarch. The real one has a frost ring at her feet, a solid core and a hum. Clones have none of them. */
-function rdMatriarchMesh(clone){
-  const g=new THREE.Group(),m=clone?RD_GHOST:RD_ICE,dk=clone?RD_GHOST:RD_DARKICE;
-  rdAdd(g,new THREE.ConeGeometry(1.15,2.6,8),dk,0,1.3,0);
-  rdAdd(g,new THREE.OctahedronGeometry(.95),m,0,3.3,0).scale.set(1,1.25,.6);
-  rdAdd(g,new THREE.OctahedronGeometry(.55),m,0,4.75,0);
-  for(const s of [-2,-1,0,1,2])rdAdd(g,new THREE.ConeGeometry(.1,1,4),dk,s*.3,5.45-Math.abs(s)*.14,0).rotation.z=-s*.28;
-  const arm=new THREE.Group();arm.position.set(0,3.6,0);g.add(arm);
-  for(const s of [-1,1]){rdAdd(arm,new THREE.ConeGeometry(.22,2.2,4),m,s*1.5,-.6,0).rotation.z=s*.55;rdAdd(arm,new THREE.OctahedronGeometry(.3),dk,s*1.05,.4,0)}
-  const u=g.userData={arm};
-  if(!clone){
-    rdAdd(g,new THREE.SphereGeometry(.34,12,10),RD_CORE,0,3.3,-.62);
-    const halo=u.halo=new THREE.Group();g.add(halo);
-    const r=rdAdd(halo,new THREE.RingGeometry(1.7,2.2,28),new THREE.MeshBasicMaterial({color:0xeafaff,side:THREE.DoubleSide}),0,.07,0);r.rotation.x=-Math.PI/2;
-    for(let i=0;i<8;i++){const a=i*Math.PI/4;rdAdd(halo,new THREE.ConeGeometry(.14,.6,4),RD_ICE,Math.sin(a)*1.95,.35,Math.cos(a)*1.95)}
-    u.crystal=rdAdd(g,new THREE.OctahedronGeometry(.6),RD_CORE,0,6.4,0);u.crystal.visible=false;
-    const ring=u.ring=rdAdd(g,new THREE.RingGeometry(.93,1,48),RD_MARK,0,.12,0);ring.rotation.x=-Math.PI/2;ring.visible=false;
-  }
-  const glow=u.glow=new THREE.Sprite(RD_GLOW);glow.position.set(0,3.6,-1.1);glow.scale.setScalar(3.6);glow.visible=false;g.add(glow);
-  return g;
-}
 function rdMatriarch(){
   return rdBossMake('matriarch','Glass Matriarch',rdMatriarchMesh(),[0,.06,-8],3600,2.6,1.1,5,{ai:rdMatriarchAI,weak:rdCrystalHit,onHurt:rdMatHurt,cloneT:2,swap:9,hum:0});
 }
@@ -253,31 +233,6 @@ function rdMatriarchAI(b,dt){
 
 /* Bog Leviathan. In phase 2 it stays under until both pylons are gone, in phase 3 it drags you in until an orb is sent back. */
 const RD_SPOTS=[[0,0],[0,-18],[18,0],[-18,0]],RD_PYLONS=[[-16,-16],[16,-16],[-16,16],[16,16]];
-function rdLeviathanMesh(){
-  const g=new THREE.Group(),head=new THREE.Group();
-  for(let i=0;i<6;i++)rdAdd(g,new THREE.SphereGeometry(1.05-i*.07,10,8),i%2?RD_HIDE:RD_SPORE,0,.4+i*.72,.9-Math.sin(i*.55)*1.1);
-  for(let i=0;i<5;i++)rdAdd(g,new THREE.SphereGeometry(.5,8,6),RD_BELLY,0,.6+i*.7,.1-Math.sin(i*.6)*.9);
-  head.position.set(0,4.6,-.2);g.add(head);
-  rdAdd(head,new THREE.BoxGeometry(1.7,.7,1.8),RD_HIDE,0,.25,-.4);rdAdd(head,new THREE.BoxGeometry(1.4,.3,1.6),RD_SPORE,0,-.45,-.45).rotation.x=.25;
-  for(const s of [-1,1]){rdAdd(head,new THREE.SphereGeometry(.17,8,6),RD_EYE,s*.65,.5,-1.15);
-    rdAdd(head,new THREE.ConeGeometry(.22,1.5,5),RD_BELLY,s*.7,1,.3).rotation.z=-s*.5;
-    for(const z of [-1.1,-.7,-.3])rdAdd(head,new THREE.ConeGeometry(.08,.36,4),RD_BELLY,s*.55,-.22,z).rotation.x=Math.PI;
-    rdAdd(g,new THREE.ConeGeometry(.5,2.2,4),RD_SPORE,s*1.5,2.4,.3).rotation.z=-s*1.1}
-  const u=g.userData={arm:head};
-  const ring=u.ring=rdAdd(g,new THREE.RingGeometry(2,9.5,36),RD_MARK,0,.15,0);ring.rotation.x=-Math.PI/2;ring.visible=false;
-  const swirl=u.swirl=new THREE.Group();g.add(swirl);swirl.visible=false;
-  for(let i=0;i<4;i++){const m=rdAdd(swirl,new THREE.RingGeometry(4+i*3.6,4.4+i*3.6,30,1,i*1.7,4.2),RD_CLOUD,0,.2+i*.02,0);m.rotation.x=-Math.PI/2}
-  const glow=u.glow=new THREE.Sprite(RD_GLOW);glow.position.set(0,4.4,-1.8);glow.scale.setScalar(4);glow.visible=false;g.add(glow);
-  return g;
-}
-function rdPylonMesh(){
-  const g=new THREE.Group();
-  rdAdd(g,new THREE.CylinderGeometry(.4,.7,2.6,7),RD_HIDE,0,1.3,0);
-  rdAdd(g,new THREE.SphereGeometry(.75,10,8),RD_CORE,0,3,0);
-  for(let i=0;i<5;i++){const a=i*1.257;rdAdd(g,new THREE.ConeGeometry(.18,1.4,5),RD_SPORE,Math.sin(a)*.7,3.3,Math.cos(a)*.7).rotation.set(Math.cos(a)*.7,0,-Math.sin(a)*.7)}
-  const tag=nameTag('PYLON',0xff8ae0);tag.position.y=4.4;g.add(tag);
-  return g;
-}
 function rdLeviathan(){
   return rdBossMake('leviathan','Bog Leviathan',rdLeviathanMesh(),[0,.06,-8],3800,2.4,1.3,5.3,{ai:rdLevAI,onHurt:rdLevHurt,dived:false,sink:0,calm:0,gey:1,orb:2,badgeY:6.9});
 }

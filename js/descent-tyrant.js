@@ -54,7 +54,7 @@ function rdJammerAI(b,dt){
       rdWarn(p,2.4,.9,()=>{if(b.alive)rdEmpRing(b,p,8*E.dmg)})}
     if(!(E.rest>0)){if(!see||d>16)[wx,wz]=rdGoto(b,dt,see,dx,dz,d);else if(d<8){wx=-dx/d;wz=-dz/d}}
   }
-  rdDrive(b,dt,wx,wz,8);E.dish.rotation.z+=dt*3;
+  rdDrive(b,dt,wx,wz,8);E.dish.rotation.y+=dt*3;rdaCrawl(b,dt);
   rdNeonPose(b,dt,0,busy,d);
 }
 function rdEmpRing(b,p,dmg){
@@ -76,16 +76,6 @@ function rdShellTick(){
 
 /* Prism Walker: a tripod that draws a laser across you. A thin line shows where the sweep starts. Jump it or dash through it. */
 const RD_SWEEP=1.9,RD_SWEEPT=1.3,RD_BEAMR=26;
-function rdWalkerMesh(){
-  const g=new THREE.Group();
-  for(let i=0;i<3;i++){const a=i*2.094+Math.PI/3,leg=rdAdd(g,new THREE.CylinderGeometry(.09,.05,1.7,6),RD_PLASTIC,Math.sin(a)*.55,.75,Math.cos(a)*.55);leg.rotation.set(-Math.cos(a)*.6,0,Math.sin(a)*.6)}
-  rdAdd(g,new THREE.CylinderGeometry(.34,.5,.5,3),RD_CHASSIS,0,1.5,0);
-  rdAdd(g,new THREE.OctahedronGeometry(.55),RD_CYANM,0,2.15,0).scale.set(.85,1.15,.85);
-  rdAdd(g,new THREE.CylinderGeometry(.1,.14,.7,8),RD_CHASSIS,0,.95,-.3);
-  rdAdd(g,new THREE.SphereGeometry(.16,8,6),RD_PINKM,0,.9,-.66);
-  const beam=rdAdd(g,new THREE.BoxGeometry(.2,.2,1),RD_LASER,0,.8,0);beam.castShadow=false;beam.visible=false;g.userData.beam=beam;
-  return g;
-}
 function rdWalkerAI(b,dt){
   const E=b.rd,live=rdLive(),dx=P.p[0]-b.p[0],dz=P.p[2]-b.p[2],d=hyp(dx,dz)||.01,face=Math.atan2(-dx,-dz),busy=b.stun>0||b.susT>0,adt=dt*rdAtk(b),beam=b.mesh.userData.beam;
   let wx=0,wz=0;const see=live&&rdSight(b);
@@ -117,7 +107,7 @@ Object.assign(RD_FOE,{
     const dish=new THREE.Group();dish.position.set(0,2.35,.25);m.add(dish);
     rdAdd(dish,new THREE.TorusGeometry(.42,.05,6,20),RD_CYANM,0,0,0);rdAdd(dish,new THREE.BoxGeometry(.84,.06,.06),RD_CYANM,0,0,0);rdAdd(dish,new THREE.SphereGeometry(.12,8,6),RD_PINKM,0,0,0);
     rdAdd(m,new THREE.BoxGeometry(.6,.8,.35),RD_CHASSIS,0,1.3,.4);rd.dish=dish}},
-  walker:{n:'Prism Walker',kind:'heavy',body:'heavy',hp:200,sc:1.15,spd:2.8,elite:1,build:rdWalkerMesh,ai:rdWalkerAI,dress(m,rd){
+  walker:{n:'Prism Walker',kind:'heavy',body:'heavy',hp:200,sc:1.15,spd:2.8,elite:1,build:()=>rdWalkerMesh(),ai:rdWalkerAI,dress(m,rd){
     rd.sweep=0;rd.warn=0;rd.die=rdWalkerDie;const tag=m.children.find(c=>c.isSprite);if(tag)tag.position.y=3.2}},
 });
 
@@ -128,22 +118,6 @@ const rdNeonFree=()=>rdEventDark(RD_NEON,false);
 /* Signal Tyrant: a walking broadcast mast with a screen for a face and a two-bladed glaive.
    Phase 1 discs and glaive rush. Phase 2 kills the lights until two parries. Phase 3 laser walls and teleport slashes. */
 const RD_PARRIES=2;
-function rdTyrantMesh(){
-  const g=new THREE.Group();
-  for(const s of [-1,1]){rdAdd(g,new THREE.BoxGeometry(.36,1.7,.45),RD_CHASSIS,s*.5,.95,0);rdAdd(g,new THREE.BoxGeometry(.6,.3,1),RD_PLASTIC,s*.5,.15,-.15);rdAdd(g,new THREE.ConeGeometry(.45,1.1,4),RD_PLASTIC,s*1.15,3.75,0).rotation.z=-s*1.9}
-  rdAdd(g,new THREE.CylinderGeometry(.95,.45,1.8,6),RD_CHASSIS,0,2.75,0);
-  rdAdd(g,new THREE.TorusGeometry(.32,.07,6,18),RD_PINKM,0,3,-.82);
-  // the screen, and one wide eye on it
-  rdAdd(g,new THREE.BoxGeometry(1.5,1.05,.4),RD_PLASTIC,0,4.35,0);rdAdd(g,new THREE.BoxGeometry(1.28,.84,.06),RD_CHASSIS,0,4.35,-.22);
-  rdAdd(g,new THREE.BoxGeometry(.8,.14,.05),RD_CYANM,0,4.4,-.27);rdAdd(g,new THREE.BoxGeometry(.2,.3,.05),RD_CYANM,0,4.4,-.27);
-  for(const [x,h] of [[-.5,.9],[0,1.5],[.5,.7]]){rdAdd(g,new THREE.CylinderGeometry(.03,.05,h,5),RD_PLASTIC,x,4.85+h/2,0);rdAdd(g,new THREE.SphereGeometry(.1,6,5),RD_PINKM,x,4.9+h,0)}
-  const arm=new THREE.Group();arm.position.set(1.35,3.2,0);g.add(arm);
-  rdAdd(arm,new THREE.CylinderGeometry(.08,.08,4.2,6),RD_PLASTIC,0,-.3,0);
-  for(const s of [-1,1]){const blade=rdAdd(arm,new THREE.ConeGeometry(.34,1.3,4),s>0?RD_PINKM:RD_CYANM,0,-.3+s*2.55,0);blade.scale.z=.18;if(s<0)blade.rotation.x=Math.PI}
-  const glow=new THREE.Sprite(RD_GLOW);glow.position.set(0,3.4,-1.2);glow.scale.setScalar(4.2);glow.visible=false;g.add(glow);
-  const ring=rdAdd(g,new THREE.RingGeometry(1,4.6,20,1,Math.PI/2-1.05,2.1),RD_MARK,0,.2,0);ring.rotation.x=-Math.PI/2;ring.visible=false;
-  g.userData={arm,glow,ring};return g;
-}
 function rdTyrant(){
   return rdBossMake('tyrant','Signal Tyrant',rdTyrantMesh(),[0,.06,-8],3700,2.4,1.1,4.8,{ai:rdTyrantAI,die:rdTyrantDie,cut:rdTyrantCut,dark:false,lit:false,n:0,need:0,hits:0,vec:[0,0,0],badgeY:6.6});
 }

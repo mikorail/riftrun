@@ -94,8 +94,8 @@ function rdEchoCopy(){
 }
 
 /* the figure: your pilot in dark glass, a broken mirror wheel behind it and your weapon at its side. No gold: that means parry. */
-const RD_ECHOSKIN=new THREE.MeshLambertMaterial({color:0x171b30,emissive:0x0c0a24}),RD_ECHOLINE=new THREE.MeshBasicMaterial({color:0xdff6ff}),
-  RD_ECHOWHEEL=new THREE.MeshBasicMaterial({color:0x8a6bff}),RD_ECHOSHARD=new THREE.MeshBasicMaterial({color:0xbfe8ff}),
+const RD_ECHOSKIN=new THREE.MeshLambertMaterial({color:0x0b0c14,emissive:0x05050c}),RD_ECHOLINE=new THREE.MeshBasicMaterial({color:0xdff6ff}),
+  RD_ECHOWHEEL=new THREE.MeshBasicMaterial({color:0xd8e8f8}),RD_ECHOSHARD=new THREE.MeshBasicMaterial({color:0xbfe8ff}),
   RD_ECHOORBMAT=new THREE.MeshBasicMaterial({color:0x7fd8ff}),RD_ECHOORBSHELL=new THREE.MeshBasicMaterial({color:0x8a6bff,transparent:true,opacity:.35,depthWrite:false}),
   RD_ECHORINGMAT=new THREE.MeshBasicMaterial({color:0xb44aff,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}),RD_ECHORINGEDGE=new THREE.MeshBasicMaterial({color:0xe0a0ff});
 const RD_ECHOAURA={};for(const k in RD_ECHOEL)RD_ECHOAURA[k]=new THREE.SpriteMaterial({map:SOFT,color:RD_ECHOEL[k],transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
@@ -107,9 +107,10 @@ function rdEchoHeld(c){
   return g;
 }
 function rdEchoMesh(){
-  const g=new THREE.Group(),sk=SHOOTERS[S.shooter]||SHOOTERS[0],h=makeHuman(sk,false,1,{kind:'none',rank:'',pcls:P.pc|0});
-  h.traverse(o=>{if(o.isMesh)o.material=o.material===PILOT_GLOW_MAT?RD_ECHOLINE:RD_ECHOSKIN});h.scale.setScalar(1.6);g.add(h);
+  const g=new THREE.Group(),h=rdaEchoBody();
+  h.scale.setScalar(1.6);g.add(h);
   const wheel=new THREE.Group();wheel.position.set(0,2.5,.65);g.add(wheel);
+  for(let i=0;i<9;i++)rdAdd(wheel,new THREE.RingGeometry(1.05,1.38,3,1,i*.698,.5),i%3?RD_ECHOWHEEL:RD_ECHOSHARD,0,0,-.02+(i%2)*.04).material.side=THREE.DoubleSide;
   for(let i=0;i<3;i++)rdAdd(wheel,new THREE.TorusGeometry(1.55,.08,5,18,1.55),RD_ECHOWHEEL,0,0,0).rotation.z=i*Math.PI*2/3;
   for(let i=0;i<7;i++){const a=i/7*6.283+.2,r=1.85+(i%3)*.22,s=rdAdd(wheel,new THREE.ConeGeometry(.13,.9+(i%2)*.55,3),RD_ECHOSHARD,Math.cos(a)*r,Math.sin(a)*r,0);s.rotation.z=a-Math.PI/2}
   const hand=new THREE.Group();hand.position.set(.85,1.95,-.45);hand.scale.setScalar(1.7);g.add(hand);

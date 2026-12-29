@@ -103,6 +103,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `descent-neon.js` | Descent Neon theme, rooms, arena, hub and vault, `RD_BIOMES.neon` |
 | `descent-tyrant.js` | Pulse Striker, Null Jammer, Prism Walker, bouncing discs, the Signal Tyrant |
 | `descent-teach.js` | Descent training drill in the hub (`S.rd.learned`) and the parry prompt in boss duels |
+| `descent-art.js` | Descent looks after `CONCEPT_ART/`: boss and foe models, event characters, altar, merchant, vault chest, far scenery |
 | `boot.js` | Starts everything. Must stay last |
 
 ## Rules

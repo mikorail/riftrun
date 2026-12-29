@@ -55,6 +55,7 @@ function rdLobberAI(b,dt){
   if((r.hx||r.hz)&&b.ground&&b.jumpCD<=0){b.v[1]=9;b.jumpCD=.5}
   b.fireMark=1;b.yawT=b.yaw;b.mesh.position.set(b.p[0],b.p[1],b.p[2]);b.mesh.rotation.y=b.yaw;
   const sy=Math.sin(b.yaw),cy=Math.cos(b.yaw);
+  if(b.mesh.userData.crawl)rdaCrawl(b,dt);
   animateHuman(b.mesh,{spd:hyp(b.v[0],b.v[2]),fwd:b.v[0]*-sy+b.v[2]*-cy,right:b.v[0]*cy-b.v[2]*sy,ground:b.ground,vy:b.v[1],aim:E.warn>0?.7:0,recoil:b.recoilT,flinch:b.flinchT,flinchX:b.hitFx,flinchZ:b.hitFz,stun:busy,dist:d},dt);
 }
 function rdMortar(b){
@@ -93,6 +94,7 @@ function rdStall(){
     m.scale.setScalar(k);m.position.set(-c.x*k,1.95-c.y*k,-c.z*k);g.add(m)}
   for(const gx of [-2,-1.55,-1.1]){const m=new THREE.Mesh(RDT_GEO.gem,RDT_MAT.gem);m.scale.setScalar(.5);m.position.set(gx,1.2,.2);g.add(m)}
   cy(g,.16,.2,.45,1.6,1.23,.2,new THREE.MeshLambertMaterial({color:0x46d07a,emissive:0x0e3a22}));
+  const keeper=rdaMerchant();keeper.position.z=-1.1;g.add(keeper);
   RD.fx.push({k:'stall',g});
 }
 

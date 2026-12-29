@@ -110,7 +110,9 @@ function rdSolid(g,x,y,z,w,h,d,m){
 function rdCache(g,x,y,z,label){
   const o=new THREE.Group(),gem=new THREE.Mesh(RDT_GEO.gem,RDT_MAT.gem);o.add(gem);
   const tag=nameTag(label,0xd9a8ff);tag.position.y=1;tag.scale.set(2.8,.7,1);o.add(tag);
-  o.position.set(x,y+1.1,z);g.add(o);return {o,gem,x,y,z};
+  o.position.set(x,y+1.1,z);g.add(o);
+  if(label==='VAULT'){gem.position.y=.55;gem.scale.setScalar(.6);tag.position.y=1.5} // above the chest
+  return {o,gem,x,y,z};
 }
 function rdExploreFree(){
   const X=RD.ex;if(!X)return;RD.ex=null;
@@ -144,6 +146,7 @@ function rdExplorePlace(s){
     rdModPlace(s,X,cache);
     cache('got2',26,0,-21,'CACHE',()=>{const r=RD_RELICS[(rdGen('cache:'+RD.room)()*RD_RELICS.length)|0],k=rdGive(r.id,1);RD.pearls++;banner(`Secret · ${r.n}${k>1?' ×2':''} and a pearl`)});
   }else{
+    const chest=rdaChest();chest.position.set(0,1.5,-14);g.add(chest); // stays once emptied
     cache('chest',0,1.5,-14,'VAULT',()=>{RD.scrap+=80;rdOffer();RD.picks=2;rdRelicPanel();banner('Vault · 80 scrap and two relics')});
     cache('got3',-20.5,8,0,'SECRET',()=>{RD.scrap+=40;RD.souls+=25;RD.pearls++;banner('Secret · 25 souls, 40 scrap and a pearl')});
   }

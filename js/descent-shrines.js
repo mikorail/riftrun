@@ -38,8 +38,8 @@ function rdShrinePlace(s){
   if(s.k!=='hub')return;
   const S=s.shrine||(s.shrine=rdShrineRoll()),g=new THREE.Group(),[x,z]=RD_SHRINE;scene.add(g);
   const box={min:[x-.6,0,z-.6],max:[x+.6,1.1,z+.6],col:0x66707f,surf:''};solids.push(box);
-  rdtBox(g,1.2,1.1,1.2,x,.55,z,RD_ALTAR);rdtBox(g,1.6,.2,1.6,x,.1,z,RD_ALTAR);
-  const gem=new THREE.Mesh(RDT_GEO.gem,RD_ALTARGEM);gem.position.set(x,1.9,z);gem.visible=!S.used;g.add(gem);
+  const altar=rdaAltar();altar.position.set(x,0,z);g.add(altar);
+  const gem=new THREE.Mesh(RDT_GEO.gem,RD_ALTARGEM);gem.position.set(x,1.9,z);gem.scale.set(1,1.6,1);gem.visible=!S.used;g.add(gem);
   const tag=nameTag('SHRINE',0xd9a8ff);tag.position.set(x,3.1,z);tag.scale.set(2.4,.6,1);g.add(tag);
   RD.shrine={g,box,gem,S,sel:-1,near:false};
 }
