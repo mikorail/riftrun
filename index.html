@@ -42,40 +42,90 @@
 <div id="dead" class="box"><h2>Eliminated</h2><div id="deadby"></div><div id="deadt"></div></div>
 
 <div id="menu">
-  <div id="panel">
-    <h1>RIFT<span>RUN</span></h1>
-    <div id="res"><h2 id="resh">Match over</h2><div id="resd" hidden></div><div id="resb" class="badges"></div><ol id="resl"></ol></div>
-    <button id="play" disabled>Loading…</button>
-    <button id="quit" class="del" hidden>Leave match</button>
-    <nav id="tabs" class="seg" role="tablist" aria-label="Menu sections"><button role="tab" data-t="play">Match</button><button role="tab" data-t="loadout">Loadout</button><button role="tab" data-t="workshop">Workshop</button><button role="tab" data-t="crates">Crates</button><button role="tab" data-t="char">Character</button></nav>
-    <section id="t-play">
-      <div id="daily"></div>
-      <h3>Mode</h3><div id="modes" class="modes"></div>
-      <h3>Map</h3><div id="maps" class="maps"></div>
-      <h3>Art style</h3><div id="styles" class="modes"></div>
+<div id="panel">
+  <header id="mhead">
+    <h1>RIFT<span>RUN</span></h1><h2 id="pausehead">Paused · Settings</h2>
+    <nav id="tabs" class="tablist" role="tablist" aria-label="Menu sections"><button role="tab" data-t="home">Home</button><button role="tab" data-t="play">Play</button><button role="tab" data-t="loadout">Loadout</button><button role="tab" data-t="collection">Collection</button><button role="tab" data-t="settings">Settings</button></nav>
+    <div class="spacer"></div><div class="stashbox">Cores in stash<b id="stash">0</b></div><button id="pback">Back</button>
+  </header>
+
+  <section id="t-home" class="screen">
+    <div class="homeleft">
+      <div id="res"><h2 id="resh">Match over</h2><div id="resd" hidden></div><div id="resb" class="badges"></div><ol id="resl"></ol></div>
+      <button id="cur"></button>
+      <div id="slot-home"><button id="play" disabled>Loading…</button></div>
+      <div class="quick"><button data-go="loadout">Loadout</button><button data-go="settings">Settings</button></div>
+      <p id="touchnote">This game needs a keyboard and mouse.</p>
+    </div>
+    <div class="hero pvslot" id="pv-home"><canvas id="pv" aria-hidden="true"></canvas></div>
+    <div id="daily"></div>
+  </section>
+
+  <section id="t-play" class="screen" hidden>
+    <div class="pane"><h3>Mode</h3><div id="modes" class="scroll"></div><p id="modeinfo"></p></div>
+    <div class="pane mapspane"><h3 id="maphead">Map</h3><div class="scroll"><div id="maps" class="maps"></div></div></div>
+    <div class="pane matchpane"><h3>Match</h3><div id="slot-opts-play"><div id="matchopts">
       <div class="row"><label>Bots</label><div class="seg" id="sbots"><button data-v="4">4</button><button data-v="6">6</button><button data-v="8">8</button><button data-v="10">10</button></div></div>
       <div class="row"><label>Difficulty</label><div class="seg" id="sdiff"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button></div></div>
-      <div class="row"><label for="sens">Sensitivity</label><input id="sens" type="range" min="0.3" max="3" step="0.05" value="1"></div>
-      <div class="row"><label for="fov">Field of view</label><input id="fov" type="range" min="70" max="110" step="1"></div>
-      <div class="row"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="1" step="0.05"></div>
-      <div class="row"><label>Invert Y</label><div class="seg" id="sinv"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
       <div class="row"><label>Power draft</label><div class="seg" id="sdraft"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
       <p class="muted">With the draft on, you and a rival ban and pick powers before each match.</p>
-      <h3>Career</h3><dl id="career"></dl>
-      <h3>Badges</h3><div id="badges" class="badges"></div>
-      <details><summary>Controls</summary>
-    <p id="keynote" class="muted" role="status"></p>
-    <ul id="keys"></ul>
-    <button id="keyreset" class="del">Reset keys</button>
-      </details>
-      <p id="touchnote">This game needs a keyboard and mouse.</p>
-    </section>
-    <section id="t-loadout" hidden><h3>Pilot class</h3><div id="pclist" class="modes"></div><h3>Titan</h3><div id="tclist" class="modes"></div><h3>Weapons</h3><div id="slotsL" class="slots"></div><div id="lstats"></div><h3>Weapon</h3><div id="wfilter" class="chips"></div><div id="wlist" class="wlist"></div><h3>Melee</h3><div id="mellist" class="modes"></div><h3>Finish</h3><div id="skinpick" class="skins"></div></section>
-    <section id="t-workshop" hidden><p class="muted">Build your own gun from parts. Saved weapons appear under Custom in your loadout.</p><div id="wsopts"></div><div class="row"><label for="wsname">Name</label><input id="wsname" maxlength="24" placeholder="My custom rifle" autocomplete="off"></div><div id="wsstats"></div><button id="wssave" class="big">Save to armory</button><h3>Your custom weapons</h3><div id="wslist"></div></section>
-    <section id="t-crates" hidden><p class="muted">The Vault crate costs cores, which you earn by extracting alive. The others are free. Each finish rolls a weapon class, a wear value and a pattern number, so no two drops look the same. About 1 in 10 carries a kill tracker.</p><p class="muted">Cores in stash: <b id="stash">0</b></p><div id="crates" class="crates"></div><div id="reelwrap"><div id="reel"></div><i id="reelmark"></i></div><div id="drop"></div><h3>Inventory <span id="invn"></span></h3><div id="invgrid" class="skins"></div></section>
-    <section id="t-char" hidden><div id="chargrid" class="chars"></div></section>
-  </div>
-  <canvas id="pv"></canvas>
+    </div></div><div class="grow"></div><div id="summary"></div><div id="slot-play"></div></div>
+    <div class="pane rdpane"><h2>Rift Descent</h2><div class="rdgrid">
+      <div class="scroll"><div id="rdrooms"></div><p id="rdnote" class="muted"></p><h3>Relics you have found</h3><div id="rdrelics"></div></div>
+      <div class="rdside"><div class="scroll"><div class="rdbox" id="rdsouls"></div><div class="rdbox" id="rdunlocks"></div></div><div id="slot-rd"></div></div>
+    </div></div>
+  </section>
+
+  <section id="t-loadout" class="screen" hidden>
+    <nav class="sub tablist" role="tablist" aria-label="Loadout sections"><button role="tab" data-s="weapons">Weapons</button><button role="tab" data-s="melee">Melee</button><button role="tab" data-s="classes">Classes</button><button role="tab" data-s="workshop">Workshop</button></nav>
+    <div class="body">
+      <div class="pane" data-sub="weapons melee"><h3>Weapon slots</h3><div class="scroll"><div id="slotsL" class="slots"></div></div></div>
+      <div class="pane" data-sub="weapons"><h3 id="wfhead">Weapon</h3><div class="row"><label for="wfilter">Class</label><select id="wfilter"></select></div><div id="wlist" class="wlist"></div></div>
+      <div class="pane" data-sub="melee"><h3>Melee</h3><div class="scroll"><div id="mellist" class="cards"></div></div></div>
+      <div class="pane" data-sub="weapons melee"><h3 id="lname"></h3><div class="pvslot" id="pv-loadout"></div><div class="scroll detail"><div id="lstats"></div><h3>Finish</h3><div id="skinpick" class="skins"></div></div></div>
+      <div class="pane" data-sub="classes"><h3>Pilot class</h3><div class="scroll"><div id="pclist" class="modes"></div></div></div>
+      <div class="pane" data-sub="classes"><h3>Titan</h3><div class="scroll"><div id="tclist" class="modes"></div></div></div>
+      <div class="pane" data-sub="classes"><h3>Preview</h3><div class="pvslot" id="pv-classes"></div></div>
+      <div class="pane" data-sub="workshop"><p class="muted">Build your own gun from parts. Saved weapons appear under Custom in your loadout.</p><div class="scroll"><div id="wsopts"></div></div></div>
+      <div class="pane" data-sub="workshop"><h3>Your build</h3><div class="pvslot" id="pv-workshop"></div><div class="scroll detail"><div id="wsstats"></div><div class="row"><label for="wsname">Name</label><input id="wsname" maxlength="24" placeholder="My custom rifle" autocomplete="off"></div><button id="wssave" class="big">Save to armory</button><h3>Your custom weapons</h3><div id="wslist"></div></div></div>
+    </div>
+  </section>
+
+  <section id="t-collection" class="screen" hidden>
+    <nav class="sub tablist" role="tablist" aria-label="Collection sections"><button role="tab" data-s="crates">Crates</button><button role="tab" data-s="chars">Characters</button><button role="tab" data-s="badges">Badges</button><button role="tab" data-s="career">Career</button></nav>
+    <div class="body">
+      <div class="pane" data-sub="crates"><h3>Crates</h3><div class="scroll"><p class="muted">The Vault crate costs cores, which you earn by extracting alive. The others are free. Each finish rolls a weapon class, a wear value and a pattern number, so no two drops look the same. About 1 in 10 carries a kill tracker.</p><div id="crates" class="crates"></div><div id="reelwrap"><div id="reel"></div><i id="reelmark"></i></div><div class="dropline"><div id="drop"></div><div class="pvslot" id="pv-crates"></div></div></div></div>
+      <div class="pane" data-sub="crates"><h3>Inventory <span id="invn"></span></h3><div class="scroll"><div id="invgrid" class="skins"></div></div></div>
+      <div class="pane" data-sub="chars"><h3>Character</h3><div class="scroll"><div id="chargrid" class="chars"></div></div></div>
+      <div class="pane" data-sub="chars"><h3 id="charname"></h3><div class="pvslot" id="pv-chars"></div></div>
+      <div class="pane" data-sub="badges"><h3>Badges</h3><div class="scroll" tabindex="0"><div id="badges" class="badges"></div></div></div>
+      <div class="pane" data-sub="career"><h3>Career</h3><dl id="career"></dl></div>
+    </div>
+  </section>
+
+  <section id="t-settings" class="screen" hidden>
+    <nav class="sub tablist" role="tablist" aria-label="Settings sections"><button role="tab" data-s="general">General</button><button role="tab" data-s="keys">Keys</button><button role="tab" data-s="pad">Controller</button></nav>
+    <div class="body">
+      <div class="pane" id="pmatch" data-sub="general"><h3>Match</h3><div class="scroll"><div id="slot-opts-pause"></div><p class="muted">Bots, power draft and art style apply from the next match.</p></div></div>
+      <div class="pane" data-sub="general"><h3>Aim and view</h3><div class="scroll">
+        <div class="row"><label for="sens">Sensitivity</label><input id="sens" type="range" min="0.3" max="3" step="0.05" value="1"></div>
+        <div class="row"><label for="fov">Field of view</label><input id="fov" type="range" min="70" max="110" step="1"></div>
+        <div class="row"><label>Invert Y</label><div class="seg" id="sinv"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+        <h3>Sound</h3>
+        <div class="row"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="1" step="0.05"></div></div></div>
+      <div class="pane" data-sub="general"><h3>Art style</h3><div class="scroll"><div id="styles" class="styles"></div></div></div>
+      <div class="pane" data-sub="general"><h3>Performance</h3>
+        <div class="row"><label>Shadows</label><div class="seg" id="sshad"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+        <p class="muted">Turn shadows off if the game stutters or runs slow.</p></div>
+      <div class="pane" data-sub="keys"><h3>Keyboard and mouse</h3><p id="keynote" class="muted" role="status"></p><div class="scroll"><ul id="keys"></ul></div><button id="keyreset" class="del">Reset keys</button></div>
+      <div class="pane" data-sub="pad"><h3>Controller</h3><p id="padstat" class="muted" role="status"></p><div class="scroll"><ul id="padkeys"></ul></div></div>
+    </div>
+  </section>
+
+  <section id="t-pause" class="screen" hidden>
+    <div class="pbox"><h2>Paused</h2><p class="muted" id="pausewhat"></p><div id="slot-pause"></div><button id="pset">Settings</button><button id="quit" class="del" hidden>Leave match</button></div>
+  </section>
+</div>
 </div>
 <div id="draft" role="dialog" aria-modal="true" aria-labelledby="draftturn"><div>
   <h2 id="draftturn" role="status"></h2><p id="draftlast" class="muted"></p>
@@ -124,6 +174,7 @@
 <script src="js/draft.js"></script>
 <script src="js/keys.js"></script>
 <script src="js/input.js"></script>
+<script src="js/gamepad.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/map.js"></script>
 <script src="js/update.js"></script>
@@ -132,6 +183,25 @@
 <script src="js/menu.js"></script>
 <script src="js/runs.js"></script>
 <script src="js/daily.js"></script>
+<script src="js/descent.js"></script>
+<script src="js/descent-foes.js"></script>
+<script src="js/descent-boss.js"></script>
+<script src="js/descent-arsenal.js"></script>
+<script src="js/descent-omens.js"></script>
+<script src="js/descent-status.js"></script>
+<script src="js/descent-traps.js"></script>
+<script src="js/descent-biomes.js"></script>
+<script src="js/descent-mobs.js"></script>
+<script src="js/descent-meta.js"></script>
+<script src="js/descent-explore.js"></script>
+<script src="js/descent-shrines.js"></script>
+<script src="js/descent-modules.js"></script>
+<script src="js/descent-magpie.js"></script>
+<script src="js/descent-echo.js"></script>
+<script src="js/descent-events.js"></script>
+<script src="js/descent-speed.js"></script>
+<script src="js/descent-neon.js"></script>
+<script src="js/descent-tyrant.js"></script>
 <script src="js/boot.js"></script>
 </body>
 </html>

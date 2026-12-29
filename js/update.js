@@ -7,17 +7,18 @@ function updatePlayer(dt){
   P.blind-=dt;P.shT-=dt;P.silT-=dt;P.slowT-=dt;if(P.slowT<=0)P.slowS=0;P.susT=Math.max(0,(P.susT||0)-dt);P.coreT-=dt;P.tpCD=Math.max(0,(P.tpCD||0)-dt);
   if(P.dead&&BOMB.on){const sp=bots.find(b=>b.alive&&b.team===0)||bots.find(b=>b.alive);$('dead').classList.add('spec');$('deadt').textContent=sp?'Watching '+sp.name+' · next round soon':'Waiting for the next round';return}
   if(P.dead){$('dead').classList.remove('spec');P.deathT-=dt;$('deadt').textContent=P.endT>0?'No lives left':'Respawning in '+Math.max(0,Math.ceil(P.deathT));if(P.deathT<=0)respawnPlayer();return}
-  P.prot-=dt;P.stimT-=dt;P.phT-=dt;P.wrCD-=dt;P.jumpBuf-=dt;P.fireCD-=dt;P.slide-=dt;P.melCD-=dt;P.melT-=dt;
+  P.prot-=dt;P.stimT-=dt;P.phT-=dt;P.wrCD-=dt;P.jumpBuf-=dt;P.fireCD-=dt*(rdOn()?rdHaste():1);P.slide-=dt;P.melCD-=dt;P.melT-=dt;
   if(P.gCD)for(let i=0;i<3;i++){if(P.gCD[i]>0)P.gCD[i]=Math.max(0,P.gCD[i]-dt);if(P.gAnim&&P.gAnim[i]>0)P.gAnim[i]=Math.max(0,P.gAnim[i]-dt)}
   if(modeOf().noTitan||!allowed('p','titan'))P.meter=0;
   if(P.rodeo){updateRodeo(dt);return}
-  if(dailyTwist()!=='noregen'&&perf()-P.lastHurt>(pcls().regen||4)&&P.hp<100){P.hp=Math.min(100,P.hp+28*dt);$('hurt').style.opacity=clamp((100-P.hp)/130,0,.9)}
+  const rd=rdOn();if(rd)rdTimers(dt);
+  if(!rdOn()&&dailyTwist()!=='noregen'&&perf()-P.lastHurt>(pcls().regen||4)&&P.hp<P.maxHp){P.hp=Math.min(P.maxHp,P.hp+28*dt);$('hurt').style.opacity=clamp((P.maxHp-P.hp)/130,0,.9)}
   P.meter=Math.min(100,P.meter+dt*(P.titan?0:1.1*titanChargeMul()));
   coreGain(dt*.9);
   if(P.veh){updatePlayerVehicle(dt);return}
   const T=P.titan,sus=P.susT>0;const wish=frozen()||sus?[0,0]:moveWish();if(frozen()||sus)P.jumpBuf=0;if(sus){P.slide=0;P.wr=null;if(P.grap)releaseGrapple()}const stim=P.stimT>0?1.45:1;
   const crouch=!T&&keys.KeyC;
-  const speed=(T?tcls().spd*(coreOn(3)?1.25:coreOn(5)?1.35:1):(crouch&&P.slide<=0?4.2:9.2)*stim*(pcls().spd||1)*(1+.06*perk('spd')))*(P.slowT>0?1-(P.slowS||.45):1);
+  const speed=(T?tcls().spd*(coreOn(3)?1.25:coreOn(5)?1.35:1):(crouch&&P.slide<=0?4.2:9.2)*stim*(pcls().spd||1)*(1+.06*perk('spd')))*(rdOn()?rdSpeed():1)*(P.slowT>0?1-(P.slowS||.45):1);
   const hs=hyp(P.v[0],P.v[2]);
   // grapple
   if(P.grap&&P.grap.b){const b=P.grap.b;if(!b.alive||!b.tit)releaseGrapple();else{const sc=TCLASS[b.tit.cls].sc||1;P.grap.pt=[b.p[0],b.p[1]+5.5*sc,b.p[2]];if(hyp(b.p[0]-P.p[0],b.p[1]+4*sc-P.p[1],b.p[2]-P.p[2])<5)startRodeo(b)}}
@@ -51,6 +52,7 @@ function updatePlayer(dt){
   const wasG=P.ground;const vy=P.v[1];
   P.h=T?(tcls().h||5.8):(crouch||P.slide>0?1.15:1.8);
   if(P.h===1.8&&hitsAt(P.r,1.8,P.p[0],P.p[1],P.p[2]))P.h=1.15;
+  if(rd)rdMove(dt);
   moveEntity(P,dt);
   if(!wasG&&P.ground&&vy<-14){P.shake=Math.max(P.shake,T?.6:.15);if(T)SFX.boom()}
   const eyeT=T?(tcls().eye||5.1):P.h-.18;P.eye+=(eyeT-P.eye)*Math.min(1,dt*14);
@@ -67,7 +69,7 @@ function updatePlayer(dt){
   const cw=WEAP[P.wi];
   if(!T&&cw&&cw.spinUp&&P.reloadT<=0&&!P.overheat[P.wi]&&P.ammo[P.wi]>0&&mouseL&&!frozen()){P.spin=Math.min(1,(P.spin||0)+dt/cw.spinUp)}
   else P.spin=Math.max(0,(P.spin||0)-dt*1.8);
-  if(P.reloadT>0){P.reloadT-=dt;if(P.reloadT<=0){const n=Math.min(WEAP[P.wi].mag-P.ammo[P.wi],P.res[P.wi]);P.ammo[P.wi]+=n;P.res[P.wi]-=n}}
+  if(P.reloadT>0){P.reloadT-=dt;if(P.reloadT<=0){const n=Math.min(WEAP[P.wi].mag-P.ammo[P.wi],P.res[P.wi]);P.ammo[P.wi]+=n;P.res[P.wi]-=n;if(rd)rdReload()}}
   const wantAds=mouseR&&!T&&P.reloadT<=0&&!(WEAP[P.wi]&&(WEAP[P.wi].melee||WEAP[P.wi].gauntlet));P.ads+=((wantAds?1:0)-P.ads)*Math.min(1,dt*14);
   if(mouseL&&P.fireCD<=0&&(T||(WEAP[P.wi]&&WEAP[P.wi].auto)))fire();
   if(T){if(TITAN.rocketQ>0){TITAN.rocketT-=dt;if(TITAN.rocketT<=0){TITAN.rocketQ--;TITAN.rocketT=.12;throwProj('rocket');noise(.25,500,.5,.4)}}if(mouseL)titanArm.userData.spin.rotation.z+=dt*25}
@@ -316,7 +318,7 @@ function updateVM(dt){
   if(blade.userData.trail&&swM!==blade)blade.userData.trail.visible=false;
   if(swM){
     const k=clamp(1-P.melT/P.melS,0,1),s=sm(k),up=Math.sin(k*Math.PI);
-    poseBladeSwing(swM,P.melIdx|0,k,s,up,sm);
+    poseBladeSwing(swM,rdPose(P.melIdx|0),k,s,up,sm);
   }
   flashT-=dt;flashTR-=dt;flashTL-=dt;
   // rope
@@ -330,23 +332,27 @@ function updateHUD(dt){
   $('tb').classList.toggle('on',P.tbT>0);$('ph').classList.toggle('on',P.phT>0);
   $('flash').style.opacity=P.dead?0:clamp(P.blind/1.2,0,1);
   susOv.style.opacity=P.dead||!(P.susT>0)?0:1;
+  rdHud();
   uiT-=dt;if(uiT>0)return;uiT=.05;
   if(P.titan){$('hplab').textContent='Titan hull';$('hpnum').textContent=Math.max(0,Math.ceil(TITAN.hp));$('hpf').style.width=clamp(TITAN.hp/TITAN.max*100,0,100)+'%';$('hpf').style.background='#ffb04a'}
   else if(P.veh){const vp=clamp(P.veh.hp/P.veh.maxHp*100,0,100);$('hplab').textContent=P.veh.spec.name+' hull';$('hpnum').textContent=Math.max(0,Math.ceil(P.veh.hp));$('hpf').style.width=vp+'%';$('hpf').style.background=vp<30?'#ff4a3a':'#48d8ff'}
-  else{$('hplab').textContent='Health';$('hpnum').textContent=Math.max(0,Math.ceil(P.hp));$('hpf').style.width=clamp(P.hp,0,100)+'%';$('hpf').style.background=P.hp<35?'#ff4a3a':'#fff'}
+  else{$('hplab').textContent='Health';$('hpnum').textContent=Math.max(0,Math.ceil(P.hp));$('hpf').style.width=clamp(P.hp/P.maxHp*100,0,100)+'%';$('hpf').style.background=P.hp<P.maxHp*.35?'#ff4a3a':'#fff'}
   const ready=!modeOf().noTitan&&allowed('p','titan')&&P.meter>=100&&TITAN.state==='none';
   $('tmlab').textContent=TITAN.state==='none'?'Titan':TITAN.state==='falling'?'Titan inbound':TITAN.state==='ready'?'Titan standing by':'Titan piloted';
   $('tmpct').textContent=TITAN.state==='none'?Math.floor(P.meter)+'%':'';$('tmf').style.width=(TITAN.state==='none'?P.meter:100)+'%';$('tmb').classList.toggle('rdy',ready);
   $('spdv').textContent=Math.round(hyp(P.v[0],P.v[2]));
-  $('mv').textContent=P.veh?(P.veh.spec.hover?'hovering':'driving'):P.susT>0?'suspended':P.silT>0?'silenced':P.slowT>0?'chilled':chained(P)?'chained':P.shT>0?'shield':P.wr?'wallrun':P.grap?'grapple':P.slide>0&&P.ground?'slide':P.stimT>0?'stim':P.tbT>0?'time bend':P.phT>0?'phased':'';
+  $('mv').textContent=P.veh?(P.veh.spec.air?'flying':P.veh.spec.hover?'hovering':'driving'):P.susT>0?'suspended':P.silT>0?'silenced':P.slowT>0?'chilled':chained(P)?'chained':P.shT>0?'shield':P.wr?'wallrun':P.grap?'grapple':P.slide>0&&P.ground?'slide':P.stimT>0?'stim':P.tbT>0?'time bend':P.phT>0?'phased':'';
   updateWeapHUD();
   for(const a of abEls){let f=0,on=false;
     if(a.k==='eject'){f=0}else if(a.k==='dash'){f=P.dashCh>0?0:cd.dash/dashCD();a.el.querySelector('span').textContent='Dash ×'+P.dashCh}
+    else if(a.k==='rddash'){f=RD.ch>0?0:RD.cd/2.6;a.el.querySelector('span').textContent='Dash ×'+RD.ch}
+    else if(a.k==='rdtonic'){f=RD.tonic?0:1;on=RD.heal>0;a.el.querySelector('span').textContent='Tonic ×'+RD.tonic}
     else if(a.k==='core'){f=P.coreT>0?0:1-TITAN.core/100;on=P.coreT>0||TITAN.core>=100}
     else{f=Math.max(0,cd[a.k])/CD[a.k]}
     if(a.k==='grapple')on=!!P.grap;if(a.k==='time')on=P.tbT>0;if(a.k==='stim')on=P.stimT>0;if(a.k==='phase')on=P.phT>0;if(a.k==='portal')on=PORTALS.length>0;
     a.i.style.height=(clamp(f,0,1)*100)+'%';a.el.classList.toggle('on',on)}
-  $('abil').classList.toggle('sil',P.silT>0);
+  $('abil').classList.toggle('sil',P.silT>0&&!rdOn());
+  if(rdOn())for(const a of abEls)a.el.classList.toggle('sil',P.silT>0&&(a.k==='grapple'||a.k==='frag')); // dash and tonic still work
   // prompt
   let pr='';
   if(!P.dead&&!P.titan){if(TITAN.state==='ready'&&hyp(TITAN.p[0]-P.p[0],TITAN.p[2]-P.p[2])<6)pr=`Press ${kb('KeyV')} to board your Titan`;else if(ready)pr=`Titan ready — aim and press ${kb('KeyV')} to call it in`}
@@ -362,9 +368,10 @@ function updateHUD(dt){
   if(!P.dead&&!P.titan&&!P.veh&&!P.rodeo){const nv=nearVehicle();if(nv&&!pr)pr=`Press ${kb('KeyU')} to drive ${esc(nv.spec.name)}`}
   if(EXT.p&&EXT.hold>0&&!P.dead)pr='Extracting… '+Math.round(EXT.hold/8*100)+'%';
   const pe=$('prompt');if(pe.dataset.t!==pr){pe.dataset.t=pr;pe.innerHTML=pr;pe.style.display=pr?'block':'none'}
-  const m=Math.max(0,Math.ceil(BOMB.on?BOMB.t:PAYLOAD.on?PAYLOAD.t:matchT));$('timer').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+  const m=Math.max(0,Math.ceil(RD.on?RD.sr?Math.floor(RD.sr.t):RD.t:BOMB.on?BOMB.t:PAYLOAD.on?PAYLOAD.t:matchT));$('timer').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
   {const mo=modeOf(),ap=allPlayers();let a,b,c,d;
-  if(mo.id==='loot'){a='Wave';b=P.wave+' / 10';c='Level';d='Lv '+P.lvl+' · '+P.lives+(P.lives===1?' life':' lives')}
+  if(mo.id==='descent'){a='Room';b=RD.trap?'Secret':RD.nest?'Nest':RD.echo?'Echo':{hub:'Hub',vault:'Vault'}[RD.seq[RD.room].k]||(RD.depth+1)+' / '+RD_DEPTHS;c=RD.trap?'Hits':'Enemies';d=RD.trap?RD.trap.hits:bots.filter(x=>x.alive).length}
+  else if(mo.id==='loot'){a='Wave';b=P.wave+' / 10';c='Level';d='Lv '+P.lvl+' · '+P.lives+(P.lives===1?' life':' lives')}
   else if(mo.id==='br'){a='Alive';b=bots.filter(x=>x.alive).length+(P.dead?0:1);c='Storm';d=STORM.label}
   else if(mo.id==='ext'){a='Cores';b=P.cores||0;c='Extraction';d=EXT.p?(EXT.hold>0?'extracting':Math.round(hyp(EXT.p[0]-P.p[0],EXT.p[2]-P.p[2]))+' m away'):'in '+Math.ceil(EXT.t)+'s'}
   else if(mo.id==='bomb'){a=(isT(0)?'T':'CT')+' side (you)';b=teamScore[0];c=isT(0)?'CT side':'T side';d=teamScore[1]}
@@ -389,6 +396,7 @@ function updateHUD(dt){
 function loop(){
   requestAnimationFrame(loop);
   const now=perf();let dt=Math.min(.05,now-lastT);lastT=now;
+  pollPad(dt); // before the early return below: the pad drives the menus too
   renderPreview(dt);
   if(state==='pause'||state==='starting'){render();return}
   let playing=state==='play';
@@ -396,10 +404,23 @@ function loop(){
   const ts=playing&&P.tbT>0?.25:1;
   if(playing)updatePlayer(dt);
   navBudget=2;for(const b of bots)updateBot(b,dt*ts);
-  updateHolos(dt);updatePortals(dt);updateVehicles(dt);updateHostiles(dt*ts);updateZone(dt);updateModes(dt);updateProjs(dt);updateTies(dt);updateSmokes(dt);updateTitan(dt);updateFx(dt,ts);
+  updateHolos(dt);updatePortals(dt);updateVehicles(dt);updateHostiles(dt*ts);updateZone(dt);updateModes(dt);if(playing)updateHazards(dt);updateProjs(dt);updateTies(dt);updateSmokes(dt);updateTitan(dt);updateFx(dt,ts);
   updateCamera(dt);updateAnim(dt);
   if(state==='play'){updateVM(dt);updateHUD(dt);updateDN(dt)}
   render();
+}
+let _hazT=0;
+function updateHazards(dt){
+  if(!HAZARDS.length)return;
+  _hazT-=dt;if(_hazT>0)return;_hazT=.4;
+  const hit=p=>{for(const h of HAZARDS)if(p[0]>=h.x0&&p[0]<=h.x1&&p[2]>=h.z0&&p[2]<=h.z1&&p[1]<=h.yMax)return h;return null};
+  if(!P.dead&&P.inMatch&&!(P.veh&&(P.veh.spec.hover||P.veh.spec.air))){
+    const h=hit(P.p);if(h){damagePlayer(h.dmg,null,h.tdmg);burst([P.p[0],P.p[1]+.2,P.p[2]],h.col||0xff5214,4,3.2,.3)}
+  }
+  for(const b of bots){
+    if(!b.alive)continue;const h=hit(b.p);
+    if(h){damageBot(b,h.dmg,null,false,h.name||'Hazard','auto',h.tdmg);burst([b.p[0],b.p[1]+.2,b.p[2]],h.col||0xff5214,3,2.8,.28)}
+  }
 }
 function render(){renderer.clear();renderer.render(scene,camera);if(vmRoot.visible&&state==='play'){renderer.clearDepth();renderer.render(vmScene,vmCam)}}
 

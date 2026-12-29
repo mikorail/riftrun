@@ -55,15 +55,19 @@ function botDrop(b){const id=modeOf().id;
     const xp=10*(b.elite?3:1)*(b.boss?10:1);P.xp+=xp;const lv=1+Math.floor(Math.sqrt(P.xp/40));if(lv>P.lvl){P.offers+=lv-P.lvl;P.lvl=lv;calcMul();offerPerk()}}
   const x=Math.random();if(id==='br')spawnLoot(x<.25?'med':x<.5?'ammo':'gun',b.p,rollTier(1));
   if(id==='ext'&&x<.6)spawnLoot(x<.2?'core':x<.4?'ammo':'gun',b.p,rollTier(1))}
-function resetRun(){clearLoot();clearProjs();clearBomb();clearPayload();clearEffects();if(typeof resetVehicles==='function')resetVehicles();if(typeof resetHostiles==='function')resetHostiles();for(const b of bots)clearDrop(b);P.rodeo=null;clearDN();STORM.on=false;STORM.mesh.visible=false;EXT.p=null;EXT.mesh.visible=false;EXT.hold=0}
+function resetRun(){clearLoot();clearProjs();clearBomb();clearPayload();clearEffects();if(typeof resetVehicles==='function')resetVehicles();if(typeof resetHostiles==='function')resetHostiles();for(const b of bots)clearDrop(b);P.rodeo=null;clearDN();rdClear();STORM.on=false;STORM.mesh.visible=false;EXT.p=null;EXT.mesh.visible=false;EXT.hold=0}
 function initModeRun(){const id=modeOf().id;resetRun();P.result=null;P.cores=0;P.wave=0;P.lives=3;P.xp=0;P.lvl=1;P.dmgMul=1;P.pk={};P.offer=null;P.offers=0;panel('');P.waveT=2.5;P.endT=0;
+  if(id==='descent')rdStart();
   if(id==='bomb')initBomb();
   if(id==='payload')initPayload();
   if(id==='loot'){setBotCount(0)}
   if(id==='br'){for(const b of bots){b.noResp=1;spawnBot(b)}scatterLoot('gun',46,0);scatterLoot('med',16,0);scatterLoot('ammo',24,0);
     const s=spawnPts[(Math.random()*spawnPts.length)|0];STORM.on=true;STORM.c=[s[0]*.4,0,s[2]*.4];STORM.ph=0;STORM.r=STORM.from=STORM.to=STORMR[0]*HALF/72;STORM.t=isBig()?50:30;STORM.mesh.scale.set(STORM.r,1,STORM.r);STORM.mesh.position.set(STORM.c[0],30,STORM.c[2]);STORM.mesh.visible=true}
   if(id==='ext'){for(const b of bots)b.respT=9;scatterLoot('core',26,0);scatterLoot('gun',16,0);scatterLoot('med',10,0);scatterLoot('ammo',16,0);EXT.t=isBig()?120:75}}
+// The menu lists relics you have picked up in any run.
+function recordRelics(){for(const id in RD.rel)if(!S.relics.includes(id)){S.relics.push(id);saveS()}}
 function updateModes(dt){if(state!=='play')return;const id=modeOf().id;if(P.endT>0){P.endT-=dt;if(P.endT<=0){endMatch();return}}updateLoot(dt);
+  if(id==='descent'){recordRelics();rdTick(dt);return}
   if(id==='bomb'){updateBomb(dt);if(state!=='play')return}
   if(id==='payload'){updatePayload(dt);if(state!=='play')return}
   if(id==='loot'){if(!bots.some(b=>b.alive||b.dyingT>0)){P.waveT-=dt;if(P.waveT<=0){P.waveT=4;startWave()}}}

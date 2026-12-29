@@ -8,14 +8,18 @@ MAPS.push(['Permafrost','tundra','tundra',43,230,'big']);
 MAPS.push(['Mirewood','swamp','swamp',44,220,'big']);
 // T34 farmland, town and jungle map appended after T33 so existing MAPS indices 0..41 never shift.
 MAPS.push(['Heartland','farmland','farmland',45,225,'big']);
+// T37 volcanic and coastal large maps appended after T34 so existing MAPS indices 0..42 never shift.
+MAPS.push(['Cinderfall','cinder','cinder',46,230,'big'],['Saltbreak','coastal','coastal',47,235,'big']);
+// T41 Rift Descent rooms (map kind 'descent', see descent.js). Pushed here because this is the last append.
+MAPS.push(...RDMAPS);
 {let ran=0,t=0;
 const startBoot=()=>{
   if(ran)return;ran=1;clearTimeout(t);
   fitMap();loadMap(S.map);
   if(!S.inv.length&&!S.starter){for(let i=0;i<6;i++)S.inv.push(rollItem(i%3));S.starter=1;saveS()}
   setBotCount(botTarget());for(const b of bots)spawnBot(b);
-  applyLoadout();setTab('play');
-  $('load').remove();$('play').disabled=false;$('play').textContent='Play';
+  applyLoadout();
+  $('load').remove();$('play').disabled=false;openMenu();
   loop();
   window.__rr={P,bots,TITAN,get state(){return state},end:()=>endMatch()};
 };

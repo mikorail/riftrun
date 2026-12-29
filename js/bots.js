@@ -11,8 +11,12 @@ const BOTK={
   demo:{n:'Demo',icon:'launcher',proj:'bazooka',dmg:1,acc:1,b:[1,1],gap:.3,wait:[2.6,3.8],near:12,far:32,spd:.92,hp:1.1,re:1.3,len:.35,hz:420,vol:.6,gun:[1.8,1.6,1.3]},
   warden:{n:'Warden',icon:'chain',proj:'chain',dmg:1.6,acc:1,b:[1,1],gap:.3,wait:[1.8,2.6],near:7,far:20,spd:1,hp:1.3,re:1.1,len:.25,hz:700,vol:.4,gun:[1.6,1.6,1]},
   pistol:{n:'Pistol',icon:'pistol',dmg:.7,acc:.9,b:[2,3],gap:.24,wait:[.65,1.35],near:6,far:18,spd:1,hp:1,re:1.05,len:.08,hz:1800,vol:.28,gun:[.55,.7,.55]},
+  railgun:{n:'Railgun',icon:'railgun',dmg:4.8,acc:1.15,pierce:2,col:0x8cf4ff,b:[1,1],gap:.35,wait:[2.2,3.4],near:24,far:56,spd:.88,hp:.85,re:2.1,len:.36,hz:1450,vol:.68,gun:[1,1,1.75]},
+  slugsg:{n:'Slugger',icon:'slugsg',dmg:3.1,acc:1.2,drop:42,b:[1,1],gap:.55,wait:[.85,1.4],near:6,far:18,spd:1.08,hp:1.05,re:.95,len:.3,hz:520,vol:.58,gun:[1.4,1.2,.9]},
+  autopistol:{n:'Auto-P',icon:'autopistol',dmg:.68,acc:.88,drop:28,b:[5,5],gap:.075,wait:[.6,1.1],near:4,far:14,spd:1.15,hp:.95,re:.9,len:.07,hz:2300,vol:.3,gun:[.6,.7,.65]},
+  laser:{n:'Laser',icon:'laser',dmg:.55,acc:1.25,col:0xff385c,b:[8,7],gap:.065,wait:[.9,1.5],near:12,far:34,spd:1,hp:.95,re:1.05,len:.07,hz:3200,vol:.26,gun:[1,1,1.15]},
 };
-const BOTMIX=['rifle','rusher','rifle','sniper','archer','heavy','rusher','demo','lancer','rifle','warden'];
+const BOTMIX=['rifle','rusher','rifle','sniper','archer','heavy','rusher','demo','lancer','rifle','warden','railgun','slugsg','autopistol','laser'];
 const BOTC=[0xe5484d,0x8e4ec6,0x3e63dd,0x12a594,0xf76b15,0xd6409f,0x46a758,0xe2b33c,0x0090ff,0xab4aba,0xc9493c,0x30a46c];
 const bots=[];
 function nameTag(t,col){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='600 28px "Chakra Petch",sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.45)';g.fillText(t,129,44);g.fillStyle='#'+col.toString(16).padStart(6,'0');g.fillText(t,128,42);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));s.userData.ownMap=true;s.scale.set(1.8,.45,1);s.position.y=2.6;return s}
@@ -20,8 +24,8 @@ function buildBotMesh(sk,team,kind,rank,name,col){
   const K=BOTK[kind],mesh=makeHuman(sk,false,team>=0?team:undefined,{kind,rank});
   const tag=nameTag(name+(K.n?' · '+K.n:''),col);mesh.add(tag);
   const ghost=new THREE.Mesh(new THREE.BoxGeometry(.9,2.2,.6),new THREE.MeshBasicMaterial({color:0xff3b30,transparent:true,opacity:.5,depthTest:false}));ghost.position.y=1.1;ghost.renderOrder=10;ghost.visible=false;mesh.add(ghost);
-  // Snipers flash shortly before firing at the player.
-  let glint=null;if(kind==='sniper'){glint=new THREE.Sprite(new THREE.SpriteMaterial({map:SOFT,color:0xfff3c4,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));glint.position.set(.2,.52,-1.1);glint.visible=false;(mesh.userData.upper||mesh).add(glint)}
+  // Snipers and railguns flash shortly before firing at the player.
+  let glint=null;if(kind==='sniper'||kind==='railgun'){glint=new THREE.Sprite(new THREE.SpriteMaterial({map:SOFT,color:kind==='railgun'?0x7ae8ff:0xfff3c4,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));glint.position.set(.2,.52,-1.1);glint.visible=false;(mesh.userData.upper||mesh).add(glint)}
   return {mesh,ghost,glint};
 }
 function rebuildBotMesh(b,rank){
@@ -63,11 +67,12 @@ function scanTargets(b){
   for(const h of holos)if(h.alive&&!h.by)cands.push({kind:'h',ref:h});
   if(TITAN.state==='ready')cands.push({kind:'t',ref:TITAN});
   if(PAYLOAD.on&&b.team===PAYLOAD.atk)for(const tur of PAYLOAD.turrets)if(tur.alive)cands.push({kind:'tur',ref:tur});
-  for(const t of cands){if(modeOf().team&&(t.kind==='b'?t.ref.team:t.kind==='tur'?t.ref.own.team:0)===b.team)continue;const c=tCenter(t);const d=hyp(c[0]-eye[0],c[1]-eye[1],c[2]-eye[2]);if(d>90)continue;const sc=d*(t.kind==='p'?.7:t.kind==='h'?.6:t.kind==='t'?1.3:t.kind==='tur'?1.15:1);if(sc<bs&&los(eye,c)){bs=sc;best=t}}
+  for(const t of cands){if(modeOf().team&&(t.kind==='b'?t.ref.team:t.kind==='tur'?t.ref.own.team:0)===b.team)continue;const c=tCenter(t);const d=hyp(c[0]-eye[0],c[1]-eye[1],c[2]-eye[2]);if(d>90)continue;const sc=d*(t.kind==='h'?.6:t.kind==='t'?1.3:t.kind==='tur'?1.15:1);if(sc<bs&&los(eye,c)){bs=sc;best=t}}
   return best;
 }
 function sameT(a,b){return a&&b&&a.kind===b.kind&&a.ref===b.ref}
 function updateBot(b,dt){
+  if(b.rd){rdBot(b,dt);return}
   if(b.glint)b.glint.visible=false;
   botTitanTick(b,dt);
   if(!b.alive){if(b.dyingT>0){b.dyingT-=dt;animateHuman(b.mesh,{dead:true,deathP:clamp(1-b.dyingT/.5,0,1),deathVar:b.deathVar,deathFx:b.deathFx,deathFz:b.deathFz},dt);if(b.dyingT<=0)b.mesh.visible=false}if(b.noResp)return;b.respawnT-=dt;if(b.respawnT<=0)spawnBot(b);return}
@@ -128,11 +133,21 @@ function botShoot(b){
   const hit=Math.random()<Math.min(.95,ch);
   let e=c.slice();if(!hit){e[0]+=rnd(-1.6,1.6);e[1]+=rnd(-.8,1.4);e[2]+=rnd(-1.6,1.6)}
   const dir=[e[0]-o[0],e[1]-o[1],e[2]-o[2]];const L=hyp(...dir);dir[0]/=L;dir[1]/=L;dir[2]/=L;
-  const ext=hit?L:L+20;const w=rayWorld(o,dir,ext);const tl=w?w.t:ext;
-  tracer(o,[o[0]+dir[0]*tl,o[1]+dir[1]*tl,o[2]+dir[2]*tl],0xff9a7a);
+  const ext=hit&&!K.pierce?L:L+24;const w=rayWorld(o,dir,ext);const tl=w?w.t:ext;
+  const endPt=[o[0]+dir[0]*tl,o[1]+dir[1]*tl,o[2]+dir[2]*tl];
+  tracer(o,endPt,K.col||0xff9a7a);
+  if(K.pierce>1)spawnArc(o,endPt,0x48f2ff,.2,.06);
   if(b.kind==='rusher')for(let i=0;i<3;i++){const q=dir.map(v=>v+rnd(-.07,.07)),m=Math.min(ext,14);tracer(o,[o[0]+q[0]*m,o[1]+q[1]*m,o[2]+q[2]*m],0xff9a7a)}
   b.fireMark=1.6;
   botShotSfx(hyp(o[0]-P.p[0],o[2]-P.p[2]),K);
-  if(hit&&!w){if(t.kind==='p')damagePlayer(D.dmg*K.dmg*(modeOf().id==='snipe'?1.8:1)*(b.dm||1),b);else if(t.kind==='b')damageBot(t.ref,11*K.dmg,b,false,'',undefined,11*K.dmg*2.5);else if(t.kind==='t')hurtEmpty(11*K.dmg*2.5,b);else if(t.kind==='tur')damageTurret(t.ref,14*K.dmg,b);else{t.ref.alive=false;burst(c,0x7fe8ff,10,4,.6)}}
+  if(hit&&(!w||w.t>=L)){
+    if(t.kind==='p')damagePlayer(D.dmg*K.dmg*(modeOf().id==='snipe'?1.8:1)*(b.dm||1),b);else if(t.kind==='b')damageBot(t.ref,11*K.dmg,b,false,'',undefined,11*K.dmg*2.5);else if(t.kind==='t')hurtEmpty(11*K.dmg*2.5,b);else if(t.kind==='tur')damageTurret(t.ref,14*K.dmg,b);else{t.ref.alive=false;burst(c,0x7fe8ff,10,4,.6)}
+    if(K.pierce>1){
+      let pBest=tl,pHit=null;
+      for(const ob of foesOf(b)){if(t.kind==='b'&&ob===t.ref)continue;const pt=rayBox(o,dir,bodyBox(ob),pBest);if(pt>L+.2&&pt<pBest){pBest=pt;pHit={kind:'b',ref:ob}}}
+      if(t.kind!=='p'&&hitsPlayer(b)){const pr=P.titan?1.7:P.veh?P.veh.spec.r:.45,pt=rayBox(o,dir,{min:[P.p[0]-pr,P.p[1],P.p[2]-pr],max:[P.p[0]+pr,P.p[1]+(P.veh?P.veh.spec.h:P.h),P.p[2]+pr]},pBest);if(pt>L+.2&&pt<pBest){pBest=pt;pHit={kind:'p',ref:P}}}
+      if(pHit){if(pHit.kind==='p')damagePlayer(D.dmg*K.dmg*(b.dm||1),b);else damageBot(pHit.ref,11*K.dmg,b,false,'',undefined,11*K.dmg*2.5)}
+    }
+  }
 }
 

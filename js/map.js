@@ -6,8 +6,9 @@ function drawMapBase(){const N=900,c=document.createElement('canvas');c.width=c.
   for(const b of solids.filter(b=>b.max[1]>0&&!b.sky).sort((a,b)=>a.max[1]-b.max[1])){g.fillStyle=hx(b.col);const x=(b.min[0]+HALF)*k,y=(b.min[2]+HALF)*k,w=(b.max[0]-b.min[0])*k,h=(b.max[2]-b.min[2])*k;g.fillRect(x,y,w,h);if(b.max[1]>1){g.strokeStyle='rgba(0,0,0,.4)';g.strokeRect(x,y,w,h)}}
   mapBase=c;mapBaseId=curMap}
 function drawMap(){const cvs=$('map');const on=!!keys.KeyM&&state==='play';cvs.style.display=on?'block':'none';if(!on)return;
+  const g=cvs.getContext('2d'),N=cvs.width;if(rdDrawMap(g,N))return;
   if(mapBaseId!==curMap)drawMapBase();
-  const g=cvs.getContext('2d'),N=cvs.width,k=N/(HALF*2),X=x=>(x+HALF)*k;g.clearRect(0,0,N,N);g.drawImage(mapBase,0,0);
+k=N/(HALF*2),X=x=>(x+HALF)*k;g.clearRect(0,0,N,N);g.drawImage(mapBase,0,0);
   const ring=(x,z,r,col,w,dash)=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();g.arc(X(x),X(z),Math.max(1,r*k),0,7);g.stroke();g.setLineDash([])};
   const dot=(x,z,col,r)=>{g.fillStyle=col;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(X(x),X(z),r,0,7);g.fill();g.stroke()};
   const label=(t,x,z,col,s)=>{g.font=`700 ${s}px "Chakra Petch",sans-serif`;g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(t,X(x),X(z));g.fillStyle=col;g.fillText(t,X(x),X(z))};

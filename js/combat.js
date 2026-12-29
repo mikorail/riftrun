@@ -8,6 +8,7 @@ function hitmark(head){const h=$('hm');h.className=head?'hd':'';hmT=.18;SFX[head
 // tdmg is what a Titan takes; without it, small arms do half damage.
 function damageBot(b,dmg,att,head,wname,tag,tdmg){
   if(!b.alive)return;if(modeOf().team&&(att==='p'?0:att?att.team:-9)===b.team)return;
+  if(b.rd&&!(dmg=rdHurt(b,dmg,att,wname,tag,head)))return;
   if(b.tit&&tag!=='kill'){hitTitan(b,dmg,att,head,tdmg,tag);return}if(tag==='kill')clearBotTitan(b);else if(b.phT>0)return;b.hp-=dmg*(BOMB.on&&b.vest?.7:1);
   const ap=att==='p'?P.p:att&&att.p?att.p:null;let dfx=0,dfz=1;
   if(ap){const dx=b.p[0]-ap[0],dz=b.p[2]-ap[2],L=hyp(dx,dz)||1,sy=Math.sin(b.yaw),cy=Math.cos(b.yaw);dfx=(dx*cy-dz*sy)/L;dfz=(dx*sy+dz*cy)/L}
@@ -27,12 +28,14 @@ function damageBot(b,dmg,att,head,wname,tag,tdmg){
   }
 }
 function damagePlayer(dmg,src,tdmg){
-  if(!P.inMatch||P.dead||P.phT>0||P.prot>0)return;
+  if(!P.inMatch||P.dead||P.phT>0||P.prot>0||rdOn()&&RD.inv>0)return;
   // Saber and riot shield stop what comes from the front during a swing.
-  if(!P.titan&&P.melT>0&&src&&src.p&&(MELEES[P.melIdx]||MELEES[0]).parry){const dx=src.p[0]-P.p[0],dz=src.p[2]-P.p[2],L=hyp(dx,dz)||1;if((-dx*Math.sin(P.yaw)-dz*Math.cos(P.yaw))/L>.3){tone(1600,900,.08,.14,'triangle');return}}
+  // Rift Descent shortens that block to the window rdParry opens.
+  if(!P.titan&&(rdOn()?RD.blockT>0:P.melT>0&&(MELEES[P.melIdx]||MELEES[0]).parry)&&src&&src.p){const dx=src.p[0]-P.p[0],dz=src.p[2]-P.p[2],L=hyp(dx,dz)||1;if((-dx*Math.sin(P.yaw)-dz*Math.cos(P.yaw))/L>.3){tone(1600,900,.08,.14,'triangle');return}}
+  if(rdOn())dmg=rdPlate(dmg);
   if(P.titan){if(P.shT>0){tone(900,1200,.05,.06,'sine');return}TITAN.hp-=tdmg!==undefined?tdmg:dmg*2.4;if(TITAN.hp<=0)titanDestroyed();}
   else if(P.veh&&(P.veh.spec.enclosed||Math.random()<.5)){damageVehicle(P.veh,tdmg!==undefined?tdmg:dmg*(P.veh.spec.enclosed?1.8:1.5),src)}
-  else{P.hp-=dmg*(pcls().arm||1)*Math.pow(.92,perk('arm'))*(BOMB.on&&P.vest?.7:1);P.lastHurt=perf();SFX.hurt();$('hurt').style.opacity=clamp((100-P.hp)/100+.25,0,.9);if(P.hp<=0){playerDie(src);}}
+  else{P.hp-=dmg*(pcls().arm||1)*Math.pow(.92,perk('arm'))*(BOMB.on&&P.vest?.7:1);P.lastHurt=perf();SFX.hurt();$('hurt').style.opacity=clamp((P.maxHp-P.hp)/P.maxHp+.25,0,.9);if(P.hp<=0){playerDie(src);}}
   if(src){const dx=src.p[0]-P.p[0],dz=src.p[2]-P.p[2];const fx=dx*-Math.sin(P.yaw)+dz*-Math.cos(P.yaw),rx=dx*Math.cos(P.yaw)+dz*-Math.sin(P.yaw);const th=Math.atan2(rx,fx);const i=document.createElement('i');i.style.transform=`rotate(${th}rad)`;$('dmg').appendChild(i);setTimeout(()=>i.remove(),1200)}
 }
 function playerDie(src){
@@ -43,13 +46,13 @@ function playerDie(src){
   {const mo=modeOf(),fin=()=>{P.endT=1.3};
    if(mo.id==='loot'){P.lives--;if(P.lives<=0){P.result='lose';fin()}}
    else if(mo.id==='br'){P.result='lose';P.place=bots.filter(b=>b.alive).length+1;fin()}
-   else if(mo.id==='ext'){P.result='lose';fin()}}
+   else if(mo.id==='ext'||mo.id==='descent'){P.result='lose';fin();if(mo.id==='descent')rdSettle(false)}}
   $('deadby').textContent='by '+(src?src.name:modeOf().id==='br'?'the storm':'the arena');$('dead').style.display='block';
   checkEnd();
 }
 function respawnPlayer(){
   if(P.veh)exitVehicle(false);
-  P.p=PAYLOAD.on?payloadSpawn(0):pickSpawn();P.v=[0,0,0];P.hp=100;P.dead=false;P.prot=1.5;P.ammo=WEAP.map(w=>w.energy||w.melee||w.gauntlet?0:w.mag);P.heat=WEAP.map(()=>0);P.overheat=WEAP.map(()=>false);P.heatT=WEAP.map(()=>-9);P.spin=0;P.dualSide=1;P.res=WEAP.map(w=>w.melee||w.gauntlet?Infinity:startRes(w));P.melT=P.melCD=0;P.melSlot=-1;P.blind=0;P.silT=0;P.slowT=0;P.slowS=0;P.susT=0;P.gCD=[0,0,0];P.gAnim=[0,0,0];P.rodeo=null;P.shT=0;P.reloadT=0;P.burstQ=0;P.spray=0;P.kick=0;P.kickX=0;P.slide=0;P.wr=null;P.dj=true;P.phT=0;P.stimT=0;
+  P.p=PAYLOAD.on?payloadSpawn(0):pickSpawn();P.v=[0,0,0];P.hp=P.maxHp;P.dead=false;P.prot=1.5;P.ammo=WEAP.map(w=>w.energy||w.melee||w.gauntlet?0:w.mag);P.heat=WEAP.map(()=>0);P.overheat=WEAP.map(()=>false);P.heatT=WEAP.map(()=>-9);P.spin=0;P.dualSide=1;P.res=WEAP.map(w=>w.melee||w.gauntlet?Infinity:startRes(w));P.melT=P.melCD=0;P.melSlot=-1;P.blind=0;P.silT=0;P.slowT=0;P.slowS=0;P.susT=0;P.gCD=[0,0,0];P.gAnim=[0,0,0];P.rodeo=null;P.shT=0;P.reloadT=0;P.burstQ=0;P.spray=0;P.kick=0;P.kickX=0;P.slide=0;P.wr=null;P.dj=true;P.phT=0;P.stimT=0;
   let best=0,bd=-1;for(const b of bots){if(!b.alive)continue}
   const cx=-P.p[0],cz=-P.p[2];P.yaw=Math.atan2(-cx,-cz);P.pitch=0;
   $('dead').style.display='none';$('dead').classList.remove('spec');$('hurt').style.opacity=0;
@@ -57,13 +60,45 @@ function respawnPlayer(){
 function viewDir(){const v=new V3(0,0,-1).applyQuaternion(camera.quaternion);return [v.x,v.y,v.z]}
 function eyePos(){return [P.p[0],P.p[1]+P.eye,P.p[2]]}
 function muzzleWorld(side){const v=camera.localToWorld(P.titan?new V3(.9,-.8,-1.8):new V3(side?side*.26:.22,-.2,-.9));return [v.x,v.y,v.z]}
-// x.t = damage to Titans, x.max = range, x.flame = fire instead of a tracer, x.lightning = chain arc, x.ice = stacking slow.
+// x.t = damage to Titans, x.max = range, x.flame = fire instead of a tracer, x.lightning = chain arc, x.ice = stacking slow, x.pierce = max targets pierced, x.rail/x.laser = beam FX.
 function shootRay(o,d,dmg,headMul,wname,mz,x){x=x||{};
   const R=x.max||300,wh=rayWorld(o,d,R);let best=wh?wh.t:R,hb=null,head=false,holo=null,htur=null,hveh=null,hhost=null;if(!P.titan)headMul*=1+.25*perk('head');if(dailyTwist()==='head')headMul*=2;
+  if(x.pierce>1){
+    const hits=[];
+    for(const b of bots){if(!b.alive||b.phT>0||(modeOf().team&&b.team===0))continue;const tb=rayBox(o,d,bodyBox(b),best),th=rayBox(o,d,headBox(b),best);if(th>=0&&(tb<0||th<=tb))hits.push({t:th,kind:'bot',ref:b,head:true});else if(tb>=0)hits.push({t:tb,kind:'bot',ref:b,head:false})}
+    if(PAYLOAD.on&&P.team!==PAYLOAD.def)for(const tur of PAYLOAD.turrets){if(!tur.alive)continue;const t=rayBox(o,d,turretBox(tur),best);if(t>=0)hits.push({t,kind:'tur',ref:tur,head:false})}
+    for(const v of VEHICLES){if(!v.alive||v===P.veh)continue;const t=rayBox(o,d,vehBox(v),best);if(t>=0)hits.push({t,kind:'veh',ref:v,head:false})}
+    for(const ho of HOSTILES){if(!ho.alive)continue;const tb=rayBox(o,d,hostileBodyBox(ho),best),th=rayBox(o,d,hostileHeadBox(ho),best);if(th>=0&&(tb<0||th<=tb))hits.push({t:th,kind:'host',ref:ho,head:true});else if(tb>=0)hits.push({t:tb,kind:'host',ref:ho,head:false})}
+    for(const h of holos)if(h.by&&h.alive&&isFoe(h.by)){const t=rayBox(o,d,bodyBox(h),best);if(t>=0)hits.push({t,kind:'holo',ref:h,head:false})}
+    hits.sort((a,b)=>a.t-b.t);
+    const struck=hits.slice(0,x.pierce);
+    const endT=struck.length>=x.pierce?struck[struck.length-1].t:best;
+    const e=[o[0]+d[0]*endT,o[1]+d[1]*endT,o[2]+d[2]*endT];
+    tracer(mz,e,x.col||0x9cf8ff);
+    if(x.rail){spawnArc(mz,e,0x48f2ff,.22,.06);spawnArc(mz,e,0xffffff,.14,.02)}
+    for(const h of struck){
+      const hp=[o[0]+d[0]*h.t,o[1]+d[1]*h.t,o[2]+d[2]*h.t];
+      if(h.kind==='holo'){h.ref.alive=false;hitmark(false);burst(hp,0x7ae8ff,5,3.5,.28)}
+      else if(h.kind==='tur'){damageTurret(h.ref,dmg*(P.dmgMul||1),'p');spawnImpact(hp,null,d,true)}
+      else if(h.kind==='veh'){damageVehicle(h.ref,(x.t||dmg)*(P.dmgMul||1),'p');spawnImpact(hp,null,d,true)}
+      else if(h.kind==='host'){damageHostile(h.ref,dmg*(h.head?headMul:1)*(P.dmgMul||1),'p',h.head,wname);burst(hp,0x7ae8ff,7,4.5,.32);burst(hp,h.ref.col,4,3,.3)}
+      else if(h.kind==='bot'){
+        const wk=RD.boss===h.ref&&rdWeak(o,d,h.t,h.ref);
+        const hitDmg=dmg*(h.head&&!wk?headMul:1)*(P.dmgMul||1)*(wk?wk.mul:1);
+        const hitTdmg=x.t?x.t*(h.head?1.5*(dailyTwist()==='head'?2:1):1):hitDmg*.5*titMul('p');
+        damageBot(h.ref,hitDmg,'p',h.head,wname,undefined,hitTdmg);
+        burst(hp,0x7ae8ff,7,4.5,.32);
+        if(h.ref.tit)spawnImpact(hp,null,d,true);else burst(hp,h.ref.col,4,3,.3);
+      }
+    }
+    if(struck.length<x.pierce&&wh){spawnImpact(e,wh.b,d,false);burst(e,0x48f2ff,6,4,.28)}
+    return;
+  }
   for(const b of bots){if(!b.alive||b.phT>0)continue;let t=rayBox(o,d,bodyBox(b),best);if(t>=0&&t<best){best=t;hb=b;head=false}t=rayBox(o,d,headBox(b),best);if(t>=0&&t<best){best=t;hb=b;head=true}}
   if(PAYLOAD.on&&P.team!==PAYLOAD.def)for(const tur of PAYLOAD.turrets){if(!tur.alive)continue;const t=rayBox(o,d,turretBox(tur),best);if(t>=0&&t<best){best=t;htur=tur;hb=null;head=false}}
   for(const v of VEHICLES){if(!v.alive||v===P.veh)continue;const t=rayBox(o,d,vehBox(v),best);if(t>=0&&t<best){best=t;hveh=v;hb=null;htur=null;head=false}}
   for(const ho of HOSTILES){if(!ho.alive)continue;let t=rayBox(o,d,hostileBodyBox(ho),best);if(t>=0&&t<best){best=t;hhost=ho;hb=null;htur=null;hveh=null;head=false}t=rayBox(o,d,hostileHeadBox(ho),best);if(t>=0&&t<best){best=t;hhost=ho;hb=null;htur=null;hveh=null;head=true}}
+  const wk=RD.boss&&rdWeak(o,d,best,hb);if(wk){best=wk.t;hb=wk.b;htur=hveh=hhost=null;head=false} // Warden back vents
   const e=[o[0]+d[0]*best,o[1]+d[1]*best,o[2]+d[2]*best];
   for(const h of holos)if(h.by&&h.alive&&isFoe(h.by)){const t=rayBox(o,d,bodyBox(h),best);if(t>=0&&t<best){holo=h;hb=null;htur=null;hveh=null;hhost=null}}
   if(x.fall0&&best>x.fall0){const f=clamp((best-x.fall0)/Math.max(1,(x.fall1||x.fall0*2)-x.fall0),0,1);dmg*=1-f*(1-(x.fallMin||.2))}
@@ -83,7 +118,7 @@ function shootRay(o,d,dmg,headMul,wname,mz,x){x=x||{};
     burst(e,hhost.col,4,3,.3);return;
   }
   if(hb){
-    const hitDmg=dmg*(head?headMul:1)*(P.dmgMul||1);
+    const hitDmg=dmg*(head?headMul:1)*(P.dmgMul||1)*(wk?wk.mul:1);
     const hitTdmg=x.t?x.t*(head?1.5*(dailyTwist()==='head'?2:1):1):hitDmg*.5*titMul('p');
     damageBot(hb,hitDmg,'p',head,wname,undefined,hitTdmg);
     if(x.flame&&hb.alive)igniteTarget('p',hb,1.8,6,16,wname);
@@ -109,7 +144,8 @@ function shootRay(o,d,dmg,headMul,wname,mz,x){x=x||{};
       }
     }
     if(hb.tit)spawnImpact(e,null,d,true);else burst(e,hb.col,4,3,.3)
-  }else if(wh){spawnImpact(e,wh.b,d,false);if(x.energy||x.lightning||x.ice)burst(e,x.ice?0x88f4ff:0x48f2ff,4,3,.22)}
+    if(x.laser)burst(e,0xff4868,3,3,.18);
+  }else if(wh){spawnImpact(e,wh.b,d,false);if(x.energy||x.lightning||x.ice||x.laser)burst(e,x.laser?0xff4868:x.ice?0x88f4ff:0x48f2ff,4,3,.22)}
 }
 function spreadDir(base,s){const right=new V3(1,0,0).applyQuaternion(camera.quaternion),up=new V3(0,1,0).applyQuaternion(camera.quaternion);const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*s;const d=new V3(...base).addScaledVector(right,Math.cos(a)*r).addScaledVector(up,Math.sin(a)*r).normalize();return [d.x,d.y,d.z]}
 const adsScale=(w,a)=>w.spread>0?(w.spread*(1-a)+w.ads*a)/w.spread:1;
@@ -161,23 +197,33 @@ function shot(){
     }
   }
   if(!w.burst&&P.spray>0&&now-P.sprayT>.35)P.spray=0;
+  const mul=P.dmgMul,mm=rdOn()?rdMetro(w):1;if(mm>1)P.dmgMul*=mm; // Iron Metronome, for this shot only
   const side=w.dual?(P.dualSide||1):0;if(w.dual)P.dualSide=-side;
   const [ox0,oy]=patternOffset(w,P.spray,P.ads),ox=w.dual?ox0*side:ox0,hasPat=!!(w.pattern&&w.pattern.length),ak=adsScale(w,P.ads);
   P.spray++;P.sprayT=now;
   const o=eyePos(),base=recoilDir(ox,oy),s=curSpread(),mz=muzzleWorld(side);
-  if(w.proj)launch(w.proj,'p',[o[0]+base[0]*.7,o[1]+base[1]*.7-.08,o[2]+base[2]*.7],spreadDir(base,s),{dmg:w.dmg*(P.dmgMul||1),t:(w.tdmg||w.dmg)*w.dmg/ARCH[w.arch].dmg*(P.dmgMul||1),head:w.head,name:w.name});
-  else if(w.flame)shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,{flame:1,max:w.maxR||13,t:w.tdmg});
-  else if(w.lightning)shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,{lightning:1,max:w.maxR||38,t:w.tdmg});
-  else if(w.ice)shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,{ice:1,max:w.maxR||34});
-  else if(w.energy)shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,{col:0x48f2ff,energy:1});
-  else for(let i=0;i<w.pellets;i++)shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,w.fall0?{fall0:w.fall0,fall1:w.fall1,fallMin:w.fallMin}:undefined);
+  const send=s=>{
+    if(w.rd){rdFire(w,o,spreadDir(base,s),mz);return}
+    if(w.proj)launch(w.proj,'p',[o[0]+base[0]*.7,o[1]+base[1]*.7-.08,o[2]+base[2]*.7],spreadDir(base,s),{dmg:w.dmg*(P.dmgMul||1),t:(w.tdmg||w.dmg)*w.dmg/ARCH[w.arch].dmg*(P.dmgMul||1),head:w.head,name:w.name});
+    else if(w.rail){P.spin=0;shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,{rail:1,pierce:w.pierce||2,max:w.maxR||350,t:w.tdmg})}
+    else if(w.flame)shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,{flame:1,max:w.maxR||13,t:w.tdmg});
+    else if(w.lightning)shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,{lightning:1,max:w.maxR||38,t:w.tdmg});
+    else if(w.ice)shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,{ice:1,max:w.maxR||34});
+    else if(w.laser)shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,{col:0xff385c,laser:1,max:w.maxR||90,t:w.tdmg});
+    else if(w.energy)shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,{col:0x48f2ff,energy:1});
+    else for(let i=0;i<w.pellets;i++)shootRay(o,spreadDir(base,s),w.dmg,w.head,w.name,mz,w.fall0?{fall0:w.fall0,fall1:w.fall1,fallMin:w.fallMin,t:w.tdmg}:w.tdmg?{t:w.tdmg}:undefined);
+  };
+  send(s);
+  if(w.trait==='twin'){P.dmgMul*=.4;send(s+.025)} // Rift Descent Twin-Tap: a free, weaker second round
+  if(rdOn()&&rdSplit())send(s+.04); // Split Chamber
+  if(mm>1||w.trait==='twin')P.dmgMul=mul; // the split round keeps this shot's multipliers
   if(hasPat){
     const jv=rnd(-.12,.12)*w.rvert*ak,jh=rnd(-.1,.1)*Math.abs(w.rhoriz)*ak;
     P.kick=oy>0?Math.max(0,oy+jv):Math.max(P.kick,w.rvert*ak*.65+Math.abs(jv));
     P.kickX=ox+jh;
   }else{P.kick+=w.kick;P.kickX=w.dual?side*w.rhoriz*.5:0}
   (w.quiet?SFX.supp:SFX[w.sfx])();
-  const hasFlash=!(w.proj&&w.proj!=='bazooka'&&w.proj!=='grenade')&&!w.flame;
+  const hasFlash=!w.rd&&!(w.proj&&w.proj!=='bazooka'&&w.proj!=='grenade')&&!w.flame;
   flashT=hasFlash&&!w.dual?.05:0;vmKick=1;
   if(w.dual){if(side>0){vmKickR=1;flashTR=hasFlash?.05:0}else{vmKickL=1;flashTL=hasFlash?.05:0}}
   if(hasFlash){
@@ -185,13 +231,13 @@ function shot(){
       const ug=guns[P.wi]&&guns[P.wi].userData,sub=ug&&(side>0?ug.rGun:ug.lGun);
       if(sub)applyWeaponFlash(sub,w);
       spawnMuzzleFlash(mz,muzzleKindOf(w),base);
-    }else if(w.energy||w.lightning||w.ice){
+    }else if(w.energy||w.lightning||w.ice||w.rail){
       const f=guns[P.wi]&&guns[P.wi].userData&&guns[P.wi].userData.flash;
-      if(f){f.material=muzzleFlashMat('titan_rail');f.scale.setScalar(w.lightning?1.35:1.15)}
-      spawnMuzzleFlash(mz,'titan_rail',base);
+      if(f){f.material=muzzleFlashMat(w.laser?'titan_flame':'titan_rail');f.scale.setScalar(w.rail?1.55:w.lightning?1.35:w.laser?.9:1.15)}
+      spawnMuzzleFlash(mz,w.laser?'titan_flame':'titan_rail',base);
     }else{applyWeaponFlash(guns[P.wi],w);spawnMuzzleFlash(mz,muzzleKindOf(w),base)}
   }
-  if(!w.energy)ejectCasing(w);
+  if(!w.energy&&!w.rd)ejectCasing(w);
   if(!w.energy&&P.ammo[P.wi]<=0)startReload();
 }
 function startReload(){const w=WEAP[P.wi];if(P.titan||!w||w.energy||w.melee||w.gauntlet||P.reloadT>0||P.ammo[P.wi]>=w.mag||P.res[P.wi]<=0)return;P.spray=0;P.reloadT=w.rel*Math.pow(.85,perk('load'));SFX.reload()}
@@ -236,9 +282,9 @@ function castGauntlet(btn){
     }
     for(const ho of HOSTILES){
       if(!ho.alive)continue;
-      const dist=hyp(ho.p[0]-c[0],ho.p[1]+.7-c[1],ho.p[2]-c[2]);if(dist>=U.r)continue;
-      const k=1-dist/U.r*.45,dx=ho.p[0]-P.p[0],dz=ho.p[2]-P.p[2],L=hyp(dx,dz)||1;
-      ho.v[0]+=dx/L*U.push*k;ho.v[2]+=dz/L*U.push*k;ho.v[1]=Math.max(ho.v[1],4.5*k);ho.ground=false;ho.stun=Math.max(ho.stun||0,.6);
+      const dist=hyp(ho.p[0]-c[0],ho.p[1]+ho.h*.55-c[1],ho.p[2]-c[2]);if(dist>=U.r)continue;
+      const k=1-dist/U.r*.45,pm=ho.spec.heavy?.35:1,dx=ho.p[0]-P.p[0],dz=ho.p[2]-P.p[2],L=hyp(dx,dz)||1;
+      ho.v[0]+=dx/L*U.push*k*pm;ho.v[2]+=dz/L*U.push*k*pm;if(!ho.spec.fly){ho.v[1]=Math.max(ho.v[1],4.5*k*pm);ho.ground=false}ho.stun=Math.max(ho.stun||0,.6*pm);
       damageHostile(ho,U.dmg*k*dm,'p',false,U.n);
     }
   }
@@ -246,6 +292,7 @@ function castGauntlet(btn){
 function melee(idx,slot){
   if(frozen())return;
   if(P.rodeo){ripBattery();return}
+  if(rdOn()){rdParry(idx);if(RD.mel&&!P.titan){rdMelee();return}} // the parry window has its own timer; the swing below still happens
   if(P.dead||!P.inMatch||P.phT>0||P.melCD>0)return;
   const mi=idx!==undefined?(MELEES[idx]?idx:0):(S.melee|0);
   const M=P.titan?{...FIST,...tcls().fist}:MELEES[mi]||MELEES[0];if(!P.titan){P.melIdx=MELEES[mi]?mi:0;P.melSlot=slot>=0?slot:-1}if(coreOn(3)){M.rate*=.5;M.dmg*=1.7;M.t*=1.7;const s=Math.sin(P.yaw),c=Math.cos(P.yaw);launch('wave','p',[P.p[0]-s*2,P.p[1],P.p[2]-c*2],[-s,0,-c])}if(coreOn(5)){M.rate*=.65;M.dmg*=1.4;M.t*=1.4}P.melCD=M.rate;P.melT=P.melS=M.swing;P.fireCD=Math.max(P.fireCD,M.swing);P.burstQ=0;SFX.swing();
@@ -259,7 +306,7 @@ function melee(idx,slot){
     const mul=(back?2:1)*(P.dmgMul||1)*(P.titan?1:pcls().mel||1),hit=M.dmg*mul;damageBot(b,hit,'p',false,M.n,P.titan?undefined:back?'back':'melee',P.titan?M.t:(M.tdmg?M.tdmg*mul:hit*.8)*titMul('p'))}
   if(near.length){SFX.cut();P.shake=Math.max(P.shake,.12)}else if(P.ground&&!P.titan){P.v[0]+=fx*3;P.v[2]+=fz*3}
   if(PAYLOAD.on&&P.team!==PAYLOAD.def){for(const tur of PAYLOAD.turrets){if(!tur.alive)continue;const dx=tur.p[0]-P.p[0],dz=tur.p[2]-P.p[2],d=hyp(dx,dz)||.01;if(d<M.range+.9&&Math.abs(tur.p[1]-P.p[1])<(P.titan?7:2.4)&&(d<.9||(dx*fx+dz*fz)/d>.45)){damageTurret(tur,M.dmg*(P.dmgMul||1),'p');SFX.cut()}}}
-  for(const ho of HOSTILES){if(!ho.alive)continue;const dx=ho.p[0]-P.p[0],dz=ho.p[2]-P.p[2],d=hyp(dx,dz)||.01;if(d<M.range+ho.r+.3&&Math.abs(ho.p[1]-P.p[1])<(P.titan?7:2.4)&&(d<1.1||(dx*fx+dz*fz)/d>(M.arc!==undefined?M.arc:.5))&&los(o,[ho.p[0],ho.p[1]+.8,ho.p[2]])){ho.v[0]+=dx/d*M.push;ho.v[2]+=dz/d*M.push;if(M.push>8){ho.v[1]=4.5;ho.stun=M.stun||.5}burst([ho.p[0],ho.p[1]+.8,ho.p[2]],ho.col,6,4,.4);damageHostile(ho,M.dmg*(P.dmgMul||1)*(P.titan?1:pcls().mel||1),'p',false,M.n,P.titan?undefined:'melee');SFX.cut()}}
+  for(const ho of HOSTILES){if(!ho.alive)continue;const dx=ho.p[0]-P.p[0],dz=ho.p[2]-P.p[2],d=hyp(dx,dz)||.01;if(d<M.range+ho.r+.3&&Math.abs(ho.p[1]-P.p[1])<(P.titan?7:2.4)&&(d<1.1||(dx*fx+dz*fz)/d>(M.arc!==undefined?M.arc:.5))&&los(o,[ho.p[0],ho.p[1]+ho.h*.55,ho.p[2]])){const pm=ho.spec.heavy?.3:1;ho.v[0]+=dx/d*M.push*pm;ho.v[2]+=dz/d*M.push*pm;if(M.push>8){if(!ho.spec.fly)ho.v[1]=4.5*pm;ho.stun=(M.stun||.5)*pm}burst([ho.p[0],ho.p[1]+ho.h*.55,ho.p[2]],ho.col,6,4,.4);damageHostile(ho,M.dmg*(P.dmgMul||1)*(P.titan?1:pcls().mel||1),'p',false,M.n,P.titan?undefined:'melee');SFX.cut()}}
 }
 function switchWeapon(i){if(P.titan||i===P.wi||i<0||i>=WEAP.length)return;const prev=WEAP[P.wi],next=WEAP[i];P.wi=i;P.reloadT=0;P.burstQ=0;P.spray=0;P.kick=0;P.kickX=0;P.spin=0;P.dualSide=1;if(next&&(next.melee||next.gauntlet))P.ads=0;P.fireCD=Math.max(.25,(prev&&prev.swapT)||0,(next&&next.swapT)||0);vmSwap=1}
 

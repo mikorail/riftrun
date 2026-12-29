@@ -12,7 +12,7 @@ function dayNum(k){const p=String(k||'').split('-').map(Number);return p.length=
 function dailySeed(k){let h=2166136261;for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%233280}
 function dailyFor(k){
   const date=k||dailyKey(),sd=dailySeed(date),r=srng(sd);r();r();
-  const mPool=MODES.map((_,i)=>i).filter(i=>MODES[i].id!=='gun'&&MODES[i].id!=='snipe');
+  const mPool=MODES.map((_,i)=>i).filter(i=>MODES[i].id!=='gun'&&MODES[i].id!=='snipe'&&MODES[i].id!=='descent');
   const mode=mPool[(r()*mPool.length)|0],mo=MODES[mode];
   const mapPool=MAPS.map((_,i)=>i).filter(i=>mapFits(MAPS[i],mo));
   const map=mapPool[(r()*mapPool.length)|0];

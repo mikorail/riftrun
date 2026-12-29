@@ -13,7 +13,7 @@ Browser arena FPS with bots. Plain JS + bundled three.js r128 (`vendor/three.min
 
 ## Working here
 
-- Don't run tests, checks or builds unless the user asks. There are none in the repo.
+- Don't run tests, checks or builds unless the user asks. The only one is `tools/smoke.js` (see `tools/README.md`): it shows the code runs without errors, not that it plays well.
 - Don't commit or push unless the user asks.
 - Don't download anything or add a dependency without asking.
 - Say plainly what you did not run. Much of this code has never been launched: see "Needs a playtest" in `ROADMAP.md`. Don't report something as working because it is listed under Done.
@@ -46,7 +46,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `surfaces.js` | Procedural seamless map surface textures (`surfTex`) and `SIGN_ATLAS` |
 | `props.js` | Map props (`prop`), wall details (`wallDetail`), skyline, drifting clouds (`updateAnim`) |
 | `world.js` | Themes, maps, layouts, collision queries |
-| `maps-big.js` | Large maps (Rift Valley, Blacksite, Neon Sprawl, Sunspire, Crossreach, Permafrost, Mirewood, Heartland), building helpers |
+| `maps-big.js` | Large maps (Rift Valley, Blacksite, Neon Sprawl, Sunspire, Crossreach, Permafrost, Mirewood, Heartland, Cinderfall, Saltbreak), building helpers |
 | `maps-bomb.js` | T vs CT maps, carved from rectangles |
 | `nav.js` | Bot path grid, A*, goals |
 | `physics.js` | `moveEntity` |
@@ -73,7 +73,8 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `upgrades.js` | Titan cores, looter perks, T vs CT shop, number-key panel |
 | `draft.js` | Power draft, `allowed(own,power)` |
 | `keys.js` | Key bindings |
-| `input.js` | Keyboard, mouse, pointer lock, match `state` |
+| `input.js` | Keyboard, mouse, pointer lock, match `state`, `pressAction` and `pressMouse` |
+| `gamepad.js` | Controller: match, panels and menus |
 | `hud.js` | HUD pieces, match start/end/pause/leave, radar |
 | `map.js` | Full-screen map |
 | `update.js` | Player movement, camera, HUD refresh, main `loop` |
@@ -81,6 +82,25 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 | `preview.js`, `menu.js` | Menu 3D preview, menu tabs, crates |
 | `runs.js` | Loot, storm, waves, extraction |
 | `daily.js` | Daily challenge seed, twists, score and streak |
+| `descent.js` | Rift Descent: run flow, rooms, doors, relics, dash, parry, Grunt and Charger |
+| `descent-foes.js` | Descent Slag Lobber and Vent Drone, hazards, starting gun element rolls and traits |
+| `descent-boss.js` | Furnace Warden, its arena (`rdboss`), lava, weak points, stagger |
+| `descent-arsenal.js` | Run-only Descent weapons `RDW`: melee, thrown and strange guns, their shots, models and offers |
+| `descent-omens.js` | Rift Descent omens: offer, rules, enemy queue (14 alive at most), lightning |
+| `descent-status.js` | Rift Descent elements: status effects, armor, crits, combos, poison strains, bursts |
+| `descent-traps.js` | Descent secret stage: the hidden ledge, the third door, the trap gauntlet |
+| `descent-biomes.js` | Descent Frost and Mire rooms, `RD_BIOMES` and the rolled run order, room modifiers, mirroring |
+| `descent-mobs.js` | Lancer, Bulwark, Mortar, Swarmer, Glass Matriarch, Bog Leviathan, `RD_BOSSES`, relics from T44 |
+| `descent-meta.js` | Scrap and the market, field tonic, souls (`S.rd`), unlocks |
+| `descent-explore.js` | Descent biome hub: hub and vault rooms, doors between rooms, Rift Key, secrets, hub map |
+| `descent-shrines.js` | Descent price shrines: health, curse, difficulty and Rift Pearl deals, pearl relics |
+| `descent-modules.js` | Descent modules (`S.rd.mods`), one per boss, and the optional gate in each hub's west alcove |
+| `descent-magpie.js` | Secret boss: Rift Feathers, the Nest, the Magpie, theft and recovery (`S.rd.magpie`) |
+| `descent-speed.js` | Speedrun: seed code and `rdGen`, clock and splits, ghost, hold to restart. Stored under `riftrun-speed`, not `riftrun` |
+| `descent-echo.js` | Rift Descent finale: the Echo, its hall `rdecho`, three phases and the parry duel |
+| `descent-events.js` | Descent events: Rival Pilot, Courier, Wager, Blackout, Tinker, one per biome |
+| `descent-neon.js` | Descent Neon theme, rooms, arena, hub and vault, `RD_BIOMES.neon` |
+| `descent-tyrant.js` | Pulse Striker, Null Jammer, Prism Walker, bouncing discs, the Signal Tyrant |
 | `boot.js` | Starts everything. Must stay last |
 
 ## Rules
@@ -93,7 +113,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 
 ## Recipes
 
-**Weapon type:** append to `ARCH` (include `rvert`, `rhoriz` and `pattern` `[dx,dy]` steps or `[]`; for heat-based energy/fuel weapons set `energy:1`, `heat` and `cool` instead of `mag`/`rel`, plus optional `flame:1`/`lightning:1`; for barrel-heat magazine guns like the mini-gun set `heat`/`cool` alongside `mag`/`rel`, plus optional `spinUp`/`swapT`; optional `ice:1`, `maxR`, `fall0`/`fall1`/`fallMin`, `noZoom:1`, `quiet:1`), add its id to `alts` and `stk` in `weapons.js`, and to `GUNICON` in `badges.js` (with any new silhouette in `ICON`). `sfx` must exist in `SFX`. For a projectile, set `proj` and add it to `PROJ` (plus `_buildProjData` in `effects.js` and `ammoUnit` in `weapons.js`). Each type creates 11 catalog weapons. Any `pistol:1` (non-energy) archetype supports dual-wielding via `S.dual[slot]`.
+**Weapon type:** append to `ARCH` (include `rvert`, `rhoriz` and `pattern` `[dx,dy]` steps or `[]`; for heat-based energy/fuel weapons set `energy:1`, `heat` and `cool` instead of `mag`/`rel`, plus optional `flame:1`/`lightning:1`/`laser:1`; for barrel-heat magazine guns like the mini-gun set `heat`/`cool` alongside `mag`/`rel`, plus optional `spinUp`/`swapT`; for charged piercing hitscan like the railgun set `auto:1`, `spinUp`, `rail:1` and `pierce`; optional `ice:1`, `maxR`, `fall0`/`fall1`/`fallMin`, `noZoom:1`, `quiet:1`), add its id to `alts` and `stk` in `js/weapons.js`, and to `GUNICON` in `badges.js` (with any new silhouette in `ICON`). `sfx` must exist in `SFX`. For a projectile, set `proj` and add it to `PROJ` (plus `_buildProjData` in `effects.js` and `ammoUnit` in `weapons.js`). Each type creates 11 catalog weapons. Any `pistol:1` (non-energy) archetype supports dual-wielding via `S.dual[slot]`.
 
 **Melee weapon:** append to `MELEES` (optional `tdmg` for Titan damage, `arc` for swing cone dot threshold), add its model to `buildBlade`, its icon `me<idx>` to `UI_ICON` (`badges.js`), and its idle/swing pose to `MEL_IDLE`/`poseBladeSwing` (`update.js`).
 
@@ -109,7 +129,7 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 
 **T vs CT map:** rectangles in `BOMBMAPS`, then append to `MAPS` with half-width 56 and `'bomb'`. Use even numbers within ±54. Make sure all rooms connect and CT reaches both sites first.
 
-**Mode:** append to `MODES`. Set it up in `initModeRun`, run it in `updateModes`, show its numbers in `updateHUD`, and end it through `checkEnd`, `wonMatch` and `endMatch`.
+**Mode:** append to `MODES` and add its id to `MODE_GROUPS` (`modes.js`), or the menu won't list it. Set it up in `initModeRun`, run it in `updateModes`, show its numbers in `updateHUD`, and end it through `checkEnd`, `wonMatch` and `endMatch`.
 
 **Setting:** default in `S` (`core.js`), control in `index.html`, wired with `seg()` or `slider()`.
 
@@ -144,9 +164,29 @@ To run the game, open `index.html` in a desktop browser. It works offline with n
 - `S.load` slot ids are `'c...'` (catalog gun), `'u...'` (custom gun), `'m...'` (melee index in `MELEES`, via `isMeleeId()`/`meleeIdx()`/`meleeId()`), or `'g...'` (gauntlet index in `GAUNTLETS`, via `isGauntletId()`/`gauntletIdx()`/`gauntletId()`). Melee loadout slots have `LO[i].melee` and `WEAP[i].melee === true`, and gauntlet slots have `LO[i].gauntlet` and `WEAP[i].gauntlet === true`, both with no `spec`/`arch`.
 - `b.mesh` is hidden while a bot pilots a Titan; the visible mesh is `b.tit.mesh`.
 - Keep reading `P.pc`, not `S.pcls`, during a match: class changes wait for the next one.
+- Rift Descent hooks: `rdOn()` is true in that mode, its enemies are `bots` with `b.rd` (driven by `rdBot`, not `updateBot`), and its rooms are map kind `'descent'`, pushed in `boot.js`. Use `P.maxHp`, not 100, for the player's health cap. Keep the daily challenge's mode and map pools free of it.
+- Descent layouts remove the stock floor, walls and skyline and build their own. Outlines are in `RDROOM` (`descent.js`).
+- The Descent secret stage is not in `RD.seq`: `RD.trap` is set while the player is in it, and `RD.room` stays on the room with the secret door. Its traps change `P.hp` themselves and never through `damagePlayer`, so it can't kill. Tiles that fall are moved in `solids`, never spliced, or the collision grid goes stale.
+- Descent boss weak points are extra hitboxes: a new way of shooting must call `rdWeak` when `RD.boss` is set. Element and trait guns are copies made by `rdMod` on `WEAP`, so never write them back to `CAT` or `S.load`.
+- Descent element damage goes through `rdHurt` by tag: `'auto'` (ticks) and `'chain'` apply nothing, `'burst'` (area damage) marks the enemy so its death can't burst again. A weapon is recognized by the name passed to `damageBot`, so pass the held weapon's `WEAP` name. Never call a chain, combo or burst from inside `damageBot`; set a flag or queue it (`descent-status.js`).
+- The menu has one `#play` button, one preview canvas `#pv` and one `#matchopts` block. `menu.js` moves them between screens (`placePlay`, `move`), so don't add copies.
 - `panelPick(n)` gets number keys before weapon switching does, for perks and the shop.
 - New powers need an entry in `POWERS` (`draft.js`) and an `allowed()` check, or the draft can't limit them.
+- The gamepad calls `pressAction` and `pressMouse`, so put what a press does there, not in the event listeners. A new action also needs a button in `gamepad.js` and a row in `PAD_KEYS`.
+- Each `.prow` in `#panelhud` must answer to its number key in order, because the gamepad picks rows that way.
 - `frozen()` is true during the buy phase. New player actions should check it.
 - Online play is planned in `ONLINE.md`. Until then, prefer `foesOf(own)`/`hitsPlayer(own)` over new direct checks on `P`.
 - Map layouts use the seeded `srand()`. Using `Math.random()` there would change the map every load.
+- Rift Descent meta (`descent-meta.js`): `S.rd` holds banked souls, the dropped pile (`drop.room` is a depth, `RD.depth`, not a node) and unlock ranks. Unlocks are copied to `RD.up` when a run starts; use `rdBaseHp()` and `rdMaxCh()`, not 120 or 2. In a run change `P.maxHp` only through `rdSetMax()`, where Glass, Hollow Heart and the shrine health price add up. `rdSettle` runs once per run, on a win or a death. Leaving a run banks nothing. Shield damage with `rdPlate`.
+- Descent module gates lead to optional rewards only, never to anything a run needs. A gate's barrier is taken away with `rdBreak` (moved), not spliced out of `solids`, mid-room.
+- What can follow the third boss is a list, `RD_FINALES` (`descent.js`); each boss arena has `exits` for its doors. There is no door out: the Echo (`descent-echo.js`) is always ready and beating it ends the run in `rdRunWon()`. A new finale goes before it in the order and must lead on to `rdFinaleOffer()`.
+- A Descent boss with `rd.cut(b,dmg)` changes damage before the phase floor clamps it. Enemy bolts from `rdShoot` can carry `q.w.onHit`, run when they hit the player.
+- The Magpie takes `WEAP`/`LO`/ammo slots out mid-fight and `rdLootReturn()` puts them back. Don't assume the loadout's length or order is fixed during a run.
+- Moving boxes already in `solids` needs `_gHalf=0` afterwards, or the collision grid keeps them where they were.
+- A Descent run is `RD.seq`, rolled by `rdSequence()`: three of the four biomes in random order, six nodes each (hub, two wings, market, vault, boss). `RD.room` is the node you are in, `RD.depth` (0 to 11) sets difficulty and soul piles, `RD.bi` is the biome's place in the run. `RD_LINKS` says which nodes connect, and a room needs one door spot per link. Rooms are reloaded on every visit, so anything that must last goes on the `RD.seq` node, not on `RD`. `RDMAPS` indices are fixed per room, so never assume Cinder comes first, or that it is in the run at all. A new biome appends its maps after the older descent maps (`rdHubVault` for hub and vault) and fills `RD_FEATHERAT`, `RD_EVWAVE` and a module gate.
+- Read a Descent room's spots with `rdRoomNow()`, not `RDROOM`: a mirrored room is flipped after it is built (`RD.flip`, only set while loading).
+- Boss helpers in Descent are bots with `rd.prop` (clones, pylons): no loot, omens or venom, and they are removed when dead. A dived boss has `phT>0`, so `rdHurt` and targeting skip it.
+- Rift Descent weapons live in `RDW` (`descent-arsenal.js`), never in `ARCH` or `MELEES`. A new one needs an entry there, a model branch in `rdArmModel`, and for a gun a branch in `rdFire`. Its `LO` entry is `{rd:id}` and `RD.mel` holds the melee. Neither is saved.
+- Rift Descent omens: spawn enemies with `rdSpawn` then `rdFeed` (keeps 14 alive at most), use `rdMaxCh()` for dash charges and `rdGive` for relics. Size anything on the Warden by `b.rd.k`, which Triple crown sets.
+- Rift Descent speedrun (`descent-speed.js`): anything a run rolls for the player (rooms, offers, drops, shop stock, elite traits) draws from `rdGen(key)`, never `RD.rng` directly, which is for combat. Put the room in the key. A speedrun writes no souls, pile or modules; test ownership with `rdHasMod(id)`.
 - Escape any user-typed or weapon name with `esc()` before putting it in HTML.
